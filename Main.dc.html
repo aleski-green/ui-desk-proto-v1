@@ -229,7 +229,7 @@ body{margin:0}
 </sc-if>
 <sc-if value="{{d.anon}}" hint-placeholder-val="{{ false }}">
 <div class="rw" style="height: 30px; padding: 0 10px 0 14px; border-radius: 10px; display: flex; align-items: center; gap: 8px; font-size: 13px">
-<button type="button" onClick="{{d.go}}" style="flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; white-space: nowrap; font-family: 'DM Mono', monospace; font-size: 13px"><span aria-hidden="true" style="opacity: 0.6; margin-right: 4px">@&gt;</span>{{d.colon}}<span style="opacity: 0.55">{{d.my}}</span>{{d.name}}</button><sc-if value="{{d.dot}}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="unread" style="width: 8px; height: 8px; margin-right: 8px; flex: none; border-radius: 50%; background: #f08fb0"></span></sc-if></div>
+<button type="button" onClick="{{d.go}}" style="flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; white-space: nowrap; font-family: 'DM Mono', monospace; font-size: 13px"><span aria-hidden="true" style="opacity: 0.6; margin-right: 4px">@&gt;</span>{{d.colon}}<span style="opacity: 0.55">{{d.my}}</span>{{d.show}}</button><sc-if value="{{d.dot}}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="unread" style="width: 8px; height: 8px; margin-right: 8px; flex: none; border-radius: 50%; background: #f08fb0"></span></sc-if></div>
 </sc-if>
 </sc-for>
 </sc-if>
@@ -291,21 +291,26 @@ body{margin:0}
 </div>
 <div style="flex: 1; min-height: 0; margin-right: -8px; padding-right: 8px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(128,128,128,0.45) transparent; display: flex; flex-direction: column; gap: 8px">
 <span style="font-size: 12px; opacity: 0.65">avatar</span>
-<div style="flex: none; display: flex; align-items: center; gap: 16px">
+<sc-if value="{{pfUser}}" hint-placeholder-val="{{ true }}"><div style="flex: none; display: flex; align-items: center; gap: 16px">
 <sc-if value="{{pfHasImg}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 120px; height: 120px; flex: none; border-radius: 14px; overflow: hidden; display: block; isolation: isolate; background: {{meTint}}"><img src="{{meImg}}" alt="" style="width: 100%; height: 100%; display: block; object-fit: cover; filter: grayscale(1) contrast(1.15); mix-blend-mode: multiply"></span></sc-if><sc-if value="{{pfNoImg}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="width: 120px; height: 120px; flex: none; border-radius: 14px; overflow: hidden; display: block; background: {{meTint}}; color: #111111; text-align: left; font: 500 10px/10px 'DM Mono', monospace; white-space: pre; -webkit-text-stroke: 0.7px #111111">{{meArt}}</span></sc-if>
 <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px">
 <label class="lr" style="position: relative; height: 36px; box-sizing: border-box; padding: 0 14px; border-radius: 12px; display: flex; align-items: center; box-shadow: inset 0 0 0 1.5px rgba(128,128,128,0.5); cursor: pointer; font: 500 14px 'DM Mono', monospace">upload image<input type="file" accept="image/*" onChange="{{pfUpload}}" aria-label="Upload avatar image" style="position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none"></label>
 <div role="group" aria-label="Avatar color" style="display: flex; gap: 8px"><sc-for list="{{pfCols}}" as="c" hint-placeholder-count="6"><button type="button" onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" aria-label="{{c.label}}" style="width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: {{c.col}}; box-shadow: {{c.ring}}; cursor: pointer"></button></sc-for></div>
 </div>
-</div>
-<span style="font-size: 12px; opacity: 0.65; margin-top: 8px">theme</span>
+</div></sc-if>
+<sc-if value="{{pfAnon}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Anon avatar" style="flex: none; display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{pfKaos}}" as="k" hint-placeholder-count="8"><button type="button" onClick="{{k.pick}}" aria-pressed="{{k.pressed}}" aria-label="{{k.label}}" style="width: 72px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: #ffffff; color: #111111; box-shadow: {{k.ring}}; cursor: pointer; font: 500 13px 'Zen Maru Gothic', sans-serif; letter-spacing: -0.5px; white-space: nowrap">{{k.kao}}</button></sc-for></div></sc-if>
+<sc-if value="{{pfUser}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; opacity: 0.65; margin-top: 8px">theme</span>
 <div role="group" aria-label="Theme" style="flex: none; align-self: flex-start; padding: 2px; border-radius: 12px; display: flex; gap: 2px; background: rgba(128,128,128,0.14)">
 <sc-for list="{{pfThemes}}" as="v" hint-placeholder-count="4"><button type="button" onClick="{{v.pick}}" aria-pressed="{{v.pressed}}" style="height: 32px; padding: 0 14px; border: 0; border-radius: 10px; background: {{v.bg}}; color: inherit; cursor: pointer; font-family: 'DM Sans', system-ui, sans-serif; font-size: 13px; font-weight: {{v.weight}}">{{v.label}}</button></sc-for>
-</div>
-<span style="font-size: 12px; opacity: 0.65; margin-top: 8px">uid</span>
-<div style="flex: none; align-self: flex-start; height: 40px; box-sizing: border-box; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; gap: 8px; background: rgba(128,128,128,0.12)"><span style="font: 500 14px 'DM Mono', monospace; user-select: all">{{pfUid}}</span><button type="button" class="mq" onClick="{{pfCopy}}" aria-label="Copy uid" style="height: 26px; padding: 0 10px; border: 0; border-radius: 8px; cursor: pointer; font: 500 12px 'DM Mono', monospace">{{pfCopyText}}</button></div>
-<span style="font-size: 12px; opacity: 0.65; margin-top: 8px">username</span>
-<div style="flex: none; display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="font: 500 14px 'DM Mono', monospace; opacity: 0.6">@</span><input type="text" value="{{pfU1}}" onChange="{{pfU1Type}}" aria-label="Username, first part" spellcheck="false" style="width: 150px; height: 40px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 10px; outline: none; background: rgba(128,128,128,0.12); box-shadow: inset 0 0 0 1px rgba(128,128,128,0.4); color: inherit; font: 500 14px 'DM Mono', monospace"><span aria-hidden="true" style="font: 600 16px 'DM Mono', monospace">.</span><input type="text" value="{{pfU2}}" onChange="{{pfU2Type}}" aria-label="Username, second part" spellcheck="false" style="width: 150px; height: 40px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 10px; outline: none; background: rgba(128,128,128,0.12); box-shadow: inset 0 0 0 1px rgba(128,128,128,0.4); color: inherit; font: 500 14px 'DM Mono', monospace"></div>
+</div></sc-if>
+<span style="font-size: 12px; opacity: 0.65; margin-top: 8px">{{pfIdLabel}}</span>
+<div style="flex: none; align-self: flex-start; height: 40px; box-sizing: border-box; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; gap: 8px; background: rgba(128,128,128,0.12)"><span style="font: 500 14px 'DM Mono', monospace; user-select: all">{{pfUid}}</span><button type="button" class="mq" onClick="{{pfCopy}}" aria-label="{{pfCopyLabel}}" style="height: 26px; padding: 0 10px; border: 0; border-radius: 8px; cursor: pointer; font: 500 12px 'DM Mono', monospace">{{pfCopyText}}</button></div>
+<sc-if value="{{pfUser}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; opacity: 0.65; margin-top: 8px">username</span>
+<div style="flex: none; display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="font: 500 14px 'DM Mono', monospace; opacity: 0.6">@</span><input type="text" value="{{pfU1}}" onChange="{{pfU1Type}}" aria-label="Username, first part" spellcheck="false" style="width: 150px; height: 40px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 10px; outline: none; background: rgba(128,128,128,0.12); box-shadow: inset 0 0 0 1px rgba(128,128,128,0.4); color: inherit; font: 500 14px 'DM Mono', monospace"><span aria-hidden="true" style="font: 600 16px 'DM Mono', monospace">.</span><input type="text" value="{{pfU2}}" onChange="{{pfU2Type}}" aria-label="Username, second part" spellcheck="false" style="width: 150px; height: 40px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 10px; outline: none; background: rgba(128,128,128,0.12); box-shadow: inset 0 0 0 1px rgba(128,128,128,0.4); color: inherit; font: 500 14px 'DM Mono', monospace"></div></sc-if>
+<sc-if value="{{pfAnon}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; opacity: 0.65; margin-top: 8px">name</span>
+<input type="text" value="{{pfAnName}}" onChange="{{pfAnNameType}}" aria-label="Anon name" spellcheck="false" style="flex: none; align-self: flex-start; width: 240px; height: 40px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 10px; outline: none; background: rgba(128,128,128,0.12); box-shadow: inset 0 0 0 1px rgba(128,128,128,0.4); color: inherit; font: 500 14px 'DM Mono', monospace">
+<span style="font-size: 12px; opacity: 0.65; margin-top: 8px">note</span>
+<textarea value="{{pfAnNote}}" onChange="{{pfAnNoteType}}" placeholder="add note" aria-label="Note" rows="3" style="flex: none; align-self: flex-start; width: 360px; max-width: 100%; height: 84px; resize: none; padding-top: 10px; padding-bottom: 10px; line-height: 1.4; box-sizing: border-box; padding-left: 12px; padding-right: 12px; border: 0; border-radius: 10px; outline: none; background: rgba(128,128,128,0.12); box-shadow: inset 0 0 0 1px rgba(128,128,128,0.4); color: inherit; font: 400 14px 'DM Sans', system-ui, sans-serif"></textarea></sc-if>
 </div>
 </div>
 <div style="display: {{flFlex}}; flex: 1; min-height: 0; flex-direction: column; gap: 10px">
@@ -648,7 +653,7 @@ const mk = (list, sig, nm) => list.filter((x) => x.unread).map((x) => ({ sig: si
 out.unreadAll = [].concat(mk(out.projs, "$"), mk(out.threads, "#"), mk(out.dms, "@"), mk(out.peers, "_", (x) => x.name.split("·")[1]), mk(out.sapps, "::"));
 const slug = (s) => s === "Fatmah AQ" ? "fatmah.alqaisi" : s.toLowerCase().split(" ").join(".");
 const host = "yuki.amane";
-const anonNo = { "7f3a": "n13", "c21e": "n27" }; const MYA = [{ n: "n712", kao: "(⌐■_■)" }, { n: "n204", kao: "(・ω・)" }, { n: "n38", kao: "(＾▽＾)" }, { n: "n561", kao: "(－ω－)" }], anonEv = st.anonEv || { n204: 2 };
+const anonNo = { "7f3a": "n13", "c21e": "n27" }; const MYA = [{ n: "n712", kao: "(⌐■_■)" }, { n: "n204", kao: "(・ω・)" }, { n: "n38", kao: "(＾▽＾)" }, { n: "n561", kao: "(－ω－)" }], anonEv = st.anonEv || { n204: 2 }; const anS = st.an || {}, anOf = (a) => Object.assign({ kao: a.kao, name: "anon_" + a.n, note: "" }, anS[a.n]);
 out.unreadAll.forEach((t) => { if (t.sig === "_") { t.sig = ":"; t.ab = ({ "7f": "13", "c2": "27" })[t.ab] || t.ab; } });
 out.pins.forEach((p) => { if (p.sig === "@") p.name = slug(p.name); });
 out.msgs.forEach((m) => { m.kao = m.peer ? "(" + m.kao + ")" : ""; m.name = m.peer ? ":anon_" + anonNo[m.name.split("·")[1]] : "@" + slug(m.name); });
@@ -658,7 +663,7 @@ out.dms.push({ name: "Hinata Mizuno", art: F.hinata, tint: tintOf(F.hinata, "#fd
 out.dms = out.dms.reduce((acc, d) => {
 const nm = slug(d.name), has = nm === host || !!d.self, shutA = !!fold[nm];
 acc.push(Object.assign(d, { name: "@" + nm, at: "@", me: d.self ? "(me)" : "", nick: nm, real: true, anon: false, has: has, tog: shutA ? ">" : "<", openK: has && !shutA, car: shutA ? "rotate(180deg) translateY(3px)" : "translateY(3px)", carLabel: (shutA ? "Expand " : "Collapse ") + nm + " anons", flip: () => this.setState({ fold: Object.assign({}, fold, { [nm]: !shutA }) }) }));
-return has && !shutA ? acc.concat(d.self ? MYA.map((a) => ({ name: "anon_" + a.n, colon: "", my: "(my)", kao: a.kao, real: false, anon: true, dot: !!anonEv[a.n] })) : out.peers.map((p) => Object.assign({}, p, { name: "anon_" + anonNo[p.id], colon: "", my: "", kao: "(" + p.kao + ")", real: false, anon: true }))) : acc;
+return has && !shutA ? acc.concat(d.self ? MYA.map((a) => ({ name: "anon_" + a.n, show: anOf(a).name, colon: "", my: "(my)", kao: a.kao, real: false, anon: true, dot: !!anonEv[a.n] })) : out.peers.map((p) => Object.assign({}, p, { name: "anon_" + anonNo[p.id], show: "anon_" + anonNo[p.id], colon: "", my: "", kao: "(" + p.kao + ")", real: false, anon: true }))) : acc;
 }, []);
 const cap = (rows, isTop, sec) => { if (view) return rows; let n = 0, cut = -1; rows.forEach((r, i) => { if (isTop(r)) { n += 1; if (n === 5 && cut < 0) cut = i; } }); return cut < 0 ? rows : rows.slice(0, cut).concat({ dots: true, row: false, real: false, anon: false, open: tg[sec] }); };
 const top = (r) => r.depth === 0;
@@ -998,17 +1003,18 @@ const COLS = [["#fde3ec", "blush"], ["#f9bdd0", "pink"], ["#d6ecfb", "blue"], ["
 const avK = "fatmah", picOn = !!pf.img, meTint = pf.col || tintOf(F.fatmah, "#fde3ec");
 const u1 = pf.u1 === undefined ? "fatmah" : pf.u1, u2 = pf.u2 === undefined ? "alqaisi" : pf.u2, uname = u1 + "." + u2;
 const meA = MYA.find((a) => a.n === who) || null, anyEv = MYA.some((a) => anonEv[a.n]), anOpen = !!st.meAn;
+const meP = meA ? anOf(meA) : null;
 const pfSet = (patch) => this.setState({ pf: Object.assign({}, pf, patch) });
 out.lbOpen = out.lbOpen || meLb; out.meOpen = meLb;
 out.meTap = () => this.setState({ lb: meLb ? null : "m", cmtAsk: null });
-out.meFace = !meA && !picOn; out.mePic = !meA && picOn; out.meImg = pf.img || ""; out.meAnon = !!meA; out.meKao = meA ? meA.kao : ""; out.meArt = F[avK]; out.meTint = meTint; out.meDot = anyEv;
-out.meLabel = (meA ? "anon_" + meA.n : uname) + ", account menu";
+out.meFace = !meA && !picOn; out.mePic = !meA && picOn; out.meImg = pf.img || ""; out.meAnon = !!meA; out.meKao = meP ? meP.kao : ""; out.meArt = F[avK]; out.meTint = meTint; out.meDot = anyEv;
+out.meLabel = (meP ? meP.name : uname) + ", account menu";
 const SANS = "'DM Sans', system-ui, sans-serif", MONO = "'DM Mono', monospace";
 const row = (o) => Object.assign({ pre: "", my: "", dot: false, tog: "", font: SANS, weight: 400 }, o);
 out.meRows = [row({ name: "profile", pick: () => this.setState({ prof: true, lb: null }) })]
 .concat(meA ? [row({ name: "login as @" + uname, pick: () => this.setState({ who: null, lb: null }) })] : [])
 .concat([row({ name: "login as anon", tog: anOpen ? "<" : ">", dot: !anOpen && anyEv, pick: () => this.setState({ meAn: !anOpen }) })])
-.concat(anOpen ? MYA.map((a) => row({ pre: "@>", my: "(my)", name: "anon_" + a.n, font: MONO, weight: a.n === who ? 600 : 400, dot: !!anonEv[a.n], pick: () => this.setState({ who: a.n, anonEv: Object.assign({}, anonEv, { [a.n]: 0 }), lb: null }) })) : []);
+.concat(anOpen ? MYA.map((a) => row({ pre: "@>", my: "(my)", name: anOf(a).name, font: MONO, weight: a.n === who ? 600 : 400, dot: !!anonEv[a.n], pick: () => this.setState({ who: a.n, anonEv: Object.assign({}, anonEv, { [a.n]: 0 }), lb: null }) })) : []);
 out.pfFlex = profOn ? "flex" : "none"; out.hdFlex = profOn ? "none" : "flex";
 if (profOn) { out.chatFlex = "none"; out.cardFlex = "none"; out.boardFlex = "none"; out.calFlex = "none"; out.flFlex = "none"; }
 out.pfBack = () => this.setState({ prof: false });
@@ -1017,7 +1023,14 @@ out.pfCols = COLS.map((c) => { const on = meTint === c[0]; return { col: c[0], l
 out.pfUpload = (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => this.setState({ pf: Object.assign({}, (this.state || {}).pf, { img: r.result }) }); r.readAsDataURL(f); };
 const thNow = st.theme || MEID;
 out.pfThemes = [["Main", "Mochi light"], ["MainDark", "Mochi dark"], ["Glass", "Glass light"], ["GlassDark", "Glass dark"]].map((v) => { const on = thNow === v[0]; return { label: v[1], bg: on ? "rgba(128,128,128,0.32)" : "transparent", weight: on ? 600 : 400, pressed: on ? "true" : "false", pick: () => { if (alone && v[0] !== MEID) { location.href = v[0] + ".dc.html#profile"; return; } this.setState({ theme: v[0] }); } }; });
-out.pfUid = "u_7f3a9c21e4b8d056";
+out.pfUser = !meA; out.pfAnon = !!meA;
+const AID = { n712: "a_2c9e41f07ab35d18", n204: "a_91b7d3e62f0c4a55", n38: "a_5e08c7a1b9d2463f", n561: "a_d47a20f8e1c6b93a" };
+out.pfIdLabel = meA ? "aid" : "uid"; out.pfCopyLabel = meA ? "Copy aid" : "Copy uid";
+out.pfUid = meA ? AID[meA.n] : "u_7f3a9c21e4b8d056";
+const anSet = (patch) => { if (meA) this.setState({ an: Object.assign({}, anS, { [meA.n]: Object.assign({}, anS[meA.n], patch) }) }); };
+out.pfKaos = ["(⌐■_■)", "(・ω・)", "(＾▽＾)", "(－ω－)", "(・o・)", "(・∀・)", "(；ω；)", "(・へ・)"].map((k, i) => { const on = !!meP && meP.kao === k; return { kao: k, label: "Anon avatar " + (i + 1), pressed: on ? "true" : "false", ring: on ? "0 0 0 2px " + POPBG + ", 0 0 0 4px #f08fb0" : "inset 0 0 0 1px rgba(128,128,128,0.5)", pick: () => anSet({ kao: k }) }; });
+out.pfAnName = meP ? meP.name : ""; out.pfAnNameType = (e) => anSet({ name: e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, "") });
+out.pfAnNote = meP ? meP.note : ""; out.pfAnNoteType = (e) => anSet({ note: e.target.value });
 out.pfCopyText = st.pfCopied ? "copied" : "copy";
 out.pfCopy = () => { try { if (navigator.clipboard) navigator.clipboard.writeText(out.pfUid).catch(() => {}); } catch (e) {} this.setState({ pfCopied: true }); clearTimeout(this._pfT); this._pfT = setTimeout(() => this.setState({ pfCopied: false }), 1600); };
 const clean = (v) => v.toLowerCase().replace(/[^a-z0-9_-]/g, "");
