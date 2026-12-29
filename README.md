@@ -2,8 +2,9 @@
 
 The Sapiens4 messenger desktop UI prototype.
 
-- `index.html` shows one board and has a theme switcher in the bottom
-  left corner (Mochi light, Mochi dark, Glass light, Glass dark).
+- `index.html` shows one board. The theme (Mochi light, Mochi dark,
+  Glass light, Glass dark) is picked inside the prototype: avatar in the
+  bottom left corner, then profile, then theme.
 - `Main.dc.html`, `MainDark.dc.html`, `Glass.dc.html`, `GlassDark.dc.html`
   are the four boards, one per theme.
 - `support.js` is the runtime the boards need.
