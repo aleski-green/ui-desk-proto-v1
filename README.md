@@ -1,0 +1,24 @@
+# ui-desk-proto-v1
+
+The Sapiens4 messenger desktop UI prototype.
+
+- `index.html` shows one board and has a theme switcher in the bottom
+  left corner (Mochi light, Mochi dark, Glass light, Glass dark).
+- `Main.dc.html`, `MainDark.dc.html`, `Glass.dc.html`, `GlassDark.dc.html`
+  are the four boards, one per theme.
+- `support.js` is the runtime the boards need.
+
+## Open it
+
+Serve the folder and open it in a browser (the files do not work when
+opened straight from disk):
+
+```sh
+python -m http.server 8765 --bind 127.0.0.1
+```
+
+Then open <http://127.0.0.1:8765/>.
+
+The chosen theme is remembered and is also in the URL, for example
+`/#MainDark`. Switching theme reloads the board, so what you clicked in
+it starts over.

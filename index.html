@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sapiens4 Messenger prototype</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #111; }
+  #board { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+
+  /* Theme switcher: sits in the empty bottom of the left bar. */
+  #sw { position: fixed; left: 24px; bottom: 24px; z-index: 10; font: 500 13px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #sw button { font: inherit; color: inherit; cursor: pointer; }
+  #sw-btn { width: 48px; height: 44px; padding: 0; border: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: transparent; }
+  #sw-btn:hover, #sw-btn[aria-expanded="true"] { background: rgba(128,128,128,0.22); }
+  #sw-btn:focus-visible, #sw-menu button:focus-visible { outline: 2px solid #f08fb0; outline-offset: 2px; }
+  #sw-menu { position: absolute; left: calc(100% + 14px); bottom: 0; width: 176px; padding: 6px; border-radius: 12px; display: none; flex-direction: column; gap: 2px; box-shadow: 0 14px 40px rgba(0,0,0,0.3), inset 0 0 0 1px rgba(128,128,128,0.25); }
+  #sw-menu.on { display: flex; }
+  #sw-menu button { height: 32px; padding: 0 10px; border: 0; border-radius: 8px; display: flex; align-items: center; gap: 10px; background: transparent; text-align: left; }
+  #sw-menu button:hover { background: rgba(128,128,128,0.18); }
+  #sw-menu button[aria-checked="true"] { font-weight: 700; }
+  #sw-menu .dot { width: 14px; height: 14px; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(128,128,128,0.6); }
+  #sw-menu .mark { margin-left: auto; color: #f08fb0; visibility: hidden; }
+  #sw-menu button[aria-checked="true"] .mark { visibility: visible; }
+
+  #sw.light { color: #17171a; }
+  #sw.light #sw-menu { background: #ffffff; }
+  #sw.dark { color: #f3f3f5; }
+  #sw.dark #sw-menu { background: #1c1c1c; }
+</style>
+</head>
+<body>
+<iframe id="board" title="Messenger prototype"></iframe>
+
+<div id="sw">
+  <button id="sw-btn" type="button" aria-label="Theme" aria-haspopup="menu" aria-expanded="false" aria-controls="sw-menu">
+    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"></circle><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"></path></svg>
+  </button>
+  <div id="sw-menu" role="menu" aria-label="Theme"></div>
+</div>
+
+<script>
+(function () {
+  var THEMES = [
+    { id: "Main",      name: "Mochi light", dark: false, dot: "#ffffff" },
+    { id: "MainDark",  name: "Mochi dark",  dark: true,  dot: "#1c1c1c" },
+    { id: "Glass",     name: "Glass light", dark: false, dot: "linear-gradient(135deg,#ffffff,#cfe6f7)" },
+    { id: "GlassDark", name: "Glass dark",  dark: true,  dot: "linear-gradient(135deg,#3a3550,#15161c)" }
+  ];
+  var KEY = "sapiens4-prototype-theme";
+  var sw = document.getElementById("sw"), btn = document.getElementById("sw-btn"),
+      menu = document.getElementById("sw-menu"), board = document.getElementById("board");
+
+  function find(id) { for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === id) return THEMES[i]; return null; }
+  function saved() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function open(on) { menu.className = on ? "on" : ""; btn.setAttribute("aria-expanded", on ? "true" : "false"); }
+
+  function pick(t, focusBack) {
+    if (board.getAttribute("data-theme") !== t.id) {
+      board.setAttribute("data-theme", t.id);
+      board.src = t.id + ".dc.html";
+    }
+    sw.className = t.dark ? "dark" : "light";
+    try { localStorage.setItem(KEY, t.id); } catch (e) {}
+    if (location.hash.slice(1) !== t.id) history.replaceState(null, "", "#" + t.id);
+    var items = menu.querySelectorAll("button");
+    for (var i = 0; i < items.length; i++) items[i].setAttribute("aria-checked", items[i].getAttribute("data-id") === t.id ? "true" : "false");
+    open(false);
+    if (focusBack) btn.focus();
+  }
+
+  THEMES.forEach(function (t) {
+    var b = document.createElement("button");
+    b.type = "button"; b.setAttribute("role", "menuitemradio"); b.setAttribute("data-id", t.id);
+    var dot = document.createElement("span"); dot.className = "dot"; dot.style.background = t.dot;
+    var label = document.createElement("span"); label.textContent = t.name;
+    var mark = document.createElement("span"); mark.className = "mark"; mark.setAttribute("aria-hidden", "true"); mark.textContent = "\u2713";
+    b.appendChild(dot); b.appendChild(label); b.appendChild(mark);
+    b.addEventListener("click", function () { pick(t, true); });
+    menu.appendChild(b);
+  });
+
+  btn.addEventListener("click", function () {
+    var on = menu.className !== "on";
+    open(on);
+    if (on) { var cur = menu.querySelector('[aria-checked="true"]') || menu.querySelector("button"); cur.focus(); }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (menu.className !== "on") return;
+    if (e.key === "Escape") { open(false); btn.focus(); return; }
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    var items = Array.prototype.slice.call(menu.querySelectorAll("button")), i = items.indexOf(document.activeElement);
+    items[(i + (e.key === "ArrowDown" ? 1 : items.length - 1) + items.length) % items.length].focus();
+  });
+  document.addEventListener("click", function (e) { if (!sw.contains(e.target)) open(false); });
+  // A click inside the board lands in the iframe, which shows here as a blur.
+  window.addEventListener("blur", function () { open(false); });
+  window.addEventListener("hashchange", function () { var t = find(location.hash.slice(1)); if (t) pick(t, false); });
+
+  // Line the button up with the board's left bar, whatever its position.
+  function place() {
+    try {
+      var nav = board.contentDocument.querySelector("nav[aria-label='Sections']");
+      if (!nav) return false;
+      var r = nav.getBoundingClientRect();
+      if (!r.width) return false;
+      sw.style.left = Math.round(r.left + (r.width - 48) / 2) + "px";
+      sw.style.bottom = Math.round(Math.max(8, window.innerHeight - r.bottom + 8)) + "px";
+      return true;
+    } catch (e) { return false; }
+  }
+  board.addEventListener("load", function () { var n = 0; (function retry() { if (!place() && n++ < 40) setTimeout(retry, 100); })(); });
+  window.addEventListener("resize", place);
+
+  pick(find(location.hash.slice(1)) || find(saved()) || THEMES[3], false);
+})();
+</script>
+</body>
+</html>
