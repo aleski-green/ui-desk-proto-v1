@@ -267,6 +267,7 @@ for(const f of fs.readdirSync('.').filter(n=>n.endsWith('dc.html'))){
  mobile.out.dms[0].go()
  assert.equal(location.hash,'#/inbox/all/agents/agent_n204')
  assert.equal(mobile.out.phonePane,'detail')
+ assert.equal(mobile.out.phoneDock,false)
  assert.equal(mobile.out.msgs.length,105)
  mobile.out.composerType({target:{value:'Cross-device layout check'}})
  mobile.out.composerSend()
@@ -298,6 +299,10 @@ for(const f of fs.readdirSync('.').filter(n=>n.endsWith('dc.html'))){
  agent.out.phoneBack()
  agent.out.phoneTabs[2].phonePick()
  assert.equal(agent.out.boardFlex,'flex')
+ assert.equal(agent.out.phoneDock,true)
+ assert.equal(agent.out.phoneTabs.length,3)
+ assert.equal(agent.out.cols.length,3)
+ assert.equal(agent.out.ttl.projs,'Projects')
  phoneMedia.matches=false
  console.log(id,count,'routes and board changes passed')
 }

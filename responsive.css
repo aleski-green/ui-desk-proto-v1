@@ -1,92 +1,114 @@
 /* Keep the desktop board intact. The narrow shell shares its controls and data. */
-html.portrait-phone {
+html.phone {
 .desk {
-  --top:max(14px,env(safe-area-inset-top));--bottom:max(14px,env(safe-area-inset-bottom));
-  --start:calc(var(--top) + 64px);--end:calc(var(--bottom) + 68px);
+  --top:max(6px,env(safe-area-inset-top));--bottom:max(14px,env(safe-area-inset-bottom));
+  --start:calc(var(--top) + 60px);--end:calc(var(--bottom) + 68px);
   --edge:1px solid #ffffff25;--tint:#24252f70;--sheet:#23232ee8;--dim:#cdcbd5;
   min-width:0!important;min-height:0!important;height:100dvh!important;padding:0!important;gap:0!important;
 }
 .desk:is(.Glass,.Main){--edge:1px solid #0001;--tint:#ffffff88;--sheet:#fffefef0;--dim:#505260}
-.desk.GlassDark{background:radial-gradient(ellipse 85% 50% at 84% -4%,#524526,transparent 88%),radial-gradient(ellipse 75% 36% at 0 30%,#503342,transparent),radial-gradient(ellipse 92% 36% at 90% 95%,#314355,transparent),#14151c!important}
+.desk.GlassDark{background:radial-gradient(ellipse 85% 42% at 84% -4%,#382f1c,transparent 88%),radial-gradient(ellipse 86% 48% at 0 33%,#351931,transparent),radial-gradient(ellipse 105% 54% at 94% 96%,#081b3c,transparent),#090b19!important}
 .desk.GlassDark .gb,.desk nav>.nf,.desk nav .nf,.desk nav>div[aria-hidden=true],.desk .settings-trigger,
 .desk[data-pane=list] main,.desk[data-pane=list] .phone-back,
-.desk[data-pane=detail] :is(aside[aria-label^=Conversations],.phone-dock,.workspace,button[aria-haspopup=menu]),
+.phone-dock[data-visible=false],.desk[data-pane=detail] :is(aside[aria-label^=Conversations],.workspace,button[aria-haspopup=menu]),
 .desk main>header>div:last-child,.desk aside[aria-label=Conversations]>div:first-child>div:first-child {display:none!important}
 .desk nav,.desk nav>div:not(.phone-bar,.phone-dock,[aria-hidden]),.desk nav>div>div:has(>button:is(.pn,[aria-haspopup=menu])),.desk .workspace{display:contents!important}
-.desk :is(.phone-bar,.phone-tabs,.phone-search,.phone-find,.pinned-list,main>div:has(>form [data-ui=field-composerType]),.phone-menu){
+.desk :is(.phone-tabs,.phone-search,.phone-find,.phone-more,.pinned-list,main>div>form:has([data-ui=field-composerType]),.phone-menu){
   box-sizing:border-box;border:var(--edge);background:linear-gradient(155deg,#ffffff19,#ffffff06 47%,#ffffff10),var(--tint)!important;
   -webkit-backdrop-filter:blur(20px) saturate(165%);backdrop-filter:blur(20px) saturate(165%);
   box-shadow:inset 0 1px #ffffff26,inset 0 -1px #ffffff0d,0 4px 16px #0002!important
 }
-.phone-bar,.phone-dock{position:absolute;inset:var(--top) 12px auto;height:52px;border-radius:21px;z-index:12;display:flex;align-items:center;padding:6px}
+.phone-bar,.phone-dock{position:absolute;inset:var(--top) 12px auto;height:52px;z-index:12;display:flex;align-items:center;padding:6px}
 .phone-bar{pointer-events:none}.phone-bar button{pointer-events:auto}
 .phone-bar button,.phone-dock button{display:grid;place-items:center;color:inherit;border:0;padding:0;background:none;border-radius:24px;font:inherit;cursor:pointer}
 .phone-bar svg,.phone-dock svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .desk nav button:is(.lg,.pn,.ps,[aria-haspopup=menu]),.desk .phone-back{
  position:absolute!important;top:calc(var(--top) + 7px);height:38px!important;width:38px!important;z-index:42;border-radius:12px!important
 }
-.desk .phone-back{top:6px;left:6px}
 .desk nav button[aria-haspopup=menu]{left:19px}.desk nav button[aria-haspopup=menu] img{width:38px!important;height:38px!important}
-.desk nav .workspace button.lg{left:65px;font-size:16px!important}
-.desk nav button.pn{right:19px;background:white!important;width:44px!important}
-.desk nav button.ps{right:71px}
-.desk nav button.ps,.desk .phone-back{border-radius:50%!important;border:var(--edge)!important;background:#8882!important}
+.desk nav .workspace button.lg{left:64px;background:none!important;box-shadow:none!important;font:700 18px "DM Sans",sans-serif!important}
+.desk nav button.pn{right:19px;background:white!important;width:44px!important;height:34px!important;top:calc(var(--top) + 9px)}
+.desk nav button.ps{right:69px;background:none!important;border:0!important}
+.desk .phone-back{border-radius:50%!important;border:var(--edge)!important;background:#8882!important}
 .desk nav button.ps.on{background:#ff91b422!important;color:#f08fb0;border-color:#ff91b477!important}
-.desk nav button.ps>span:last-child,.desk nav button.pn>span:last-child:not(:first-child){top:-4px!important;right:-3px!important}
+.desk nav button.ps>span:last-child,.desk nav button.pn>span:last-child:not(:first-child){top:-2px!important;right:0!important;font-size:0!important;min-width:7px!important;width:7px;height:7px!important;padding:0!important}
 .desk nav :is([role=dialog],[role=menu],.workspace-options){position:absolute!important;inset:var(--start) 14px auto!important;width:auto!important;max-height:calc(100% - var(--start) - 20px);overflow:auto;z-index:52!important;background:var(--sheet)!important}
 .desk nav .workspace-options{display:flex;flex-direction:column}
 .desk .settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .desk .profile-body img{width:84px!important;height:84px!important}
 .desk .profile-body input{max-width:100%}
 .desk .profile-body>div{max-width:100%}
-.desk .phone-dock{inset:auto 12px var(--bottom);gap:10px;padding:0;z-index:14}
+.desk .phone-dock{inset:auto 6% var(--bottom);gap:4vw;height:44px;padding:0;z-index:14}
 .phone-tabs,.phone-search{display:flex;align-items:center;flex:1;height:100%;border-radius:28px;padding:4px;gap:3px;color:var(--dim)}
-.phone-tabs button{height:100%;flex:1}
-.phone-tabs button:is(:hover,[aria-pressed=true],[aria-expanded=true]){background:#9993;color:inherit}
-.phone-dock .phone-find{width:52px;height:52px;border-radius:50%}
+.phone-tabs button{height:100%;aspect-ratio:1}
+.phone-tabs button:is(:hover,[aria-pressed=true],[aria-expanded=true]){background:#ffabcd50;color:inherit}
+.phone-tabs{justify-content:space-evenly;color:inherit;padding:3px}
+.phone-dock :is(.phone-find,.phone-more){width:42px;height:42px;border-radius:50%}
 .phone-dock .phone-search~*{display:none}.phone-search input::-webkit-search-cancel-button{display:none}.phone-search{padding-left:14px;gap:9px;min-width:0}
 .phone-search input{background:none;border:0;outline:none;min-width:0;flex:1;color:inherit;font:inherit;font-size:16px}
 .phone-search button{font-size:23px;width:42px;height:42px}
-.desk .phone-menu{position:absolute;bottom:62px;right:62px;background:var(--sheet)!important;border-radius:20px;padding:6px;min-width:170px}
+.desk .phone-menu{position:absolute;bottom:54px;left:0;background:var(--sheet)!important;border-radius:20px;padding:6px;min-width:170px}
 .phone-menu button{width:100%;height:42px;text-transform:capitalize}
 .phone-menu button:hover{background:#9992}
 .desk aside[aria-label=Conversations],.desk main{width:100%!important;min-width:0;padding:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;gap:0!important}
 .desk aside[aria-label=Conversations]>div>div:last-child{padding:0 14px var(--end)!important;margin:0!important;scrollbar-width:none;scroll-padding:var(--start) 0 var(--end)}
 .desk aside[aria-label=Conversations]>div>div:last-child::before{content:"";flex:none;height:calc(var(--start) - 10px)}
 .desk aside section{flex:none}
-.desk aside section>div:has(.chat-sign),.desk aside section>div>button[aria-expanded]:first-child{height:43px!important;font-size:15px!important}
-.desk aside section>div:has(.chat-sign){margin:0!important;font-weight:500}
-.desk aside .chat-sign{height:36px}
+.desk aside section>div:has(.chat-sign),.desk aside section>div>button[aria-expanded]:first-child{height:30px!important;font-size:15px!important}
+.desk aside section>div:has(.chat-sign){margin:0!important;font-weight:400!important;font-size:16px!important}
+.desk aside .chat-sign{height:30px}
 .desk aside .pinned-list{position:sticky;top:var(--start);z-index:4;border-radius:20px!important;max-height:42dvh;overflow:auto;scrollbar-width:none}
 .desk aside .pinned-list:only-child{max-height:none;position:static}
 .desk aside .pinned-list:has([aria-current=true])>div:has([aria-current=true]){background:#9993!important}
-.desk main>header{position:absolute!important;inset:var(--top) 117px auto 65px;height:52px;z-index:13!important}
+.desk main>header{position:absolute!important;inset:var(--top) 112px auto 65px;height:52px;z-index:13!important}
 .desk main>header>div:first-child{padding:0!important;gap:4px!important;background:none!important;box-shadow:none!important;min-width:0;width:100%}
-.desk main>header>div>span:nth-child(2){overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:clamp(12px,3.6vw,15px)!important;letter-spacing:-.035em}
+.desk main>header>div>span:nth-child(2){overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:clamp(12px,4.2vw,17px)!important;letter-spacing:-.035em}
 .desk .header-sections{margin:0 0 0 auto}
 .desk .header-trigger{height:36px;border:var(--edge);border-radius:20px;background:#9992}
 .desk main>[role=log]{padding:0 14px!important;scrollbar-width:none!important;scroll-padding:var(--start) 0 var(--end)}
 .desk main>[role=log]>div{padding:var(--start) 0 var(--end)}
-.desk .chat-day{padding:10px 0;gap:22px;border-radius:20px}
+.desk .chat-day{padding:10px 0;gap:15px;border-radius:20px}
 .desk .chat-day[data-marked=yes]{padding:14px 10px;background:#f08fb015}
 .desk .day-label{cursor:pointer}
 .desk .chat-message>div>div:has([role=button]){flex-wrap:wrap}
 .desk .chat-message>div>div:has([role=button])>span{max-width:100%;height:auto!important;min-height:36px}
-.desk .chat-message{gap:10px!important;overflow-wrap:anywhere}
-.desk .chat-message>img{width:34px!important;height:34px!important;border-radius:11px!important}
+.desk .chat-message{gap:14px!important;overflow-wrap:anywhere}
+.desk .chat-message>img{width:34px!important;height:34px!important;border-radius:50%!important}
 .desk .chat-message>span{width:34px!important}
 .desk .chat-message>div>div:first-child>span{font-size:13px!important}
-.desk .chat-message>div>span{font-size:14px!important}
-.desk main>div:has(>form [data-ui=field-composerType]){position:absolute;inset:auto 12px var(--bottom);height:52px!important;padding:6px!important;gap:8px!important;z-index:5}
+.desk .chat-message>div>span{font-size:14px!important;font-weight:400!important}
+.desk main>div:has(>form [data-ui=field-composerType]){position:absolute;inset:auto 4% var(--bottom);height:36px!important;padding:0!important;gap:3vw!important;z-index:5;background:none!important;box-shadow:none!important}
 .desk main>div:has(>form [data-ui=field-composerType]) button{width:36px!important;height:36px!important}
 .desk input,.desk textarea{font-size:16px!important;min-width:0}
-.desk main>div:not([role=log],:has(>form [data-ui=field-composerType])){padding:var(--start) 14px 14px;min-width:0;overflow:auto}
+.desk main>div:not([role=log],:has(>form [data-ui=field-composerType])){padding:var(--start) 16px var(--end);min-width:0;overflow:auto}
 .desk main div:has(>[aria-label="Calendar view"]),.desk main div:has(>[aria-label="File kind"]){flex-wrap:wrap}
 .desk main [aria-label="Calendar view"]{order:3}
 .desk main [aria-label="File kind"]{max-width:100%;overflow:auto;order:2}
 .desk main div:has(>[aria-label="File kind"])>div:first-child{flex-basis:100%!important}
 .desk main [aria-label="File kind"] button{padding:0 9px!important;white-space:nowrap}
-.desk main div:has(>section[aria-label]){grid-template-columns:repeat(3,minmax(245px,1fr))!important;overflow:auto}
+.desk .board-columns{grid-template-columns:repeat(3,100%)!important;overflow:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:8px}
+.board-columns section{scroll-snap-align:start;min-width:0}
+.board-columns h3{font-size:18px!important}
+.board-columns section:has([role=menu]){padding-bottom:210px}
+.board-columns section>div{padding:8px 12px!important;gap:18px!important;font-size:16px!important}
+.board-columns section>div>button:first-child{min-width:34px!important;height:34px!important;border-radius:50%!important}
+.column-dots{display:flex;justify-content:center}
+.column-dots button{background:none;border:0;cursor:pointer;padding:10px 5px}
+.column-dots button::before{display:block;content:"";width:8px;height:8px;background:#8886;border-radius:50%}
+.column-dots button:is([aria-pressed=true],:first-child:not([aria-pressed]))::before{background:#ff97c2}
+.desk nav button[aria-haspopup=menu],.desk nav button[aria-haspopup=menu] img{border-radius:50%!important}
+.desk nav button.ps svg{width:28px;height:28px;stroke-width:1.3}
+.desk aside section>div>button[aria-expanded]:first-child{font-size:17px!important;color:inherit!important}
+.desk main>div>form:has([data-ui=field-composerType]){border-radius:22px;padding:0 10px}
+.desk [data-ui=field-composerType]::placeholder{color:inherit;opacity:.9;font-size:14px}
+.desk main button[aria-label=Send]{background:#ffa9ca!important}
+.desk main button[aria-label="Record a voice message"]{margin:0!important}
+.desk .phone-bar{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);background:linear-gradient(#1111,transparent);mask-image:linear-gradient(black 78%,transparent);inset:0 0 auto;height:var(--start);border-radius:0}
+.desk .phone-back{top:calc(var(--top) + 7px);left:14px}
+.desk aside[aria-label=Conversations]>div>div:last-child,.desk main>[role=log]{
+  mask-image:linear-gradient(black calc(100% - var(--end)),transparent calc(100% - var(--bottom) - 20px))
+}
+.desk .phone-dock:has(.phone-search){inset-inline:14px}
 .desk>section[role=dialog]{inset:0!important;z-index:55!important;border-radius:0!important;padding:12px!important}
 .desk>section[role=dialog]>header>span:nth-child(-n+2){display:none!important}
 .desk>section[role=dialog]>div{flex-direction:column}
@@ -100,46 +122,8 @@ html.portrait-phone {
 .desk .comment-form input{width:100%!important;min-height:66px;margin:8px 0;border:var(--edge)!important;border-radius:14px!important;box-shadow:none!important}
 .desk:has(.comment-form) main>[role=log]>div{padding-bottom:275px}
 }
-@media(max-width:380px) and (orientation:portrait){
+@media(max-width:380px){
 .desk .header-trigger svg{display:none}
 .desk main>header{left:61px;right:114px}
 .desk .header-trigger{padding:0 6px}
-}
-
-/* Landscape uses the desktop panes, including on short phone screens. */
-@media (orientation:landscape) and (max-width:959px), (orientation:landscape) and (max-height:639px) {
-  .desk {min-width:0!important;min-height:0!important;height:100dvh!important}
-  .desk nav[aria-label=Sections]>div:has(>.nf){padding-bottom:0!important}
-  .desk nav .nf .nl{top:auto!important;bottom:0;left:100%!important;padding:4px 8px!important;z-index:3;
-    border-radius:14px;background:#21232bf5;box-shadow:0 6px 24px #0003}
-  .desk:is(.Glass,.Main) nav .nf .nl{background:#fffffff5}
-  .desk nav :is([role=dialog],[role=menu],.workspace-options){
-    position:fixed!important;inset:12px auto auto 80px!important;max-height:calc(100dvh - 24px);overflow:auto
-  }
-  .desk nav [role=menu]{top:auto!important;bottom:12px!important}
-  .desk aside[aria-label=Conversations]{width:clamp(180px,30vw,304px)!important;padding:8px!important}
-  .desk main{padding:8px 10px!important;gap:8px!important}
-  .desk main>header,.desk main>header>div{gap:6px!important}
-  .desk main>header>div:first-child{min-width:0;padding:0 10px!important}
-  .desk main>header>div:first-child>span:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .desk .header-sections{margin-right:0}
-  .desk main>div:has(>form [data-ui=field-composerType]){height:46px!important;gap:6px!important;padding:0 4px!important}
-  .desk .chat-message>div>div:has([role=button]){flex-wrap:wrap}
-  .desk main div:has(>[aria-label="Calendar view"]),.desk main div:has(>[aria-label="File kind"]){flex-wrap:wrap}
-  .desk main div:has(>section[aria-label]){grid-template-columns:repeat(3,minmax(180px,1fr))!important;overflow:auto}
-}
-@media (orientation:landscape) and (max-height:340px){
-  .desk nav[aria-label=Sections]{padding-block:4px!important}
-  .desk nav :is(.lg,.pn,.ps,.nb,[aria-haspopup=menu]){height:36px!important}
-}
-
-/* Scale layout inside the board, leaving touch coordinates and the frame untransformed. */
-@media (max-width:959px) and (orientation:landscape) {
-  html:not(.portrait-phone) .desk {
-    zoom:.7;
-    height:calc(100dvh / .7)!important;
-  }
-  .desk aside[aria-label=Conversations]{width:clamp(180px,calc(30vw / .7),304px)!important}
-  .desk [data-ui="field-composerType"]{font-size:16px!important;touch-action:manipulation}
-  .desk main>div:has(>form [data-ui=field-composerType]){position:relative;z-index:2}
 }

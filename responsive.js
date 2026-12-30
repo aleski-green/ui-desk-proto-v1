@@ -1,8 +1,7 @@
 // The mobile shell uses the board's existing actions and conversation state.
-// Use the outer viewport because the scaled iframe has a larger layout width.
-window.phoneWidth = window.parent.matchMedia("(max-width: 959px) and (orientation: portrait)");
+window.phoneWidth = window.parent.matchMedia("(max-width: 959px)");
 window.watchPhoneWidth = component => {
-  const syncLayout = () => document.documentElement.classList.toggle("portrait-phone", phoneWidth.matches);
+  const syncLayout = () => document.documentElement.classList.toggle("phone", phoneWidth.matches);
   syncLayout();
   const resize = () => {
     syncLayout();
@@ -13,20 +12,20 @@ window.watchPhoneWidth = component => {
     if (component.state.navOpen && (e.key==="Escape" || !e.target.closest(".phone-dock"))) component.setState({navOpen:false});
     if (e.key==="Escape" && component.state.mobileSearch) component.setState({mobileSearch:false,mobileQuery:""});
   };
-  // Focus synchronously inside the touch gesture so iOS can present its keyboard.
-  const landscape = window.parent.matchMedia("(max-width:959px) and (orientation:landscape)");
-  const focusComposer = event => {
-    if (!landscape.matches || event.touches.length || component.state.lb === "c") return;
-    const input = event.target.closest("form")?.querySelector('[data-ui="field-composerType"]');
-    if (input && input !== document.activeElement) input.focus({preventScroll:true});
+  const trackColumn = e => {
+    const grid = e.target;
+    if (!phoneWidth.matches || !grid.classList?.contains("board-columns")) return;
+    const index = Math.round(grid.scrollLeft / (grid.clientWidth + 10));
+    grid.nextElementSibling?.querySelectorAll("button").forEach((dot,i) =>
+      dot.setAttribute("aria-pressed", String(i === index)));
   };
-  document.addEventListener("touchend",focusComposer,{capture:true,passive:true});
+  document.addEventListener("scroll",trackColumn,true);
   document.addEventListener("pointerdown",dismiss);
   document.addEventListener("keydown",dismiss);
   phoneWidth.addEventListener("change", resize);
   return () => {
     phoneWidth.removeEventListener("change", resize);
-    document.removeEventListener("touchend",focusComposer,true);
+    document.removeEventListener("scroll",trackColumn,true);
     document.removeEventListener("pointerdown",dismiss);
     document.removeEventListener("keydown",dismiss);
   };
@@ -36,6 +35,14 @@ window.phoneLayout = (component, state, out, self, allRows) => {
   out.phone = true;
   const set = patch => component.setState(patch);
   const list = state.mobileList && !state.prof;
+  out.phoneDock = list || out.chatFlex !== "flex";
+  if (out.ttl.projs === "Projs") out.ttl.projs = "Projects";
+  out.cols.forEach((col,i) => {
+    col.jump = () => {
+      const grid = document.querySelector(".board-columns");
+      grid.scrollTo({left:i * (grid.clientWidth + 10),behavior:"smooth"});
+    };
+  });
   out.phonePane = list ? "list" : "detail";
   out.open = true;
   out.shut = false;
@@ -52,7 +59,7 @@ window.phoneLayout = (component, state, out, self, allRows) => {
     n.icon = {
       inbox:"M4 13l2.5-8h11L20 13v6H4z M4 13h5l1 2.5h4l1-2.5h5",
       calendar:"M6.5 5h11A2.5 2.5 0 0 1 20 7.5v10a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5v-10A2.5 2.5 0 0 1 6.5 5z M4 10h16 M8.5 3v4 M15.5 3v4",
-      boards:"M5 5h4v14H5z M10 5h4v9h-4z M15 5h4v11h-4z"
+      boards:"M3 4h18v11H9v5H3z M9 4v11 M15 4v11"
     }[n.id];
   });
   out.workspaces.forEach(w => {
@@ -64,7 +71,7 @@ window.phoneLayout = (component, state, out, self, allRows) => {
   out.phoneSearch = !!state.mobileSearch;
   out.phoneQuery = state.mobileQuery || "";
   out.searchStart = () => {
-    set({...close, mobileSearch:true});
+    set({...close, mobileList:true, mobileSearch:true});
     requestAnimationFrame(() => document.querySelector(".phone-search input")?.focus());
   };
   out.searchEnd = () => set({mobileSearch:false, mobileQuery:""});

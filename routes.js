@@ -107,7 +107,7 @@
     if (chat) parts.shift();
     const state = {
       ...savedState, workspace, workspaceOpen:q.get("switcher")==="open",
-      mobileList:["list","search"].includes(q.get("pane")) || (!chat && nav==="inbox" && !parts[0] && !!window.matchMedia?.("(max-width:959px) and (orientation:portrait)").matches),
+      mobileList:["list","search"].includes(q.get("pane")) || (!chat && nav==="inbox" && !parts[0] && !!window.matchMedia?.("(max-width:959px)").matches),
       mobileSearch:q.get("pane")==="search", mobileQuery:"",
       nav:nav === "board" ? "boards" : nav, navOpen:q.get("sections")==="open", navShut:false,
       headerPinned:q.get("sections")==="header", headerHover:false,
@@ -200,7 +200,7 @@
     if (id !== active) {
       component = null;
       active = id;
-      board.contentWindow.location.replace(id+".dc.html?v=keyboard");
+      board.contentWindow.location.replace(id+".dc.html?v=mobile2");
     } else if (component) {
       ui.close();
       replacing = true;

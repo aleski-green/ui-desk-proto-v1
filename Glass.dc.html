@@ -8,8 +8,8 @@
 <script src="./chat-history.js?v=days"></script>
 <script src="./sidebar.js?v=senders"></script>
 <script src="./mentions.js?v=5"></script>
-<link rel="stylesheet" href="./responsive.css?v=keyboard">
-<script src="./responsive.js?v=keyboard"></script>
+<link rel="stylesheet" href="./responsive.css?v=mobile2">
+<script src="./responsive.js?v=mobile2"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -232,7 +232,7 @@ body{margin:0}
 <div class="phone-bar">
 <button class="phone-back" aria-label="Back to conversations" onClick="{{phoneBack}}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
 </div>
-<div class="phone-dock">
+<div class="phone-dock" data-visible="{{phoneDock}}">
 <sc-if value="{{navOpen}}" hint-placeholder-val="{{ false }}"><div class="phone-menu">
 <sc-for list="{{phoneMore}}" as="n" hint-placeholder-count="2"><button onClick="{{n.phonePick}}">{{n.title}}</button></sc-for>
 <button onClick="{{phoneNotes}}">Notes</button>
@@ -240,9 +240,9 @@ body{margin:0}
 <button onClick="{{phoneSettings}}">Account settings</button>
 </div></sc-if>
 <sc-if value="{{phoneSearch}}" hint-placeholder-val="{{ false }}"><div class="phone-search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input type="search" placeholder="Search chats" aria-label="Search chats" value="{{phoneQuery}}" onChange="{{searchType}}"><button aria-label="Close search" onClick="{{searchEnd}}">×</button></div></sc-if>
+<button class="phone-more" aria-label="More sections" aria-expanded="{{navOpen}}" aria-pressed="{{phoneMoreActive}}" onClick="{{phoneMenu}}"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
 <div class="phone-tabs">
 <sc-for list="{{phoneTabs}}" as="n" hint-placeholder-count="3"><button aria-label="{{n.title}}" aria-pressed="{{n.selected}}" onClick="{{n.phonePick}}"><svg viewBox="0 0 24 24"><path d="{{n.icon}}"/></svg></button></sc-for>
-<button aria-label="More sections" aria-expanded="{{navOpen}}" aria-pressed="{{phoneMoreActive}}" onClick="{{phoneMenu}}"><svg viewBox="0 0 24 24"><path d="M4 9h16M4 15h16"/></svg></button>
 </div>
 <button class="phone-find" aria-label="Search chats" onClick="{{searchStart}}"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></button>
 </div>
@@ -470,7 +470,7 @@ body{margin:0}
 </div>
 <div style="display: {{boardFlex}}; flex: 1; min-height: 0; flex-direction: column; gap: 12px">
 <div style="flex: 1; min-height: 0; margin-right: -8px; padding-right: 8px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(128,128,128,0.45) transparent">
-<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: start">
+<div class="board-columns" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: start">
 <sc-for list="{{cols}}" as="col" hint-placeholder-count="3">
 <section aria-label="{{col.name}}" style="display: flex; flex-direction: column; gap: 8px">
 <h3 style="margin: 0; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; font: 500 14px 'DM Mono', monospace; box-shadow: inset 0 0 0 1.5px rgba(128,128,128,0.5)">{{col.name}}<sc-if value="{{col.draft}}" hint-placeholder-val="{{ false }}"><span style="opacity: 0.6">(draft)</span><button type="button" class="pk" onClick="{{col.submit}}" style="height: 22px; padding: 0 10px; border: 0; border-radius: 11px; color: inherit; font: 500 12px 'DM Mono', monospace">submit</button></sc-if><sc-if value="{{col.waiting}}" hint-placeholder-val="{{ false }}"><span class="aw" role="status" style="display: inline-flex; align-items: center; gap: 3px; opacity: 0.75">awaiting<span aria-hidden="true">.</span><span aria-hidden="true">.</span><span aria-hidden="true">.</span></span></sc-if></h3>
@@ -481,6 +481,7 @@ body{margin:0}
 </section>
 </sc-for>
 </div>
+<sc-if value="{{phone}}" hint-placeholder-val="{{ false }}"><div class="column-dots"><sc-for list="{{cols}}" as="col" hint-placeholder-count="3"><button type="button" aria-label="{{col.name}}" onClick="{{col.jump}}"></button></sc-for></div></sc-if>
 </div>
 </div>
 <div style="display: {{cardFlex}}; flex: 1; min-height: 0; flex-direction: column; gap: 12px">
