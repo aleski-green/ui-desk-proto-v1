@@ -1,7 +1,13 @@
 // The mobile shell uses the board's existing actions and conversation state.
-window.phoneWidth = matchMedia("(max-width: 959px)");
+// Use the outer viewport because the scaled iframe has a larger layout width.
+window.phoneWidth = window.parent.matchMedia("(max-width: 959px) and (orientation: portrait)");
 window.watchPhoneWidth = component => {
-  const resize = () => component.setState({mobileSearch:false, mobileQuery:""});
+  const syncLayout = () => document.documentElement.classList.toggle("portrait-phone", phoneWidth.matches);
+  syncLayout();
+  const resize = () => {
+    syncLayout();
+    component.setState({mobileSearch:false, mobileQuery:"", navOpen:false, navShut:false});
+  };
   const dismiss = e => {
     if (!phoneWidth.matches) return;
     if (component.state.navOpen && (e.key==="Escape" || !e.target.closest(".phone-dock"))) component.setState({navOpen:false});

@@ -107,7 +107,7 @@
     if (chat) parts.shift();
     const state = {
       ...savedState, workspace, workspaceOpen:q.get("switcher")==="open",
-      mobileList:["list","search"].includes(q.get("pane")) || (!chat && nav==="inbox" && !parts[0] && !!window.matchMedia?.("(max-width:959px)").matches),
+      mobileList:["list","search"].includes(q.get("pane")) || (!chat && nav==="inbox" && !parts[0] && !!window.matchMedia?.("(max-width:959px) and (orientation:portrait)").matches),
       mobileSearch:q.get("pane")==="search", mobileQuery:"",
       nav:nav === "board" ? "boards" : nav, navOpen:q.get("sections")==="open", navShut:false,
       headerPinned:q.get("sections")==="header", headerHover:false,

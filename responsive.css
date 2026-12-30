@@ -1,5 +1,5 @@
 /* Keep the desktop board intact. The narrow shell shares its controls and data. */
-@media (max-width:959px) {
+html.portrait-phone {
 .desk {
   --top:max(14px,env(safe-area-inset-top));--bottom:max(14px,env(safe-area-inset-bottom));
   --start:calc(var(--top) + 64px);--end:calc(var(--bottom) + 68px);
@@ -100,8 +100,35 @@
 .desk .comment-form input{width:100%!important;min-height:66px;margin:8px 0;border:var(--edge)!important;border-radius:14px!important;box-shadow:none!important}
 .desk:has(.comment-form) main>[role=log]>div{padding-bottom:275px}
 }
-@media(max-width:380px){
+@media(max-width:380px) and (orientation:portrait){
 .desk .header-trigger svg{display:none}
 .desk main>header{left:61px;right:114px}
 .desk .header-trigger{padding:0 6px}
+}
+
+/* Landscape uses the desktop panes, including on short phone screens. */
+@media (orientation:landscape) and (max-width:959px), (orientation:landscape) and (max-height:639px) {
+  .desk {min-width:0!important;min-height:0!important;height:100dvh!important}
+  .desk nav[aria-label=Sections]>div:has(>.nf){padding-bottom:0!important}
+  .desk nav .nf .nl{top:auto!important;bottom:0;left:100%!important;padding:4px 8px!important;z-index:3;
+    border-radius:14px;background:#21232bf5;box-shadow:0 6px 24px #0003}
+  .desk:is(.Glass,.Main) nav .nf .nl{background:#fffffff5}
+  .desk nav :is([role=dialog],[role=menu],.workspace-options){
+    position:fixed!important;inset:12px auto auto 80px!important;max-height:calc(100dvh - 24px);overflow:auto
+  }
+  .desk nav [role=menu]{top:auto!important;bottom:12px!important}
+  .desk aside[aria-label=Conversations]{width:clamp(180px,30vw,304px)!important;padding:8px!important}
+  .desk main{padding:8px 10px!important;gap:8px!important}
+  .desk main>header,.desk main>header>div{gap:6px!important}
+  .desk main>header>div:first-child{min-width:0;padding:0 10px!important}
+  .desk main>header>div:first-child>span:nth-child(2){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .desk .header-sections{margin-right:0}
+  .desk main>div:has(>form [data-ui=field-composerType]){height:46px!important;gap:6px!important;padding:0 4px!important}
+  .desk .chat-message>div>div:has([role=button]){flex-wrap:wrap}
+  .desk main div:has(>[aria-label="Calendar view"]),.desk main div:has(>[aria-label="File kind"]){flex-wrap:wrap}
+  .desk main div:has(>section[aria-label]){grid-template-columns:repeat(3,minmax(180px,1fr))!important;overflow:auto}
+}
+@media (orientation:landscape) and (max-height:340px){
+  .desk nav[aria-label=Sections]{padding-block:4px!important}
+  .desk nav :is(.lg,.pn,.ps,.nb,[aria-haspopup=menu]){height:36px!important}
 }
