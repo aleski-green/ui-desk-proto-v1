@@ -1183,7 +1183,10 @@ out.mePic = !meA; out.meImg = pf.img || F.fatmah; out.meAgent = !!meA; out.meKao
 out.meLabel = (meP ? meP.name : uname) + ", account menu";
 const SANS = "'DM Sans', system-ui, sans-serif", MONO = "'DM Mono', monospace";
 const row = (o) => Object.assign({ pre: "", my: "", dot: false, tog: "", font: SANS, weight: 400 }, o);
-out.meRows = [row({ name: "profile", pick: () => this.setState({ ...profileSelection(who, sec), prof: true, settings:false, ov:null, lb: null }) })]
+out.meRows = [row({ name: "profile", pick: () => {
+  this._reloadOnProfile = true;
+  this.setState({ ...profileSelection(who, sec), prof: true, settings:false, ov:null, lb: null });
+} })]
 .concat(meA ? [row({ name: "login as @" + uname, pick: () => this.setState({ ...(profOn && profileSelection(null, sec)), who: null, lb: null }) })] : [])
 .concat([row({ name: "login as agent", tog: anOpen ? "<" : ">", dot: !anOpen && anyEv, pick: () => this.setState({ meAn: !anOpen }) })])
 .concat(anOpen ? MYA.map((a) => row({ pre: "@>", my: identity.marker(":agent_" + a.n), name: anOf(a).name, font: MONO, weight: a.n === who ? 600 : 400, dot: !!agentEv[a.n], pick: () => this.setState({ ...(profOn && profileSelection(a.n, sec)), who: a.n, agentEv: Object.assign({}, agentEv, { [a.n]: 0 }), lb: null }) })) : []);

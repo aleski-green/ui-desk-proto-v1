@@ -3,7 +3,7 @@ const fs=require('fs'), assert=require('node:assert/strict')
 global.window=global;global.parent=global; global.innerHeight=900;global.innerWidth=1440
 const board={contentDocument:{querySelector(){return null},querySelectorAll(){return []}},contentWindow:{location:{replace(){}}}}
 global.document={addEventListener(){},querySelector(){return null},getElementById(){return board}}
-global.history={pushState(a,b,h){location.hash=h},replaceState(a,b,h){location.hash=h}}
+global.history={pushState(a,b,h){location.hash=h},replaceState(a,b,h){location.href=new URL(h,location.href).href}}
 global.addEventListener=(k,fn)=>global.navigate=fn
 const phoneMedia={matches:false}
 global.matchMedia=()=>phoneMedia
@@ -16,7 +16,11 @@ const js=f=>fs.readFileSync(f,'utf8')
 for(const f of fs.readdirSync('.').filter(n=>n.endsWith('dc.html'))){
  const id=f.split('.')[0],s=js(f).split('data-dc-script')[1].split('>\n').slice(1).join('>\n').split('</script')[0]
  const C=new Function('DCLogic','return '+s)(class{props={};state={};setState(p){Object.assign(this.state,p);this.out=this.renderVals();messengerRoutes.sync(this)}})
- global.location={hash:'#'+id,pathname:'/'}
+ const transfers=new Map(), refreshes=[]
+ global.localStorage={getItem:key=>key==="sapiens4-prototype-theme"?id:null,setItem(){}}
+ global.sessionStorage={setItem:(k,v)=>transfers.set(k,v),getItem:k=>transfers.get(k),removeItem:k=>transfers.delete(k)}
+ global.location=new URL('https://example.test/#'+id)
+ location.replace=url=>refreshes.push(url)
  new Function(js('ui-state.js')+'\n'+js('routes.js'))()
  const mount=()=>{const c=new C();c.out=c.renderVals();messengerRoutes.mount(c,id);return c}
  const base=mount()
@@ -120,9 +124,18 @@ for(const f of fs.readdirSync('.').filter(n=>n.endsWith('dc.html'))){
  test('inbox/threads',o=>!currentRows(o).length)
  for(const [suffix,target] of [['','members/fatmah.alqaisi'],['?identity=n204','agents/agent_n204']]){
   location.hash='#/inbox/all/members/yuki.amane'+suffix
-  const profile=mount()
+  let profile=mount()
+  assert.equal(refreshes.length,0)
   profile.out.meRows.find(row=>row.name==='profile').pick()
   assert.equal(location.hash,'#/inbox/all/'+target+'/profile'+suffix)
+  assert.equal(refreshes.length,1)
+  location.href=refreshes.pop()
+  assert(location.searchParams.has('_refresh'))
+  new Function(js('ui-state.js')+'\n'+js('routes.js'))()
+  profile=mount()
+  assert.equal(location.search,'')
+  assert.equal(transfers.size,0)
+  assert.equal(refreshes.length,0)
   assert.equal(currentRows(profile.out)[0].chat.name,target.split('/')[1])
   assert.equal(profile.out.viewerLabel,'Profile')
   assert(profile.out.ovOn && profile.out.ovPages[0].profile && !profile.out.fileViewer)
@@ -167,6 +180,7 @@ for(const f of fs.readdirSync('.').filter(n=>n.endsWith('dc.html'))){
  assert.equal(personalURL,'#/inbox/all/contacts/yuki.amane?workspace=my')
  space.out.workspaces[0].pick()
  assert.equal(space.out.composerDraft,'group only')
+ assert.equal(refreshes.length,0)
  location.hash=personalURL
  navigate()
  assert.equal(space.out.composerDraft,'personal only')

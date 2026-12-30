@@ -178,9 +178,47 @@
     return path+"?"+q;
   }
 
+  // Home Screen apps can keep the same document alive across deployments.
+  // Transfer the two local workspaces only to this tab's next navigation.
+  const transferKey = "corpora-auto-refresh";
+  const refreshId = new URLSearchParams(location.search).get("_refresh");
+  let refreshing = false;
+  function refreshTab(c) {
+    const url = new URL(location.href);
+    const id = String(Date.now());
+    url.searchParams.set("_refresh",id);
+    try {
+      sessionStorage.setItem(transferKey,JSON.stringify({
+        id, hash:url.hash, state:c.state, workspaces:Array.from(c._workspaces || [])
+      }));
+    } catch {
+      // Keep the running session if storage is unavailable or an upload exceeds quota.
+      return;
+    }
+    refreshing = true;
+    location.replace(url.href);
+  }
+  function resumeTab(c) {
+    if (!refreshId || !new URLSearchParams(location.search).has("_refresh")) return false;
+    const url = new URL(location.href);
+    url.searchParams.delete("_refresh");
+    history.replaceState(null,"",url.href);
+    let data;
+    try {
+      const raw = sessionStorage.getItem(transferKey);
+      sessionStorage.removeItem(transferKey);
+      data = JSON.parse(raw);
+    } catch { return false; }
+    if (data?.id !== refreshId || data.hash !== location.hash) return false;
+    // The workspace picker closes over this Map during the first render.
+    for (const [key,value] of data.workspaces) c._workspaces.set(key,value);
+    c.setState(data.state);
+    return true;
+  }
+
   let replacing = false;
   function sync(c) {
-    if (component !== c || !c._route) return;
+    if (refreshing || component !== c || !c._route) return;
     if (pending) {
       // Resolve previews against the newly rendered folder or board, not URL-supplied content.
       const open = c._route.previews.get(pending);
@@ -193,6 +231,11 @@
       const scrolled = c.state?.nav === "calendar" && withoutOffset(hash) === withoutOffset(location.hash);
       history[replacing || scrolled ? "replaceState" : "pushState"](null,"",hash);
     }
+    // Only an explicit Profile pick requests a refresh. Restoring /profile never does.
+    if (c._reloadOnProfile && c.state.prof) {
+      c._reloadOnProfile = false;
+      refreshTab(c);
+    }
     replacing = false;
   }
   function navigate() {
@@ -200,7 +243,7 @@
     if (id !== active) {
       component = null;
       active = id;
-      board.contentWindow.location.replace(id+".dc.html?v=pins5");
+      board.contentWindow.location.replace(id+".dc.html?v=refresh1" + (refreshId ? "&_refresh="+encodeURIComponent(refreshId) : ""));
     } else if (component) {
       ui.close();
       replacing = true;
@@ -213,7 +256,7 @@
       component = c;
       ui = createUIState(board,c);
       replacing = true;
-      restore();
+      if (!resumeTab(c)) restore();
     },
     sync,
     switchTheme(id) {
