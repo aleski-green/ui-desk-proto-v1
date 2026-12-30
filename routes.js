@@ -1,0 +1,201 @@
+// The outer page owns history. Only encode navigation, never message or draft text.
+(() => {
+  const board = document.getElementById("board");
+  const themes = ["GlassDark", "Glass", "MainDark", "Main"];
+  const sections = ["inbox", "calendar", "board", "apps", "files"];
+  const groups = {favs:"pins", projs:"projects", threads:"threads", dms:"dms", sapps:"sapps"};
+  const panels = {q:"notes", c:"comments", m:"account"};
+  const kinds = {"#":"threads", "$":"projects", "@":"dms", "::":"sapps"};
+  const kind = chat => kinds[chat.sig] || "anons";
+  const key = chat => chat.sig + chat.name;
+  const lookup = (dict, name) => Object.keys(dict).find(k => dict[k] === name);
+  const storageKey = "sapiens4-prototype-theme";
+  let saved, active, component, pending, ui;
+  try { saved = localStorage.getItem(storageKey); } catch {}
+  let override;
+  function prefer(id) {
+    saved = id;
+    try { localStorage.setItem(storageKey,id); } catch {}
+  }
+  function theme() {
+    const [route,params] = location.hash.slice(1).split("?");
+    const requested = new URLSearchParams(params).get("theme");
+    const legacy = route.split("/")[0];
+    override = themes.includes(requested) ? requested : null;
+    if (!override && themes.includes(legacy)) prefer(legacy);
+    return override || (themes.includes(saved) ? saved : themes[0]);
+  }
+  const decode = value => { try { return decodeURIComponent(value); } catch { return ""; } };
+  const dateOK = value => /^\d{4}-\d\d-\d\d$/.test(value) && Number.isFinite(Date.parse(value));
+  const calKey = v => ["day","week"].includes(v) ? "tg" : v;
+  const csv = (q, k) => (q.get(k) || "").split(",").filter(Boolean);
+  const addList = (q,k,list) => { if (list.length) q.set(k,list.join(",")); };
+
+  function address(c, id = override) {
+    const s = c.state || {}, r = c._route;
+    const nav = s.nav === "boards" ? "board" : s.nav || "inbox";
+    const group = s.view && groups[s.view.sec];
+    const path = [nav, group || "all"];
+    const q = new URLSearchParams();
+    if (!group || s.peek === false) {
+      if (kind(r.chat) !== group) path.push(kind(r.chat));
+      path.push(r.chat.name);
+    }
+    if (s.collapsed) q.set("sidebar","compact");
+    addList(q,"hidden",Object.keys(s.sec || {}).filter(k => s.sec[k]));
+    for (const [name,closed] of Object.entries(r.fold)) {
+      const normal = name === "fatmah.alqaisi" ? false : !group;
+      if (closed !== normal) q.append(closed ? "fold" : "expand",name);
+    }
+    if (nav === "calendar") {
+      const view = s.calView || "month";
+      path.push("date",view,r.date);
+      const offset = s.calRng?.[calKey(view)]?.idx;
+      if (offset) q.set("offset",offset);
+      if (s.calSel) { q.set("await",s.calSel); q.set("base",r.calendarBase); }
+      if (s.calNew) q.set("slot",s.calNew.key);
+    }
+    if (nav === "files" || nav === "apps") path.push("browse",r.files.tab,...r.files.path);
+    if (nav === "board" && s.tbdMenu?.startsWith(r.context+"|")) q.set("status",s.tbdMenu.split("|").slice(-2).join("-"));
+    if (s.prof) path.push("profile");
+    if (s.ov) {
+      path.push("open",s.ov.kind,s.ov.routeId);
+      if (s.ovChat === false) q.set("discussion","closed");
+    }
+    if (s.lb) {
+      path.push(panels[s.lb]);
+      if (s.lb === "m" && s.meAn) path.push("aliases");
+      if (s.lb === "q" && s.qAt) q.set("question",s.qAt+1);
+    }
+    if (s.navOpen) q.set("sections","open");
+    ui.write(s,r,q);
+    if (id) q.set("theme",id);
+    return "#/" + path.map(encodeURIComponent).join("/") + (q.size ? "?" + q : "");
+  }
+
+  function restore() {
+    const c = component, r = c._route;
+    const [route, params] = location.hash.slice(1).split("?");
+    const parts = route.split("/").filter(Boolean).map(decode);
+    if (themes.includes(parts[0])) parts.shift();
+    const q = new URLSearchParams(params);
+    const nav = sections.includes(parts[0]) ? parts.shift() : "inbox";
+    const sec = lookup(groups,parts[0]);
+    if (sec || parts[0] === "all") parts.shift();
+    const category = [...Object.values(kinds),"anons"].includes(parts[0]) ? parts.shift() : groups[sec];
+    const chat = Array.from(ui.catalog.values()).find(x => kind(x) === category && x.name === parts[0]);
+    if (chat) parts.shift();
+    const state = {
+      nav:nav === "board" ? "boards" : nav, navOpen:q.get("sections")==="open", navShut:false,
+      view:sec ? {sec,path:[]} : null, peek:!!sec && !chat, chat:chat || null,
+      collapsed:q.get("sidebar")==="compact", sec:{}, fold:{}, prof:false, lb:null,
+      ov:null, ovChat:q.get("discussion")!=="closed", meAn:false, cmtAsk:null,
+      calNew:null, calSel:null, tbdMenu:null, tbdEdit:null, tbdText:""
+    };
+    for (const k of csv(q,"hidden")) if (Object.hasOwn(groups,k)) state.sec[k]=true;
+    for (const name of Object.keys(r.fold)) {
+      if (q.getAll("fold").includes(name)) state.fold[name]=true;
+      if (q.getAll("expand").includes(name)) state.fold[name]=false;
+    }
+    const context = state.peek ? "sec:"+sec : chat ? key(chat) : "#p2p-core";
+    if (nav === "calendar" && parts[0] === "date") {
+      const [,view,date] = parts.splice(0,3);
+      state.calView = ["month","year","week","day"].includes(view) ? view : "month";
+      state.calAt = dateOK(date) ? new Date(date+"T00:00:00").getTime() : null;
+      const k = calKey(state.calView), n = Number(q.get("offset"));
+      state.calRng = {[k]:{idx:Number.isInteger(n) && Math.abs(n)<({tg:2000,year:400,month:4000})[k] ? n : 0}};
+      c._calPosd = {}; c._calWas = null;
+      state.calSel = /^[su]\d+$/.test(q.get("await")) ? q.get("await") : null;
+      state.calendarBase = dateOK(q.get("base")) ? new Date(q.get("base")+"T00:00:00").getTime() : null;
+      const slot = q.get("slot") || "", [type,day,hour] = slot.split("|");
+      if (dateOK(day) && (type==="m" || (type==="t" && /^([01]?\d|2[0-3])$/.test(hour)))) {
+        state.calNew = {key:slot,day,start:type==="m" ? 10 : Number(hour)};
+      }
+    }
+    if (nav === "board" && /^(asap|sooner|later)-\d+$/.test(q.get("status"))) {
+      state.tbdMenu = context+"|"+q.get("status").replace("-","|");
+    }
+    if (nav === "apps" || nav === "files") {
+      const browsing = parts[0] === "browse";
+      const requested = browsing ? parts.splice(0,2)[1] : "";
+      let tab = nav === "apps" ? "apps" :
+        ["notes","my-files","my-notes"].includes(requested) ? requested : "files";
+      let folder = browsing && r.catalog[tab].folders.includes(parts[0]) ? [parts.shift()] : [];
+      if (["attachments","artifacts"].includes(requested)) {
+        if (parts[0] === "notes") { parts.shift(); tab = "notes"; }
+        if (parts[0] === "open" && parts[1] === "file") {
+          const name = (parts[2] || "").replace(/^(specs|recordings|screenshots|exports|boards|decks|notes)-/,"");
+          if (r.catalog.notes.files.some(f=>f[0] === name)) tab = "notes";
+          folder = [];
+          parts[2] = name;
+        }
+      }
+      state.fl = {...c.state?.fl, [context+(nav==="apps" ? "|ap" : "")]:{tab,path:folder}};
+    }
+    if (parts[0] === "profile") { state.prof=true; parts.shift(); }
+    if (parts[0] === "open") {
+      const [,type,name] = parts.splice(0,3);
+      pending = type + "/" + name;
+    } else pending = null;
+    state.lb = lookup(panels,parts[0]) || null;
+    state.meAn = state.lb==="m" && parts[1]==="aliases";
+    if (state.lb==="q") state.qAt = Math.max(0,Math.min(3,Number(q.get("question"))-1 || 0));
+    ui.read(state,q,context);
+    c.setState(state);
+  }
+
+  function withoutOffset(hash) {
+    const [path,query] = hash.split("?");
+    const q = new URLSearchParams(query);
+    q.delete("offset");
+    return path+"?"+q;
+  }
+
+  let replacing = false;
+  function sync(c) {
+    if (component !== c || !c._route) return;
+    if (pending) {
+      // Resolve previews against the newly rendered folder or board, not URL-supplied content.
+      const open = c._route.previews.get(pending);
+      pending = null;
+      if (open) { open(); return; }
+    }
+    if (ui.finish(c)) return;
+    const hash = address(c);
+    if (hash !== location.hash) {
+      const scrolled = c.state?.nav === "calendar" && withoutOffset(hash) === withoutOffset(location.hash);
+      history[replacing || scrolled ? "replaceState" : "pushState"](null,"",hash);
+    }
+    replacing = false;
+  }
+  function navigate() {
+    const id = theme();
+    if (id !== active) {
+      component = null;
+      active = id;
+      board.contentWindow.location.replace(id+".dc.html");
+    } else if (component) {
+      ui.close();
+      replacing = true;
+      restore();
+    }
+  }
+  window.messengerRoutes = {
+    mount(c,id) {
+      if (id !== active) return;
+      component = c;
+      ui = createUIState(board,c);
+      replacing = true;
+      restore();
+    },
+    sync,
+    switchTheme(id) {
+      if (!component || !themes.includes(id)) return;
+      prefer(id);
+      if (override) location.hash = address(component,id);
+      else navigate();
+    }
+  };
+  addEventListener("hashchange",navigate);
+  navigate();
+})();

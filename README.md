@@ -20,6 +20,6 @@ python -m http.server 8765 --bind 127.0.0.1
 
 Then open <http://127.0.0.1:8765/>.
 
-The chosen theme is remembered and is also in the URL, for example
-`/#MainDark`. Switching theme reloads the board, so what you clicked in
-it starts over.
+The URL tracks the open view and controls. A final `theme` parameter is optional. Copy the address bar
+to link to a view, or use Back and Forward. See [the URL reference](ROUTES.md).
+Run `node tests/routes.cjs` from this directory to check route restoration.

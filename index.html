@@ -12,24 +12,7 @@
 <body>
 <iframe id="board" title="Messenger prototype"></iframe>
 
-<script>
-// Opens the last used theme. The theme is picked inside the prototype:
-// avatar in the left down corner -> profile -> theme.
-(function () {
-  var IDS = ["Main", "MainDark", "Glass", "GlassDark"], KEY = "sapiens4-prototype-theme";
-  var board = document.getElementById("board");
-  function ok(id) { return IDS.indexOf(id) >= 0 ? id : null; }
-  function saved() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
-  board.addEventListener("load", function () {
-    var m = null;
-    try { m = /([A-Za-z]+)\.dc\.html$/.exec(board.contentWindow.location.pathname); } catch (e) {}
-    var id = m && ok(m[1]);
-    if (!id) return;
-    try { localStorage.setItem(KEY, id); } catch (e) {}
-    if (location.hash.slice(1) !== id) history.replaceState(null, "", "#" + id);
-  });
-  board.src = (ok(location.hash.slice(1)) || ok(saved()) || "GlassDark") + ".dc.html";
-})();
-</script>
+<script src="./ui-state.js"></script>
+<script src="./routes.js"></script>
 </body>
 </html>
