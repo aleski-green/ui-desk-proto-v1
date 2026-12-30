@@ -13,11 +13,20 @@ window.watchPhoneWidth = component => {
     if (component.state.navOpen && (e.key==="Escape" || !e.target.closest(".phone-dock"))) component.setState({navOpen:false});
     if (e.key==="Escape" && component.state.mobileSearch) component.setState({mobileSearch:false,mobileQuery:""});
   };
+  // Focus synchronously inside the touch gesture so iOS can present its keyboard.
+  const landscape = window.parent.matchMedia("(max-width:959px) and (orientation:landscape)");
+  const focusComposer = event => {
+    if (!landscape.matches || event.touches.length || component.state.lb === "c") return;
+    const input = event.target.closest("form")?.querySelector('[data-ui="field-composerType"]');
+    if (input && input !== document.activeElement) input.focus({preventScroll:true});
+  };
+  document.addEventListener("touchend",focusComposer,{capture:true,passive:true});
   document.addEventListener("pointerdown",dismiss);
   document.addEventListener("keydown",dismiss);
   phoneWidth.addEventListener("change", resize);
   return () => {
     phoneWidth.removeEventListener("change", resize);
+    document.removeEventListener("touchend",focusComposer,true);
     document.removeEventListener("pointerdown",dismiss);
     document.removeEventListener("keydown",dismiss);
   };

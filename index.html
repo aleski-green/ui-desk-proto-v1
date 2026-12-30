@@ -7,8 +7,8 @@
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #111; }
   #board { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
-  /* Scale the entire board together so hit testing and popovers share its coordinates. */
-  @media (max-width:959px) {
+  /* Landscape keeps the iframe untransformed for native text input on iOS. */
+  @media (max-width:959px) and (orientation:portrait) {
     #board {
       --scale: .7;
       width: calc(100% / var(--scale));
@@ -17,12 +17,39 @@
       transform-origin: top left;
     }
   }
+  @media (max-width:959px) and (orientation:landscape) {
+    #board {top:var(--keyboard-top,0px);bottom:auto;height:var(--keyboard-height,100%)}
+  }
 </style>
 </head>
 <body>
 <iframe id="board" title="Messenger prototype"></iframe>
 
+<script>
+// Safari shrinks the visual viewport when the keyboard opens, not the layout viewport.
+const viewport = window.visualViewport;
+if (viewport) {
+  const board = document.getElementById("board");
+  function fitKeyboard() {
+    const editing = board.contentDocument?.activeElement?.matches("input,textarea");
+    if (editing && viewport.scale === 1 && viewport.height < innerHeight) {
+      board.style.setProperty("--keyboard-height", viewport.height + "px");
+      board.style.setProperty("--keyboard-top", viewport.offsetTop + "px");
+    } else {
+      board.style.removeProperty("--keyboard-height");
+      board.style.removeProperty("--keyboard-top");
+    }
+  }
+  viewport.addEventListener("resize", fitKeyboard);
+  viewport.addEventListener("scroll", fitKeyboard);
+  board.addEventListener("load", () => {
+    fitKeyboard();
+    board.contentDocument?.addEventListener("focusin", fitKeyboard);
+    board.contentDocument?.addEventListener("focusout", () => requestAnimationFrame(fitKeyboard));
+  });
+}
+</script>
 <script src="./ui-state.js?v=days"></script>
-<script src="./routes.js?v=responsive"></script>
+<script src="./routes.js?v=keyboard"></script>
 </body>
 </html>

@@ -200,7 +200,7 @@
     if (id !== active) {
       component = null;
       active = id;
-      board.contentWindow.location.replace(id+".dc.html");
+      board.contentWindow.location.replace(id+".dc.html?v=keyboard");
     } else if (component) {
       ui.close();
       replacing = true;

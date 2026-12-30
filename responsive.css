@@ -132,3 +132,14 @@ html.portrait-phone {
   .desk nav[aria-label=Sections]{padding-block:4px!important}
   .desk nav :is(.lg,.pn,.ps,.nb,[aria-haspopup=menu]){height:36px!important}
 }
+
+/* Scale layout inside the board, leaving touch coordinates and the frame untransformed. */
+@media (max-width:959px) and (orientation:landscape) {
+  html:not(.portrait-phone) .desk {
+    zoom:.7;
+    height:calc(100dvh / .7)!important;
+  }
+  .desk aside[aria-label=Conversations]{width:clamp(180px,calc(30vw / .7),304px)!important}
+  .desk [data-ui="field-composerType"]{font-size:16px!important;touch-action:manipulation}
+  .desk main>div:has(>form [data-ui=field-composerType]){position:relative;z-index:2}
+}
