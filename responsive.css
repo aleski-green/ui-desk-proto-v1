@@ -2,7 +2,8 @@
 html.phone {
 .desk {
   --top:max(6px,env(safe-area-inset-top));--bottom:max(14px,env(safe-area-inset-bottom));
-  --start:calc(var(--top) + 60px);--end:calc(var(--bottom) + 68px);
+  --footer-bottom:calc(var(--bottom) + 8px);
+  --start:calc(var(--top) + 60px);--end:calc(var(--footer-bottom) + 73px);
   --edge:1px solid #ffffff25;--tint:#24252f70;--sheet:#23232ee8;--dim:#cdcbd5;
   min-width:0!important;min-height:0!important;height:100dvh!important;padding:0!important;gap:0!important;
 }
@@ -38,16 +39,17 @@ html.phone {
 .desk .profile-body img{width:84px!important;height:84px!important}
 .desk .profile-body input{max-width:100%}
 .desk .profile-body>div{max-width:100%}
-.desk .phone-dock{inset:auto 6% var(--bottom);gap:4vw;height:44px;padding:0;z-index:14}
+.desk .phone-dock{inset:auto 4% var(--footer-bottom);gap:4vw;height:48.4px;padding:0;z-index:14}
+.phone-dock svg{width:26.4px;height:26.4px}
 .phone-tabs,.phone-search{display:flex;align-items:center;flex:1;height:100%;border-radius:28px;padding:4px;gap:3px;color:var(--dim)}
 .phone-tabs button{height:100%;aspect-ratio:1}
 .phone-tabs button:is(:hover,[aria-pressed=true],[aria-expanded=true]){background:#ffabcd50;color:inherit}
 .phone-tabs{justify-content:space-evenly;color:inherit;padding:3px}
-.phone-dock :is(.phone-find,.phone-more){width:42px;height:42px;border-radius:50%}
+.phone-dock :is(.phone-find,.phone-more){width:46.2px;height:46.2px;border-radius:50%}
 .phone-dock .phone-search~*{display:none}.phone-search input::-webkit-search-cancel-button{display:none}.phone-search{padding-left:14px;gap:9px;min-width:0}
 .phone-search input{background:none;border:0;outline:none;min-width:0;flex:1;color:inherit;font:inherit;font-size:16px}
-.phone-search button{font-size:23px;width:42px;height:42px}
-.desk .phone-menu{position:absolute;bottom:54px;left:0;background:var(--sheet)!important;border-radius:20px;padding:6px;min-width:170px}
+.phone-search button{font-size:25px;width:46.2px;height:46.2px}
+.desk .phone-menu{position:absolute;bottom:calc(100% + 10px);left:0;background:var(--sheet)!important;border-radius:20px;padding:6px;min-width:170px}
 .phone-menu button{width:100%;height:42px;text-transform:capitalize}
 .phone-menu button:hover{background:#9992}
 .desk aside[aria-label=Conversations],.desk main{width:100%!important;min-width:0;padding:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;gap:0!important}
@@ -77,8 +79,9 @@ html.phone {
 .desk .chat-message>span{width:34px!important}
 .desk .chat-message>div>div:first-child>span{font-size:13px!important}
 .desk .chat-message>div>span{font-size:14px!important;font-weight:400!important}
-.desk main>div:has(>form [data-ui=field-composerType]){position:absolute;inset:auto 4% var(--bottom);height:36px!important;padding:0!important;gap:3vw!important;z-index:5;background:none!important;box-shadow:none!important}
-.desk main>div:has(>form [data-ui=field-composerType]) button{width:36px!important;height:36px!important}
+.desk main>div:has(>form [data-ui=field-composerType]){position:absolute;inset:auto 3% var(--footer-bottom);height:39.6px!important;padding:0!important;gap:3vw!important;z-index:5;background:none!important;box-shadow:none!important}
+.desk main>div:has(>form [data-ui=field-composerType]) button{width:39.6px!important;height:39.6px!important}
+.desk main>div:has(>form [data-ui=field-composerType]) button svg{transform:scale(1.1)}
 .desk input,.desk textarea{font-size:16px!important;min-width:0}
 .desk main>div:not([role=log],:has(>form [data-ui=field-composerType])){padding:var(--start) 16px var(--end);min-width:0;overflow:auto}
 .desk main div:has(>[aria-label="Calendar view"]),.desk main div:has(>[aria-label="File kind"]){flex-wrap:wrap}
@@ -100,13 +103,13 @@ html.phone {
 .desk nav button.ps svg{width:28px;height:28px;stroke-width:1.3}
 .desk aside section>div>button[aria-expanded]:first-child{font-size:17px!important;color:inherit!important}
 .desk main>div>form:has([data-ui=field-composerType]){border-radius:22px;padding:0 10px}
-.desk [data-ui=field-composerType]::placeholder{color:inherit;opacity:.9;font-size:14px}
+.desk [data-ui=field-composerType]::placeholder{color:inherit;opacity:.9;font-size:15.4px}
 .desk main button[aria-label=Send]{background:#ffa9ca!important}
 .desk main button[aria-label="Record a voice message"]{margin:0!important}
 .desk .phone-bar{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);background:linear-gradient(#1111,transparent);mask-image:linear-gradient(black 78%,transparent);inset:0 0 auto;height:var(--start);border-radius:0}
 .desk .phone-back{top:calc(var(--top) + 7px);left:14px}
 .desk aside[aria-label=Conversations]>div>div:last-child,.desk main>[role=log]{
-  mask-image:linear-gradient(black calc(100% - var(--end)),transparent calc(100% - var(--bottom) - 20px))
+  mask-image:linear-gradient(black calc(100% - var(--end)),transparent calc(100% - var(--footer-bottom) - 24px))
 }
 .desk .phone-dock:has(.phone-search){inset-inline:14px}
 .desk>section[role=dialog]{inset:0!important;z-index:55!important;border-radius:0!important;padding:12px!important}
