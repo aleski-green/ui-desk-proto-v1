@@ -13,9 +13,10 @@ require(process.cwd()+'/sidebar.js')
 require(process.cwd()+'/files.js')
 require(process.cwd()+'/mentions.js')
 const js=f=>fs.readFileSync(f,'utf8')
-for(const f of fs.readdirSync('.').filter(n=>n.endsWith('dc.html'))){
- const id=f.split('.')[0],s=js(f).split('data-dc-script')[1].split('>\n').slice(1).join('>\n').split('</script')[0]
- const C=new Function('DCLogic','return '+s)(class{props={};state={};setState(p){Object.assign(this.state,p);this.out=this.renderVals();messengerRoutes.sync(this)}})
+require(process.cwd()+'/board.js')
+const template=js('Board.dc.html')
+for(const id of ['GlassDark','Glass','MainDark','Main']){
+ const C=createBoard(class{props={};state={};setState(p){Object.assign(this.state,p);this.out=this.renderVals();messengerRoutes.sync(this)}},id)
  const transfers=new Map(), refreshes=[]
  global.localStorage={getItem:key=>key==="sapiens4-prototype-theme"?id:null,setItem(){}}
  global.sessionStorage={setItem:(k,v)=>transfers.set(k,v),getItem:k=>transfers.get(k),removeItem:k=>transfers.delete(k)}
@@ -24,6 +25,14 @@ for(const f of fs.readdirSync('.').filter(n=>n.endsWith('dc.html'))){
  new Function(js('ui-state.js')+'\n'+js('routes.js'))()
  const mount=()=>{const c=new C();c.out=c.renderVals();messengerRoutes.mount(c,id);return c}
  const base=mount()
+ assert.equal(base.out.deskClass,'desk '+id)
+ assert.equal(base.out.glass,id.startsWith('Glass'))
+ assert.equal(base.out.threads.find(r=>r.name==="p2p-core").weight,400)
+ assert.equal(base.out.threads.find(r=>r.name==="design-crit").weight,600)
+ assert.equal(base.out.mentionClass,id.endsWith('Dark')?'mention dark':'mention light')
+ assert(js(id+'.dc.html').includes('Board.dc.html?theme='+id))
+ assert.deepEqual(base.out.groups.map(g=>g.title),['Projs','Threads','Members','Bots'])
+ assert.deepEqual(base.out.groups.map(g=>g.sign),['$','#','@','::'])
  const mentionAt=new Function(js('mentions.js')+'\nreturn mentionAt')()
  const suggestions=text=>mentionAt(text,text.length,base.mentions)?.options.map(o=>o.prefix+o.name)
  assert.deepEqual(suggestions('#tea'),['#team'])
@@ -70,7 +79,7 @@ for(const f of fs.readdirSync('.').filter(n=>n.endsWith('dc.html'))){
  assert.equal(location.hash,"#/inbox/all/members/fatmah.alqaisi/profile")
  assert.equal(base.out.meImg,"./avatars/fatmah.jpg")
  assert.equal(typeof base.out.pfUpload,"function")
- assert(!s.includes('aria-label="Avatar color"'))
+ assert(!template.includes('aria-label="Avatar color"'))
  const dmPath='#/inbox/all/members/fatmah.alqaisi?sections=open&identity=n204&seen=n204'
  location.hash=dmPath
  navigate()
@@ -277,6 +286,9 @@ for(const f of fs.readdirSync('.').filter(n=>n.endsWith('dc.html'))){
  assert(location.hash.endsWith('?pane=search'))
  mobile.out.searchType({target:{value:'N204'}})
  assert.equal(mobile.out.dms.length,1)
+ const visible=mobile.out.groups.filter(g=>g.visible)
+ assert.deepEqual(visible.map(g=>g.title),['Members'])
+ assert.equal(visible[0].rows,mobile.out.dms)
  assert(!location.hash.includes('N204'))
  mobile.out.dms[0].go()
  assert.equal(location.hash,'#/inbox/all/agents/agent_n204')

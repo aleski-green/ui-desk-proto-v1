@@ -5,9 +5,13 @@ The Sapiens4 messenger desktop UI prototype.
 - `index.html` shows one board. The theme (Mochi light, Mochi dark,
   Glass light, Glass dark) is picked inside the prototype: avatar in the
   bottom left corner, then profile, then theme.
-- `Main.dc.html`, `MainDark.dc.html`, `Glass.dc.html`, `GlassDark.dc.html`
-  are the four boards, one per theme.
-- `support.js` is the runtime the boards need.
+- `Board.dc.html` is the shared template. `board.js` contains the component
+  logic and `board.css` defines the four theme palettes and shared styles.
+  Edit these files once for all desktop and mobile views.
+- The four original theme pages redirect to the shared board and preserve
+  profile links. The main app loads the shared board directly.
+- `support.js` is the bundled runtime. `mobile.html` is the separate design
+  preview. The main app uses `responsive.js` and `responsive.css` on mobile.
 
 ## Open it
 

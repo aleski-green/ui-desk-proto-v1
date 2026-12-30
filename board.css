@@ -1,0 +1,171 @@
+.desk:is(.Glass,.GlassDark) { position:relative; isolation:isolate; overflow:hidden; --glow:#fff; }
+.desk.GlassDark { --glow:rgba(255,255,255,0.22); }
+.desk.GlassDark {
+  --canvas: #0c0d11;
+  --ink: #f5f5f5;
+  --rail: transparent;
+  --panel: rgba(26,27,34,0.5);
+  --panel-filter: blur(26px) saturate(180%);
+  --panel-shadow: inset 0 1px 0 rgba(255,255,255,0.16), inset 0 0 0 1px rgba(255,255,255,0.09), 0 14px 40px rgba(0,0,0,0.45);
+  --control: rgba(255,255,255,0.08);
+  --control-shadow: inset 0 1px 0 rgba(255,255,255,0.14), inset 0 0 0 1px rgba(255,255,255,0.07);
+  --muted: #b4b4bc;
+  --expand: rgba(48,49,58,0.62);
+  --pin-bg: rgba(150,205,245,0.13);
+  --pin-shadow: inset 0 1px 0 rgba(255,255,255,0.14), inset 0 0 0 1px rgba(255,255,255,0.08);
+  --divider: #3a3b44;
+  --main: rgba(26,27,34,0.56);
+  --main-filter: blur(30px) saturate(180%);
+  --status: rgba(34,35,42,0.96);
+  --status-shadow: 0 8px 24px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.1);
+  --action: rgba(255,255,255,0.13);
+  --note-meta: #b4b4bc;
+  --hover: rgba(255,255,255,.07);
+  --rose: #e8ccd5;
+  --note-hover: rgba(249,189,208,.26);
+  --logo: rgba(255,255,255,.1);
+  --button-hover: rgba(255,255,255,.14);
+  --rail-button: rgba(255,255,255,.08);
+  --nav-active: rgba(255,255,255,0.2);
+  --tile: rgba(255,255,255,0.1);
+  --popup: rgba(34,35,42,0.97);
+}
+.desk.Glass {
+  --canvas: #eceff5;
+  --ink: #111111;
+  --rail: transparent;
+  --panel: rgba(255,255,255,0.36);
+  --panel-filter: blur(26px) saturate(180%);
+  --panel-shadow: inset 0 1px 0 rgba(255,255,255,0.95), inset 0 0 0 1px rgba(255,255,255,0.5), 0 14px 40px rgba(70,80,130,0.16);
+  --control: rgba(255,255,255,0.46);
+  --control-shadow: inset 0 1px 0 rgba(255,255,255,0.9), inset 0 0 0 1px rgba(255,255,255,0.35);
+  --muted: #505050;
+  --expand: rgba(255,255,255,0.62);
+  --pin-bg: rgba(196,228,250,0.3);
+  --pin-shadow: inset 0 1px 0 rgba(255,255,255,0.85), inset 0 0 0 1px rgba(255,255,255,0.4);
+  --divider: #dcdcdc;
+  --main: rgba(255,255,255,0.44);
+  --main-filter: blur(30px) saturate(180%);
+  --status: rgba(255,255,255,0.94);
+  --status-shadow: 0 8px 24px rgba(70,80,130,0.22), inset 0 0 0 1px rgba(255,255,255,0.5);
+  --action: rgba(255,255,255,0.72);
+  --note-meta: #505050;
+  --hover: rgba(255,255,255,.42);
+  --rose: #fde3ec;
+  --note-hover: rgba(249,189,208,.55);
+  --logo: rgba(255,255,255,.62);
+  --button-hover: rgba(255,255,255,.6);
+  --rail-button: rgba(255,255,255,.6);
+  --nav-active: rgba(255,255,255,0.78);
+  --tile: #f2f2f2;
+  --popup: rgba(255,255,255,0.96);
+}
+.desk.MainDark {
+  --canvas: #111111;
+  --ink: #f5f5f5;
+  --rail: #1c1c1c;
+  --panel: #1c1c1c;
+  --panel-filter: none;
+  --panel-shadow: none;
+  --control: #2a2a2a;
+  --control-shadow: none;
+  --muted: #a3a3a3;
+  --expand: #2a2a2a;
+  --pin-bg: #26343f;
+  --pin-shadow: none;
+  --divider: #333333;
+  --main: #1c1c1c;
+  --main-filter: none;
+  --status: #1c1c1c;
+  --status-shadow: 0 8px 24px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(128,128,128,0.35);
+  --action: #1c1c1c;
+  --note-meta: #a3a3a3;
+  --hover: #242424;
+  --rose: #e8ccd5;
+  --note-hover: #4a2f3a;
+  --logo: #2a2a2a;
+  --button-hover: #2a2a2a;
+  --rail-button: #1c1c1c;
+  --nav-active: #2a2a2a;
+  --tile: #2a2a2a;
+  --popup: #1c1c1c;
+}
+.desk.Main {
+  --canvas: #f2f2f2;
+  --ink: #111111;
+  --rail: #ffffff;
+  --panel: #ffffff;
+  --panel-filter: none;
+  --panel-shadow: none;
+  --control: #f2f2f2;
+  --control-shadow: none;
+  --muted: #6b6b6b;
+  --expand: #f2f2f2;
+  --pin-bg: #e8f4fd;
+  --pin-shadow: none;
+  --divider: #dcdcdc;
+  --main: #ffffff;
+  --main-filter: none;
+  --status: #ffffff;
+  --status-shadow: 0 8px 24px rgba(0,0,0,0.18), inset 0 0 0 1px rgba(128,128,128,0.25);
+  --action: #ffffff;
+  --note-meta: #5c5c5c;
+  --hover: #f6f6f6;
+  --rose: #fde3ec;
+  --note-hover: #fde3ec;
+  --logo: #e6e6e6;
+  --button-hover: #f2f2f2;
+  --rail-button: #ffffff;
+  --nav-active: #f2f2f2;
+  --tile: #f2f2f2;
+  --popup: #ffffff;
+}
+body{margin:0}
+.rw{cursor:pointer;transition:background-color .15s ease}
+.rw:hover,.rw:has(> button[aria-current="true"]){background:var(--hover)}
+.lr{cursor:pointer;transition:background-color .15s ease}
+.tm{cursor:default;white-space:nowrap}.tm .dt{display:none}.tm:hover .dt{display:inline}
+.lr:hover,.lr:has(> button[aria-current="true"]){background:var(--hover) !important}
+.fr{cursor:pointer;transition:background-color .15s ease}
+.fr:hover,.fr:has(> button[aria-current="true"]){background:var(--action)}
+.pk{cursor:pointer;background:var(--rose);transition:background-color .15s ease}
+.pk:hover,.pk:focus-visible{background:#f9bdd0}
+.nt{cursor:pointer;background:var(--control);transition:background-color .18s ease}
+.nt .nm{background:var(--rose);color:#111111}
+.nt .nx{display:none}
+.nt:hover,.nt:focus-visible{background:var(--note-hover)}
+.nt:hover .nm,.nt:focus-visible .nm{background:#f9bdd0}
+.nt:hover .nx,.nt:focus-visible .nx{display:inline}
+@keyframes gbA{0%{transform:translate(0,0) scale(1)}50%{transform:translate(220px,120px) scale(1.18)}100%{transform:translate(90px,-140px) scale(.92)}}
+@keyframes gbB{0%{transform:translate(0,0) scale(1.05)}50%{transform:translate(-200px,160px) scale(.9)}100%{transform:translate(160px,220px) scale(1.2)}}
+@keyframes gbC{0%{transform:translate(0,0) scale(.95)}50%{transform:translate(-240px,-90px) scale(1.15)}100%{transform:translate(-80px,180px) scale(1)}}
+.gb{will-change:transform}
+.GlassDark .gb{opacity:.5}
+@media (prefers-reduced-motion: reduce){.gb{animation:none !important}}
+.lg{background:var(--logo);transition:background-color .15s ease}
+.lg:hover{background:#c5f773}
+.mi{cursor:pointer}
+.mq{background:transparent;color:var(--muted);transition:background-color .15s ease,color .15s ease}
+.mq:hover,.mq:focus-visible{background:var(--button-hover);color:var(--ink)}
+.mi .info{display:none}
+.mi:hover .info,.mi:focus-visible .info{display:inline}
+.mi:hover .dots,.mi:focus-visible .dots{display:none}
+.nb{cursor:pointer}
+@keyframes aw{0%,100%{opacity:.2}50%{opacity:1}}
+.aw span{animation:aw 1.1s ease-in-out infinite}
+.aw span:nth-child(2){animation-delay:.18s}
+.aw span:nth-child(3){animation-delay:.36s}
+@media (prefers-reduced-motion:reduce){.aw span{animation:none}}
+.nl{display:none}
+.nl.on,.nf:hover .nl,.nf:focus-within .nl{display:flex}
+.nl.off{display:none!important}
+.pn,.ps{background:var(--rail-button);color:var(--muted);transition:background-color .15s ease,color .15s ease}
+.pn{background:#ffffff}
+.ps:hover,.ps:focus-visible,.ps.on{background:#f9bdd0;color:#111111}
+.nb .section-tip{display:none;position:absolute;left:calc(100% + 12px);top:50%;transform:translateY(-50%);z-index:2;pointer-events:none;padding:6px 12px;border-radius:12px;font:500 13px/18px 'DM Sans',system-ui,sans-serif}
+.nb:hover .section-tip,.nb:focus-visible .section-tip{display:block}
+.chat-sign{display:inline-flex;align-items:center;justify-content:flex-start;box-sizing:border-box;flex:0 0 28px;width:28px;white-space:nowrap;height:24px;padding:0 0 0 6px;margin:0 -6px;border:0;border-radius:7px;background:transparent;color:inherit;opacity:.68;font:500 14px 'DM Mono',monospace;cursor:pointer}
+.chat-sign:hover,.chat-sign:focus-visible,.chat-sign[aria-expanded=true]{background:rgba(128,132,153,.25);opacity:1}
+.rw .chat-sign.agent-sign{margin-right:-4px}
+.chat-sign .depth{letter-spacing:-2px;font-size:12px}
+.chat-muted{flex:none;opacity:.62}

@@ -236,7 +236,6 @@ window.workspacePicker = function (component, state, out) {
     return {...reset, ...(saved.get(id) || initial), workspace:id};
   }
   out.peopleTitle = personal ? "Contacts" : "Members";
-  out.peopleToggle = "Expand or collapse " + out.peopleTitle;
   out.workspaceOpen = !!state.workspaceOpen;
   out.workspaceToggle = () => component.setState({workspaceOpen:!state.workspaceOpen, lb:null, headerPinned:false});
   out.workspaces = workspaces.map(w => ({

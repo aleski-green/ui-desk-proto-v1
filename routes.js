@@ -243,7 +243,7 @@
     if (id !== active) {
       component = null;
       active = id;
-      board.contentWindow.location.replace(id+".dc.html?v=gradient" + (refreshId ? "&_refresh="+encodeURIComponent(refreshId) : ""));
+      board.contentWindow.location.replace("Board.dc.html?theme="+id + (refreshId ? "&_refresh="+encodeURIComponent(refreshId) : ""));
     } else if (component) {
       ui.close();
       replacing = true;

@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sapiens4 Messenger</title>
+<link rel="stylesheet" href="./sidebar.css?v=senders">
+<script src="./files.js?v=workspace"></script>
+<script src="./chat-history.js?v=days"></script>
+<script src="./sidebar.js?v=senders"></script>
+<script src="./mentions.js?v=5"></script>
+<link rel="stylesheet" href="./responsive.css?v=gradient">
+<script src="./responsive.js?v=gradient"></script>
+<link rel="stylesheet" href="./board.css">
+<script src="./board.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&amp;family=DM+Mono:wght@400;500&amp;family=Zen+Maru+Gothic:wght@300;500&amp;display=swap" rel="stylesheet">
+</helmet>
+<div class="{{deskClass}}" data-pane="{{phonePane}}" style="width: 100%; min-width: 960px; height: 100vh; min-height: 640px; box-sizing: border-box; padding: 8px; font-family: 'DM Sans', system-ui, sans-serif; display: flex; gap: 8px; background: var(--canvas); color: var(--ink)">
+<sc-if value="{{glass}}" hint-placeholder-val="{{ true }}">
+<div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: -1; overflow: hidden">
+<span class="gb" style="position: absolute; left: -180px; top: 20px; width: 620px; height: 620px; border-radius: 50%; background: radial-gradient(circle, #f9bdd0 0, rgba(249,189,208,0) 68%); animation: gbA 16s ease-in-out infinite alternate"></span>
+<span class="gb" style="position: absolute; left: 180px; top: -260px; width: 680px; height: 680px; border-radius: 50%; background: radial-gradient(circle, #fbe58a 0, rgba(251,229,138,0) 68%); animation: gbB 21s ease-in-out infinite alternate"></span>
+<span class="gb" style="position: absolute; left: 960px; top: -200px; width: 720px; height: 720px; border-radius: 50%; background: radial-gradient(circle, var(--glow) 0, rgba(255,255,255,0) 68%); animation: gbC 19s ease-in-out infinite alternate"></span>
+<span class="gb" style="position: absolute; left: 560px; top: 520px; width: 700px; height: 700px; border-radius: 50%; background: radial-gradient(circle, #bfe3fa 0, rgba(191,227,250,0) 68%); animation: gbA 24s ease-in-out infinite alternate-reverse"></span>
+<span class="gb" style="position: absolute; left: -60px; top: 560px; width: 560px; height: 560px; border-radius: 50%; background: radial-gradient(circle, #bfe3fa 0, rgba(191,227,250,0) 68%); animation: gbC 22s ease-in-out infinite alternate-reverse"></span>
+<span class="gb" style="position: absolute; left: 1080px; top: 420px; width: 620px; height: 620px; border-radius: 50%; background: radial-gradient(circle, #f9bdd0 0, rgba(249,189,208,0) 68%); animation: gbB 18s ease-in-out infinite alternate-reverse"></span>
+</div>
+</sc-if>
+
+<sc-if value="{{ovOn}}" hint-placeholder-val="{{ false }}"><section role="dialog" aria-label="{{viewerLabel}}" style="position: absolute; left: {{ovL}}; top: {{ovT}}; right: {{ovR}}; bottom: {{ovB}}; z-index: 30; box-sizing: border-box; border-radius: 16px; padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 12px; background: {{ovBg}}; backdrop-filter: blur(34px) saturate(180%); -webkit-backdrop-filter: blur(34px) saturate(180%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), inset 0 0 0 1px rgba(128,128,128,0.26), 0 18px 50px rgba(0,0,0,0.35)">
+<header style="flex: none; display: flex; align-items: center; gap: 10px; min-width: 0">
+<span style="height: 32px; flex: none; padding: 0 12px; border-radius: 16px; display: flex; align-items: center; gap: 6px; background: rgba(128,128,128,0.18); font-size: 14px; font-weight: 600"><span aria-hidden="true" style="font: 500 14px 'DM Mono', monospace; opacity: 0.7">{{ovSig}}</span>{{ovCtx}}</span>
+<span aria-hidden="true" style="opacity: 0.45">/</span>
+<span style="min-width: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" style="flex: none"><path d="{{ovIco}}"></path></svg><span style="min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ovName}}</span><span style="flex: none; font: 400 12px 'DM Mono', monospace; opacity: 0.65">{{ovMeta}}</span></span>
+<span style="flex: 1"></span>
+<sc-if value="{{fileViewer}}" hint-placeholder-val="{{ true }}"><button type="button" class="mq" onClick="{{ovChatTap}}" aria-expanded="{{ovChatExp}}" aria-label="{{ovChatLabel}}" style="width: 36px; height: 32px; flex: none; padding: 0; border: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: {{ovChatBg}}; cursor: pointer"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v14H4z M14.5 5v14"></path></svg></button></sc-if>
+<button type="button" class="mq" onClick="{{ovClose}}" aria-label="{{viewerCloseLabel}}" style="width: 32px; height: 32px; flex: none; padding: 0; border: 0; border-radius: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: inset 0 0 0 1.5px rgba(128,128,128,0.5)"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"></path></svg></button>
+</header>
+<div style="flex: 1; min-height: 0; display: flex; gap: 12px">
+<div style="flex: 1; min-width: 0; border-radius: 12px; padding: 16px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(128,128,128,0.45) transparent; display: flex; flex-direction: column; align-items: center; gap: 16px; background: rgba(128,128,128,0.14)">
+<sc-for list="{{ovPages}}" as="p" hint-placeholder-count="4"><article style="width: 100%; max-width: 640px; min-height: {{p.minH}}; flex: none; box-sizing: border-box; border-radius: 4px; padding: 48px 52px 28px; display: flex; flex-direction: column; gap: 14px; background: #ffffff; color: #111111; box-shadow: 0 6px 24px rgba(0,0,0,0.25)">
+<h2 style="margin: 0 0 6px; font: 600 22px/1.25 'DM Sans', system-ui, sans-serif">{{p.title}}</h2>
+<sc-if value="{{p.settings}}" hint-placeholder-val="{{ false }}"><div class="settings-body">
+<label class="settings-caption" for="workspace-name">account name</label>
+<input id="workspace-name" class="account-value" type="text" maxlength="64" value="{{accountName}}" onChange="{{renameAccount}}" onBlur="{{finishRename}}" autocomplete="off">
+<label class="settings-caption" for="workspace-oid">oid (organization ID)</label>
+<input id="workspace-oid" class="account-value" type="text" value="{{workspaceOid}}" readonly>
+</div>
+</sc-if>
+<sc-if value="{{p.profile}}" hint-placeholder-val="{{ false }}"><div class="settings-body profile-body">
+<span style="font-size: 12px; opacity: 0.65">avatar</span>
+<sc-if value="{{pfUser}}" hint-placeholder-val="{{ true }}"><div style="flex: none; display: flex; align-items: center; gap: 16px">
+<img src="{{meImg}}" alt="" style="width: 120px; height: 120px; flex: none; display: block; object-fit: cover; border-radius: 14px">
+<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px">
+<label class="lr" style="position: relative; height: 36px; box-sizing: border-box; padding: 0 14px; border-radius: 12px; display: flex; align-items: center; box-shadow: inset 0 0 0 1.5px rgba(128,128,128,0.5); cursor: pointer; font: 500 14px 'DM Mono', monospace">upload image<input data-ui="field-pfUpload" type="file" accept="image/*" onChange="{{pfUpload}}" aria-label="Upload avatar image" style="position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none"></label>
+</div>
+</div></sc-if>
+<sc-if value="{{pfAgent}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Agent avatar" style="flex: none; display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{pfKaos}}" as="k" hint-placeholder-count="8"><button type="button" onClick="{{k.pick}}" aria-pressed="{{k.pressed}}" aria-label="{{k.label}}" style="width: 72px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: #ffffff; color: #111111; box-shadow: {{k.ring}}; cursor: pointer; font: 500 13px 'Zen Maru Gothic', sans-serif; letter-spacing: -0.5px; white-space: nowrap">{{k.kao}}</button></sc-for></div></sc-if>
+<sc-if value="{{pfUser}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; opacity: 0.65; margin-top: 8px">theme</span>
+<div class="settings-grid" role="group" aria-label="Choose theme">
+<sc-for list="{{pfThemes}}" as="v" hint-placeholder-count="4">
+<button type="button" class="lr settings-tile" aria-pressed="{{v.pressed}}" onClick="{{v.pick}}">
+<span class="theme-sample" data-mode="{{v.mode}}" aria-hidden="true"><span></span><span></span><span></span></span>
+<span class="settings-name">{{v.label}}</span>
+</button>
+</sc-for>
+</div></sc-if>
+<span style="font-size: 12px; opacity: 0.65; margin-top: 8px">{{pfIdLabel}}</span>
+<div style="flex: none; align-self: flex-start; height: 40px; box-sizing: border-box; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; gap: 8px; background: rgba(128,128,128,0.12)"><span style="font: 500 14px 'DM Mono', monospace; user-select: all">{{pfUid}}</span><button type="button" class="mq" onClick="{{pfCopy}}" aria-label="{{pfCopyLabel}}" style="height: 26px; padding: 0 10px; border: 0; border-radius: 8px; cursor: pointer; font: 500 12px 'DM Mono', monospace">{{pfCopyText}}</button></div>
+<sc-if value="{{pfUser}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; opacity: 0.65; margin-top: 8px">username</span>
+<div style="flex: none; display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="font: 500 14px 'DM Mono', monospace; opacity: 0.6">@</span><input data-ui="field-pfU1Type" type="text" value="{{pfU1}}" onChange="{{pfU1Type}}" aria-label="Username, first part" spellcheck="false" style="width: 150px; height: 40px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 10px; outline: none; background: rgba(128,128,128,0.12); box-shadow: inset 0 0 0 1px rgba(128,128,128,0.4); color: inherit; font: 500 14px 'DM Mono', monospace"><span aria-hidden="true" style="font: 600 16px 'DM Mono', monospace">.</span><input data-ui="field-pfU2Type" type="text" value="{{pfU2}}" onChange="{{pfU2Type}}" aria-label="Username, second part" spellcheck="false" style="width: 150px; height: 40px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 10px; outline: none; background: rgba(128,128,128,0.12); box-shadow: inset 0 0 0 1px rgba(128,128,128,0.4); color: inherit; font: 500 14px 'DM Mono', monospace"></div></sc-if>
+<sc-if value="{{pfAgent}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; opacity: 0.65; margin-top: 8px">name</span>
+<input data-ui="field-pfAnNameType" type="text" value="{{pfAnName}}" onChange="{{pfAnNameType}}" aria-label="Agent name" spellcheck="false" style="flex: none; align-self: flex-start; width: 240px; height: 40px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 10px; outline: none; background: rgba(128,128,128,0.12); box-shadow: inset 0 0 0 1px rgba(128,128,128,0.4); color: inherit; font: 500 14px 'DM Mono', monospace">
+<span style="font-size: 12px; opacity: 0.65; margin-top: 8px">note</span>
+<textarea data-ui="field-pfAnNoteType" value="{{pfAnNote}}" onChange="{{pfAnNoteType}}" placeholder="add note" aria-label="Note" rows="3" style="flex: none; align-self: flex-start; width: 360px; max-width: 100%; height: 84px; resize: none; padding-top: 10px; padding-bottom: 10px; line-height: 1.4; box-sizing: border-box; padding-left: 12px; padding-right: 12px; border: 0; border-radius: 10px; outline: none; background: rgba(128,128,128,0.12); box-shadow: inset 0 0 0 1px rgba(128,128,128,0.4); color: inherit; font: 400 14px 'DM Sans', system-ui, sans-serif"></textarea></sc-if>
+</div></sc-if>
+<sc-for list="{{p.paras}}" as="t" hint-placeholder-count="3"><p style="margin: 0; font-size: 14px; line-height: 1.6">{{t.t}}</p></sc-for>
+<sc-if value="{{p.hasSteps}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 8px; display: flex; flex-direction: column; gap: 8px"><sc-for list="{{p.steps}}" as="s" hint-placeholder-count="4"><div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; background: {{s.tint}}; font-size: 13px"><span style="width: 22px; height: 22px; flex: none; border-radius: 11px; display: flex; align-items: center; justify-content: center; background: #111111; color: #ffffff; font: 500 11px 'DM Mono', monospace">{{s.n}}</span><span>{{s.t}}</span></div></sc-for></div></sc-if>
+<sc-if value="{{p.hasImg}}" hint-placeholder-val="{{ false }}"><div role="img" aria-label="{{p.imgLabel}}" style="height: {{p.imgH}}; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: {{p.imgBg}}; color: #111111; font: 500 14px 'DM Mono', monospace">{{p.imgTxt}}</div></sc-if>
+<sc-if value="{{p.hasRows}}" hint-placeholder-val="{{ false }}"><div style="display: grid; grid-template-columns: {{p.gridCols}}; font-size: 13px; border-top: 1px solid #e6e6e6"><sc-for list="{{p.cells}}" as="c" hint-placeholder-count="6"><span style="min-width: 0; padding: 8px 10px; border-bottom: 1px solid #e6e6e6; font-weight: {{c.wt}}; background: {{c.bg}}; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{c.t}}</span></sc-for></div></sc-if>
+<sc-if value="{{p.foot}}" hint-placeholder-val="{{ true }}"><span style="margin-top: auto; padding-top: 16px; border-top: 1px solid #e6e6e6; font: 400 11px 'DM Mono', monospace; color: #6b6b6b">{{p.foot}}</span></sc-if>
+</article></sc-for>
+</div>
+<aside aria-label="File chat" style="display: {{ovChatFlex}}; width: 340px; flex: none; box-sizing: border-box; flex-direction: column; gap: 10px; border-radius: 12px; padding: 12px; background: rgba(128,128,128,0.14); box-shadow: inset 0 0 0 1px rgba(128,128,128,0.2)">
+<div style="flex: none; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; min-width: 0"><span aria-hidden="true" style="font: 500 14px 'DM Mono', monospace; opacity: 0.7">#</span><span style="min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ovThread}}</span></div>
+<div style="flex: 1; min-height: 0; margin-right: -6px; padding-right: 6px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(128,128,128,0.45) transparent; display: flex; flex-direction: column; gap: 16px">
+<sc-for list="{{ovMsgs}}" as="m" hint-placeholder-count="4"><div style="display: flex; gap: 10px; align-items: flex-start">
+<sc-if value="{{m.face}}" hint-placeholder-val="{{ true }}"><img src="{{m.art}}" alt="" style="width: 32px; height: 32px; flex: none; display: block; object-fit: cover; border-radius: 11px"></sc-if>
+<sc-if value="{{m.peer}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 32px; flex: none"></span></sc-if><sc-if value="{{m.agent}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 32px; height: 18px; margin-top: 1px; flex: none; border-radius: 6px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #ffffff; color: #111111; font: 500 9px 'Zen Maru Gothic', sans-serif; letter-spacing: -0.5px; white-space: nowrap">{{m.av}}</span></sc-if>
+<div style="min-width: 0; display: flex; flex-direction: column; gap: 2px"><div style="display: flex; align-items: baseline; gap: 8px"><span style="font-size: 13.5px; font-weight: 600"><span style="font-family: {{m.authorFont}}"><span style="opacity: {{m.prefixOpacity}}">{{m.prefix}}</span><span style="opacity: 0.55">{{m.marker}}</span>{{m.name}}</span></span><span class="tm" style="font: 400 11px 'DM Mono', monospace; opacity: 0.65">{{m.time}}<span class="dt"> · {{m.day}}</span></span></div><span style="font-size: 13.5px; line-height: 1.5"><sc-for list="{{m.parts}}" as="piece" hint-placeholder-count="1">{{piece.plain}}<sc-if value="{{piece.label}}" hint-placeholder-val="{{ false }}"><span role="link" tabindex="0" class="{{mentionClass}}" data-mention="{{piece.label}}">{{piece.label}}</span></sc-if></sc-for></span></div>
+</div></sc-for>
+</div>
+<form onSubmit="{{ovSend}}" style="flex: none; margin: 0; height: 40px; box-sizing: border-box; border-radius: 20px; padding: 0 6px 0 14px; display: flex; align-items: center; gap: 8px; background: rgba(128,128,128,0.18); box-shadow: inset 0 0 0 1px rgba(128,128,128,0.22)"><input data-ui="field-ovType" type="text" value="{{ovText}}" onChange="{{ovType}}" placeholder="{{ovPh}}" aria-label="{{ovPh}}" style="flex: 1; min-width: 0; height: 28px; padding: 0; border: 0; outline: none; background: transparent; color: inherit; font: 400 13.5px 'DM Sans', system-ui, sans-serif"><button type="submit" aria-label="Send" style="width: 28px; height: 28px; flex: none; padding: 0; border: 0; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: #f08fb0; cursor: pointer"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"></path></svg></button></form>
+</aside>
+</div>
+</section></sc-if>
+<div ref="{{selRef}}" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 44; display: none; box-sizing: border-box; border-radius: 6px; pointer-events: none; box-shadow: inset 0 0 0 2px #f08fb0; background: rgba(240,143,176,0.12)"></div>
+<sc-if value="{{cmdOn}}" hint-placeholder-val="{{ false }}"><div class="cu" role="listbox" aria-label="Commands" style="position: absolute; left: {{cmdX}}; top: {{cmdTop}}; bottom: {{cmdBot}}; z-index: 46; width: 240px; box-sizing: border-box; padding: 4px; border-radius: 12px; display: flex; flex-direction: column; gap: 2px; background: {{lbBg}}; box-shadow: 0 8px 24px rgba(0,0,0,0.22), inset 0 0 0 1px rgba(128,128,128,0.25); font: 400 13px 'DM Sans', system-ui, sans-serif"><sc-for list="{{cmdRows}}" as="c" hint-placeholder-count="6"><sc-if value="{{c.item}}" hint-placeholder-val="{{ true }}"><button type="button" class="lr" role="option" aria-selected="{{c.on}}" tabindex="-1" onMouseDown="{{c.pick}}" style="height: 30px; padding: 0 10px; border: 0; border-radius: 8px; display: flex; align-items: center; background: {{c.bg}}; color: inherit; text-align: left; cursor: pointer; font: 500 13px 'DM Mono', monospace">{{c.name}}</button></sc-if><sc-if value="{{c.note}}" hint-placeholder-val="{{ false }}"><div style="padding: 6px 10px; font-size: 12px; opacity: 0.75">{{c.text}}</div></sc-if></sc-for></div></sc-if>
+<sc-if value="{{cmdToastOn}}" hint-placeholder-val="{{ false }}"><div class="cu" role="status" style="position: absolute; left: {{cmdTX}}; top: {{cmdTTop}}; bottom: {{cmdTBot}}; z-index: 46; height: 30px; box-sizing: border-box; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; background: {{lbBg}}; box-shadow: 0 8px 24px rgba(0,0,0,0.22), inset 0 0 0 1px rgba(128,128,128,0.25); font: 500 13px 'DM Mono', monospace; pointer-events: none">{{cmdToast}}</div></sc-if>
+<sc-for list="{{commentPins}}" as="p" hint-placeholder-count="0"><div class="cu" aria-hidden="true" style="position: absolute; left: {{p.fl}}; top: {{p.ft}}; width: {{p.fw}}; height: {{p.fh}}; z-index: 43; display: {{p.frame}}; box-sizing: border-box; border-radius: 6px; pointer-events: none; box-shadow: inset 0 0 0 1.5px rgba(240,143,176,0.75)"></div><span class="cu" role="img" aria-label="{{p.label}}" style="position: absolute; left: {{p.left}}; top: {{p.top}}; z-index: 46; min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 5px; border-radius: 10px 10px 10px 2px; display: flex; align-items: center; justify-content: center; background: #f08fb0; color: #111111; font: 600 11px/1 'DM Sans', system-ui, sans-serif; box-shadow: 0 2px 8px rgba(0,0,0,0.3)">{{p.n}}</span></sc-for>
+<sc-if value="{{pinOn}}" hint-placeholder-val="{{ false }}"><div class="cu" aria-hidden="true" style="position: absolute; display: {{pinFrame}}; left: {{pinFl}}; top: {{pinFt}}; width: {{pinFw}}; height: {{pinFh}}; z-index: 43; box-sizing: border-box; border-radius: 6px; pointer-events: none; box-shadow: inset 0 0 0 2px #f08fb0"></div><form class="cu comment-form" onSubmit="{{pinSave}}" style="position: absolute; left: {{pinLeft}}; top: {{pinTop}}; z-index: 47; margin: 0; display: flex; align-items: flex-start; gap: 6px"><span aria-hidden="true" style="min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 5px; border-radius: 10px 10px 10px 2px; display: flex; align-items: center; justify-content: center; background: #f08fb0; color: #111111; font: 600 11px/1 'DM Sans', system-ui, sans-serif; box-shadow: 0 2px 8px rgba(0,0,0,0.3)">{{pinN}}</span><sc-if value="{{phone}}" hint-placeholder-val="{{ false }}"><strong>{{phoneComment}}</strong><button type="button" aria-label="Close comment" onClick="{{phoneCancel}}">×</button><small>{{phoneDate}}</small></sc-if><input data-ui="field-pinType" ref="{{pinRef}}" type="text" value="{{pinText}}" onChange="{{pinType}}" placeholder="Comment..." aria-label="Comment on the selected element" style="width: 210px; height: 30px; box-sizing: border-box; padding: 0 10px; border: 0; border-radius: 9px; outline: none; background: {{lbBg}}; box-shadow: 0 10px 28px rgba(0,0,0,0.3), inset 0 0 0 1.5px #f08fb0; color: inherit; font: 400 12.5px 'DM Sans', system-ui, sans-serif"><sc-if value="{{phone}}" hint-placeholder-val="{{ false }}"><button type="submit">Save draft</button></sc-if></form></sc-if>
+<sc-if value="{{lbOpen}}" hint-placeholder-val="{{ false }}"><div onClick="{{lbClose}}" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 40"></div></sc-if>
+<nav aria-label="Sections" style="position: relative; z-index: 50;width: 64px; flex: none; box-sizing: border-box; border-radius: 16px; padding: 12px 8px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; background: var(--rail)">
+<sc-if value="{{glass}}" hint-placeholder-val="{{ true }}">
+<div aria-hidden="true" style="position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background: var(--panel); backdrop-filter: var(--panel-filter); -webkit-backdrop-filter: var(--panel-filter); box-shadow: var(--panel-shadow)"></div>
+</sc-if>
+<div style="flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 4px">
+
+<div class="ow workspace" style="width: 48px; display: flex; flex-direction: column; gap: 4px">
+<button type="button" class="lg" onClick="{{workspaceToggle}}" aria-label="{{workspaceLabel}}" aria-expanded="{{workspaceOpen}}" style="width:48px;height:44px;border-radius:8px">{{workspaceCode}}</button>
+<button type="button" class="mq settings-trigger" aria-label="Account settings" onClick="{{toggleSettings}}" aria-pressed="{{settingsOn}}" style="width:48px;height:18px;padding:0;border:0;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg aria-hidden="true" width="13" height="3" viewBox="0 0 13 3" fill="currentColor"><circle cx="1.5" cy="1.5" r="1.3"></circle><circle cx="6.5" cy="1.5" r="1.3"></circle><circle cx="11.5" cy="1.5" r="1.3"></circle></svg></button>
+<sc-if value="{{workspaceOpen}}" hint-placeholder-val="{{ false }}">
+<div class="{{workspaceClass}}" role="group" aria-label="Workspaces">
+<sc-for list="{{workspaces}}" as="w" hint-placeholder-count="2">
+<button type="button" onClick="{{w.pick}}" aria-pressed="{{w.active}}" aria-label="{{w.name}}"><span class="workspace-code">{{w.code}}</span>{{w.name}}</button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+
+</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding-bottom: 144px">
+<div style="position: relative; display: flex; flex-direction: column; gap: 4px">
+<sc-if value="{{cmtOpen}}" hint-placeholder-val="{{ false }}"><div role="dialog" aria-label="Draft comments" style="position: absolute; left: calc(100% + 14px); top: -8px; z-index: 2; width: 256px; box-sizing: border-box; padding: 8px 10px; border-radius: 12px; display: flex; flex-direction: column; background: {{lbBg}}; box-shadow: 0 14px 36px rgba(0,0,0,0.3), inset 0 0 0 1px rgba(128,128,128,0.3); font-size: 12.5px; line-height: 1.35; text-align: left">
+<div style="display: flex; align-items: center; gap: 6px; padding-bottom: 6px"><span style="font-weight: 600">Draft comments</span><span style="min-width: 16px; height: 16px; box-sizing: border-box; padding: 0 4px; border-radius: 5px; display: flex; align-items: center; justify-content: center; background: rgba(128,128,128,0.25); font: 500 10px/1 'DM Mono', monospace">{{cmtCount}}</span><span style="flex: 1"></span><button type="button" onClick="{{cmtSend}}" aria-label="Submit all draft comments" style="width: 30px; height: 24px; flex: none; padding: 0; border: 0; border-radius: 7px; display: flex; align-items: center; justify-content: center; background: #f08fb0; cursor: pointer"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg></button></div>
+<sc-for list="{{cmtRows}}" as="c" hint-placeholder-count="3"><div style="padding: 7px 0; border-top: 1px solid rgba(128,128,128,0.22); display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: flex-start; gap: 8px"><span aria-hidden="true" style="min-width: 16px; height: 16px; flex: none; box-sizing: border-box; padding: 0 4px; border-radius: 8px 8px 8px 2px; display: flex; align-items: center; justify-content: center; background: #f08fb0; color: #111111; font: 600 10px/1 'DM Sans', system-ui, sans-serif">{{c.n}}</span><span style="flex: 1; min-width: 0"><sc-for list="{{c.parts}}" as="piece" hint-placeholder-count="1">{{piece.plain}}<sc-if value="{{piece.label}}" hint-placeholder-val="{{ false }}"><span role="link" tabindex="0" class="{{mentionClass}}" data-mention="{{piece.label}}">{{piece.label}}</span></sc-if></sc-for></span><sc-if value="{{c.idle}}" hint-placeholder-val="{{ true }}"><button type="button" class="mq" onClick="{{c.ask}}" aria-label="{{c.label}}" style="width: 22px; height: 20px; flex: none; padding: 0; border: 0; border-radius: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h10 M6.5 4.5v-1.5h3v1.5 M4.5 4.5l.6 8.5h5.8l.6-8.5 M7 7v4 M9 7v4"></path></svg></button></sc-if></div>
+<sc-if value="{{c.asking}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 6px"><span style="flex: 1; font-weight: 600">Delete?</span><button type="button" onClick="{{c.keep}}" style="height: 24px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px rgba(128,128,128,0.6); cursor: pointer; font: 500 12px 'DM Sans', system-ui, sans-serif">Keep</button><button type="button" onClick="{{c.del}}" style="height: 24px; padding: 0 10px; border: 0; border-radius: 7px; background: rgba(240,143,176,0.25); color: {{c.pink}}; cursor: pointer; font: 500 12px 'DM Sans', system-ui, sans-serif">Delete</button></div></sc-if>
+</div></sc-for>
+<form onSubmit="{{cmtAdd}}" style="margin: 0; padding-top: 6px; border-top: 1px solid rgba(128,128,128,0.22); display: flex; align-items: center; gap: 6px"><input data-ui="field-cmtType" type="text" value="{{cmtText}}" onChange="{{cmtType}}" placeholder="Add a draft comment..." aria-label="Add a draft comment" style="flex: 1; min-width: 0; height: 26px; padding: 0 4px; border: 0; outline: none; background: transparent; color: inherit; font: 400 12.5px 'DM Sans', system-ui, sans-serif"><button type="submit" class="mq" aria-label="Add draft comment" style="width: 22px; height: 22px; flex: none; padding: 0; border: 0; border-radius: 6px; cursor: pointer; font: 400 15px/1 'DM Mono', monospace">+</button></form>
+</div></sc-if>
+<sc-if value="{{qOpen}}" hint-placeholder-val="{{ false }}"><form onSubmit="{{qSend}}" role="dialog" aria-label="Questions for you" style="position: absolute; left: calc(100% + 14px); top: -8px; z-index: 2; width: 256px; box-sizing: border-box; margin: 0; padding: 8px 10px; border-radius: 12px; display: flex; flex-direction: column; gap: 5px; background: {{lbBg}}; box-shadow: 0 14px 36px rgba(0,0,0,0.3), inset 0 0 0 1px rgba(128,128,128,0.3); font-size: 12.5px; line-height: 1.35; text-align: left">
+<sc-if value="{{qHas}}" hint-placeholder-val="{{ true }}">
+<div class="question-from"><span>From</span><span class="ping-face" aria-hidden="true">{{qFace}}</span><span class="question-agent"><span>@&gt;{{qMarker}}</span>{{qAgent}}</span></div>
+<div style="display: flex; align-items: flex-start; gap: 8px; padding-bottom: 2px"><span style="flex: 1; min-width: 0; font-weight: 600">{{qTitle}}</span><button type="submit" aria-label="Submit answer" style="width: 30px; height: 24px; flex: none; padding: 0; border: 0; border-radius: 7px; display: flex; align-items: center; justify-content: center; background: #f08fb0; cursor: pointer"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg></button></div>
+<sc-for list="{{qOpts}}" as="o" hint-placeholder-count="3"><button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="height: 28px; padding: 0 8px; border: 0; border-radius: 6px; display: flex; align-items: center; gap: 6px; background: {{o.bg}}; box-shadow: {{o.ring}}; color: inherit; cursor: pointer; text-align: left; font: 400 12.5px 'DM Sans', system-ui, sans-serif"><span aria-hidden="true" style="font: 500 9px/1 'DM Mono', monospace; opacity: 0.6">{{o.key}}</span><span>{{o.label}}</span></button></sc-for>
+<input data-ui="field-qType" type="text" value="{{qText}}" onChange="{{qType}}" placeholder="Comment..." aria-label="Comment on your answer" style="height: 28px; box-sizing: border-box; padding: 0 8px; border: 0; border-radius: 6px; outline: none; background: transparent; box-shadow: inset 0 0 0 1px rgba(128,128,128,0.4); color: inherit; font: 400 12.5px 'DM Sans', system-ui, sans-serif"></sc-if>
+<sc-if value="{{qNone}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; gap: 6px; padding-bottom: 6px"><div class="ping-title">Ping <button type="button" class="ping-trigger" aria-label="Choose my agent" aria-expanded="{{pingOpen}}" onClick="{{pingToggle}}">@&gt;</button> <span>{{pingName}}</span></div><span style="min-width: 16px; height: 16px; box-sizing: border-box; padding: 0 4px; border-radius: 5px; display: flex; align-items: center; justify-content: center; background: rgba(128,128,128,0.25); font: 500 10px/1 'DM Mono', monospace">{{noteCount}}</span><span style="flex: 1"></span><button type="button" onClick="{{noteSend}}" class="ping-action" aria-label="{{pingAction}}" style="width: 30px; height: 24px; flex: none; padding: 0; border: 0; border-radius: 7px; display: flex; align-items: center; justify-content: center; background: #f08fb0; cursor: pointer"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#111111" stroke-width="{{pingStroke}}" stroke-linecap="round" stroke-linejoin="round"><path d="{{pingIcon}}"></path></svg><sc-if value="{{pingChat}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" class="{{pingTipClass}}">open chat</span></sc-if></button></div>
+<sc-if value="{{pingOpen}}" hint-placeholder-val="{{ false }}"><div class="ping-list" role="group" aria-label="My agents">
+<sc-for list="{{pingAgents}}" as="a" hint-placeholder-count="4"><button type="button" aria-pressed="{{a.selected}}" onClick="{{a.pick}}"><span class="ping-face" aria-hidden="true">{{a.face}}</span><span>{{a.name}}</span></button></sc-for>
+</div></sc-if>
+<sc-for list="{{noteRows}}" as="c" hint-placeholder-count="2"><div style="padding: 7px 0; border-top: 1px solid rgba(128,128,128,0.22); display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: flex-start; gap: 8px"><span style="flex: 1; min-width: 0"><sc-for list="{{c.parts}}" as="piece" hint-placeholder-count="1">{{piece.plain}}<sc-if value="{{piece.label}}" hint-placeholder-val="{{ false }}"><span role="link" tabindex="0" class="{{mentionClass}}" data-mention="{{piece.label}}">{{piece.label}}</span></sc-if></sc-for></span><sc-if value="{{c.idle}}" hint-placeholder-val="{{ true }}"><button type="button" class="mq" onClick="{{c.ask}}" aria-label="{{c.label}}" style="width: 22px; height: 20px; flex: none; padding: 0; border: 0; border-radius: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h10 M6.5 4.5v-1.5h3v1.5 M4.5 4.5l.6 8.5h5.8l.6-8.5 M7 7v4 M9 7v4"></path></svg></button></sc-if></div>
+<sc-if value="{{c.asking}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 6px"><span style="flex: 1; font-weight: 600">Delete?</span><button type="button" onClick="{{c.keep}}" style="height: 24px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px rgba(128,128,128,0.6); cursor: pointer; font: 500 12px 'DM Sans', system-ui, sans-serif">Keep</button><button type="button" onClick="{{c.del}}" style="height: 24px; padding: 0 10px; border: 0; border-radius: 7px; background: rgba(240,143,176,0.25); color: {{c.pink}}; cursor: pointer; font: 500 12px 'DM Sans', system-ui, sans-serif">Delete</button></div></sc-if>
+</div></sc-for>
+<div style="padding-top: 6px; border-top: 1px solid rgba(128,128,128,0.22); display: flex; align-items: center; gap: 6px"><input data-ui="field-qFreeType" type="text" value="{{qFree}}" onChange="{{qFreeType}}" placeholder="wasup?" aria-label="Add a draft note" style="flex: 1; min-width: 0; height: 26px; padding: 0 4px; border: 0; outline: none; background: transparent; color: inherit; font: 400 12.5px 'DM Sans', system-ui, sans-serif"><button type="submit" class="mq" aria-label="Add draft note" style="width: 22px; height: 22px; flex: none; padding: 0; border: 0; border-radius: 6px; cursor: pointer; font: 400 15px/1 'DM Mono', monospace">+</button></div>
+</div></sc-if>
+</form></sc-if>
+<button type="button" class="pn" onMouseEnter="{{faceIn}}" onMouseLeave="{{faceOut}}" onClick="{{faceTap}}" aria-label="Notes, pins and stickers" style="position: relative; width: 48px; height: 44px; border: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; font: 500 18px 'DM Mono', monospace"><span aria-hidden="true" style="display: inline-flex; align-items: center; color: #111111; font: 500 9px/1 'Zen Maru Gothic', sans-serif; white-space: nowrap"><span>{{facePre}}</span><span style="position: relative"><span style="position: absolute; width: 0.6em; height: 0.6em; border-radius: 50%; background: #f8c0d6; left: calc(50% - 1.35em); top: 0.42em"></span><span style="position: absolute; width: 0.6em; height: 0.6em; border-radius: 50%; background: #f8c0d6; left: calc(50% + 0.75em); top: 0.42em"></span><span style="position: relative">{{faceCore}}</span></span><span>{{facePost}}</span></span><sc-if value="{{qBadgeOn}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="position: absolute; right: 2px; top: 2px; min-width: 15px; height: 15px; box-sizing: border-box; padding: 0 3px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #f08fb0; color: #111111; font: 600 10px/1 'DM Sans', system-ui, sans-serif">{{qLeft}}</span></sc-if></button>
+<button type="button" class="{{cmtCls}}" onClick="{{cmtTap}}" aria-label="Comments" style="cursor: pointer; position: relative; width: 48px; height: 44px; border: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; font: 500 18px 'DM Mono', monospace"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3.8a1.8 1.8 0 0 1 3.6 0V10m0-2a1.8 1.8 0 0 1 3.6 0v3m0-2a1.75 1.75 0 0 1 3.5 0v3m0-1.4a1.65 1.65 0 0 1 3.3 0V15c0 3-1.4 4.5-2.6 7H9.5l-6.9-9.1c-1.4-1.9.9-4 2.7-2.5L8 13"></path></svg><sc-if value="{{cmtBadgeOn}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="position: absolute; right: 2px; top: 2px; min-width: 15px; height: 15px; box-sizing: border-box; padding: 0 3px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #f08fb0; color: #111111; font: 600 10px/1 'DM Sans', system-ui, sans-serif">{{cmtCount}}</span></sc-if></button>
+</div>
+
+<div class="nf" onMouseLeave="{{navOut}}" style="position: relative; display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{navSel}}" as="n" hint-placeholder-count="1">
+<button type="button" class="{{n.cls}}" onClick="{{n.pick}}" aria-label="{{n.label}}" style="position: relative; width: 48px; height: 44px; border: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: {{n.bg}}; color: {{n.ink}}; font: 500 15px 'DM Mono', monospace"><span class="lb">{{n.ab}}</span><span class="{{tipClass}}" aria-hidden="true">{{n.title}}</span><sc-if value="{{n.dot}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; right: 9px; top: 9px; width: 8px; height: 8px; border-radius: 50%; background: #f08fb0"></span></sc-if></button>
+</sc-for>
+<button type="button" class="mq" onClick="{{navTap}}" aria-expanded="{{navOpen}}" aria-label="More sections" style="position: relative; width: 48px; height: 18px; padding: 0; border: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="13" height="3" viewBox="0 0 13 3" fill="currentColor"><circle cx="1.5" cy="1.5" r="1.3"></circle><circle cx="6.5" cy="1.5" r="1.3"></circle><circle cx="11.5" cy="1.5" r="1.3"></circle></svg></button>
+<div class="{{navCls}}" style="position: absolute; top: 100%; left: 0; padding-top: 4px; flex-direction: column; gap: 4px">
+<sc-for list="{{navRest}}" as="n" hint-placeholder-count="4">
+<button type="button" class="{{n.cls}}" onClick="{{n.pick}}" aria-label="{{n.label}}" style="position: relative; width: 48px; height: 44px; border: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: {{n.bg}}; color: {{n.ink}}; font: 500 15px 'DM Mono', monospace"><span class="lb">{{n.ab}}</span><span class="{{tipClass}}" aria-hidden="true">{{n.title}}</span><sc-if value="{{n.dot}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; right: 9px; top: 9px; width: 8px; height: 8px; border-radius: 50%; background: #f08fb0"></span></sc-if></button>
+</sc-for>
+</div>
+</div>
+</div>
+
+<div style="flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end">
+<div style="position: relative; display: flex; flex-direction: column">
+<sc-if value="{{meOpen}}" hint-placeholder-val="{{ false }}"><div role="menu" aria-label="Account" style="position: absolute; left: calc(100% + 14px); bottom: 0; z-index: 2; width: 220px; box-sizing: border-box; padding: 4px; border-radius: 12px; display: flex; flex-direction: column; gap: 2px; background: {{lbBg}}; box-shadow: 0 14px 36px rgba(0,0,0,0.3), inset 0 0 0 1px rgba(128,128,128,0.3); text-align: left">
+<sc-for list="{{meRows}}" as="r" hint-placeholder-count="2"><button type="button" class="lr" role="menuitem" onClick="{{r.pick}}" style="height: 30px; padding: 0 10px; border: 0; border-radius: 8px; display: flex; align-items: center; gap: 6px; background: transparent; color: inherit; text-align: left; cursor: pointer; font-family: {{r.font}}; font-size: 13px; font-weight: {{r.weight}}"><span aria-hidden="true" style="opacity: 0.6">{{r.pre}}</span><span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span style="opacity: 0.55">{{r.my}}</span>{{r.name}}</span><sc-if value="{{r.dot}}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="unread" style="width: 8px; height: 8px; flex: none; border-radius: 50%; background: #f08fb0"></span></sc-if><span aria-hidden="true" style="font: 500 14px/1 'DM Mono', monospace; opacity: 0.6">{{r.tog}}</span></button></sc-for>
+</div></sc-if>
+<button type="button" class="mq" onClick="{{meTap}}" aria-haspopup="menu" aria-expanded="{{meOpen}}" aria-label="{{meLabel}}" style="position: relative; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer"><sc-if value="{{mePic}}" hint-placeholder-val="{{ true }}"><img src="{{meImg}}" alt="" style="width: 40px; height: 40px; flex: none; display: block; object-fit: cover; border-radius: 14px"></sc-if><sc-if value="{{meAgent}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 40px; height: 22px; flex: none; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #ffffff; color: #111111; font: 500 11px 'Zen Maru Gothic', sans-serif; letter-spacing: -0.5px; white-space: nowrap">{{meKao}}</span></sc-if><sc-if value="{{meDot}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; right: 1px; top: 1px; width: 8px; height: 8px; border-radius: 50%; background: #f08fb0"></span></sc-if></button>
+</div>
+</div>
+<sc-if value="{{phone}}" hint-placeholder-val="{{ false }}">
+<div class="phone-bar">
+<button class="phone-back" aria-label="Back to conversations" onClick="{{phoneBack}}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+</div>
+<div class="phone-dock" data-visible="{{phoneDock}}">
+<sc-if value="{{navOpen}}" hint-placeholder-val="{{ false }}"><div class="phone-menu">
+<button onClick="{{phoneNotes}}">Notes</button>
+<sc-for list="{{phoneMore}}" as="n" hint-placeholder-count="2"><button onClick="{{n.phonePick}}">{{n.title}}</button></sc-for>
+</div></sc-if>
+<sc-if value="{{phoneSearch}}" hint-placeholder-val="{{ false }}"><div class="phone-search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input type="search" placeholder="Search chats" aria-label="Search chats" value="{{phoneQuery}}" onChange="{{searchType}}"><button aria-label="Close search" onClick="{{searchEnd}}">×</button></div></sc-if>
+<button class="phone-more" aria-label="More sections" aria-expanded="{{navOpen}}" aria-pressed="{{phoneMoreActive}}" onClick="{{phoneMenu}}"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<div class="phone-tabs">
+<sc-for list="{{phoneTabs}}" as="n" hint-placeholder-count="3"><button aria-label="{{n.title}}" aria-pressed="{{n.selected}}" onClick="{{n.phonePick}}"><svg viewBox="0 0 24 24"><path d="{{n.icon}}"/></svg></button></sc-for>
+</div>
+<button class="phone-find" aria-label="Search chats" onClick="{{searchStart}}"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></button>
+</div>
+</sc-if>
+</nav>
+
+<sc-if value="{{open}}" hint-placeholder-val="{{ true }}">
+<aside aria-label="Conversations" style="position: relative; z-index: 2; width: 304px; flex: none; box-sizing: border-box; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; background: var(--panel); backdrop-filter: var(--panel-filter); -webkit-backdrop-filter: var(--panel-filter); box-shadow: var(--panel-shadow)">
+<div style="display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0">
+
+<div style="height: 36px; box-sizing: border-box; border-radius: 18px; padding: 0 12px; display: flex; align-items: center; gap: 10px; background: var(--control); box-shadow: var(--control-shadow)">
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"></circle><path d="M10.5 10.5L14 14"></path></svg></div>
+
+<div style="display: flex; flex-direction: column; gap: 10px; margin-right: -6px; padding-right: 6px; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(128,128,128,0.45) transparent">
+<sc-if value="{{phoneEmpty}}" hint-placeholder-val="{{ false }}"><p style="text-align:center">No matching chats</p></sc-if>
+<sc-if value="{{vis.favs}}" hint-placeholder-val="{{ true }}">
+<section class="pinned-list" style="border-radius: 16px; padding: {{favPad}}; display: flex; flex-direction: column; background: {{favBg}}; box-shadow: {{favSh}}">
+<div style="display: flex; align-items: center">
+<button type="button" onClick="{{tg.favs}}" aria-expanded="{{ex.favs}}" style="height: {{favH}}; padding: 0 {{favPx}}; display: flex; align-items: center; gap: 8px; font-size: {{favFs}}; font-weight: 600; width: 100%; border: 0; background: transparent; font-family: inherit; text-align: left; cursor: pointer; color: {{favInk}}"><sc-if value="{{bk.favs}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 24px; height: 24px; margin-left: -6px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: rgba(128,128,128,0.16); font: 500 14px 'DM Mono', monospace">&lt;</span></sc-if><span aria-hidden="true" style="flex:0 0 18px; text-align:left; font: 500 15px 'DM Mono', monospace">*</span><span style="flex: 1">Pins</span></button><sc-if value="{{controls.favs}}" hint-placeholder-val="{{ true }}"><button type="button" class="mq" onClick="{{sx.favs}}" aria-expanded="{{ex.favs}}" aria-label="Expand or collapse Pins" style="width: 24px; height: 24px; margin-right: {{favPx}}; flex: none; padding: 0; border: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; font: 500 14px/1 'DM Mono', monospace"><span aria-hidden="true">{{scar.favs}}</span></button></sc-if>
+</div>
+<sc-if value="{{ex.favs}}" hint-placeholder-val="{{ true }}">
+<sc-for list="{{pinsShown}}" as="p" hint-placeholder-count="4">
+<sc-if value="{{p.dots}}" hint-placeholder-val="{{ false }}"><button type="button" class="lr" onClick="{{p.open}}" aria-label="Show all" style="height: 16px; width: 100%; margin-top: 2px; padding: 0; border: 0; background: transparent; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: inherit; cursor: pointer"><svg aria-hidden="true" width="13" height="3" viewBox="0 0 13 3" fill="currentColor" style="opacity: 0.6"><circle cx="1.5" cy="1.5" r="1.3"></circle><circle cx="6.5" cy="1.5" r="1.3"></circle><circle cx="11.5" cy="1.5" r="1.3"></circle></svg></button></sc-if>
+<sc-if value="{{p.row}}" hint-placeholder-val="{{ true }}">
+<div class="{{p.rowCls}}" style="height: 30px; padding: 0 {{p.rowPad}}; border-radius: 12px; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: {{p.rowWt}}; margin-top: {{p.rowMt}}"><button type="button" class="chat-sign" aria-haspopup="dialog" aria-expanded="false" aria-label="{{p.menuLabel}}" data-action-id="{{p.actionId}}" onClick="{{p.actions}}">{{p.sign}}</button><button type="button" aria-current="{{p.current}}" onClick="{{p.go}}" style="flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span style="opacity: 0.55">{{p.tag}}{{p.marker}}</span>{{p.display}}</button><sc-if value="{{p.muted}}" hint-placeholder-val="{{ false }}"><svg class="chat-muted" role="img" aria-label="Muted" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M9 5a6 6 0 0 1 9 5v3M6 8v4l-2 5h13M10 20q2 2 4 0"/></svg></sc-if></div>
+</sc-if>
+</sc-for>
+</sc-if>
+</section>
+</sc-if>
+
+<sc-for list="{{groups}}" as="group" hint-placeholder-count="4">
+<sc-if value="{{group.visible}}" hint-placeholder-val="{{ true }}">
+<section style="display: flex; flex-direction: column">
+<div style="display: flex; align-items: center">
+<button type="button" onClick="{{group.focus}}" aria-expanded="{{group.expanded}}" style="height: 32px; padding: 0 14px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--muted); width: 100%; border: 0; background: transparent; font-family: inherit; text-align: left; cursor: pointer">
+<sc-if value="{{group.back}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 24px; height: 24px; margin-left: -6px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: rgba(128,128,128,0.16); font: 500 14px 'DM Mono', monospace">&lt;</span></sc-if><span aria-hidden="true" style="flex:0 0 18px; text-align:left; font: 500 14px 'DM Mono', monospace">{{group.sign}}</span><span style="flex: 1">{{group.title}}</span></button>
+<sc-if value="{{group.controls}}" hint-placeholder-val="{{ true }}">
+<button type="button" class="mq" onClick="{{group.toggle}}" aria-expanded="{{group.expanded}}" aria-label="{{group.label}}" style="width: 24px; height: 24px; margin-right: 14px; flex: none; padding: 0; border: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; font: 500 14px/1 'DM Mono', monospace"><span aria-hidden="true">{{group.arrow}}</span></button></sc-if>
+</div>
+<sc-if value="{{group.expanded}}" hint-placeholder-val="{{ true }}">
+<sc-for list="{{group.rows}}" as="t" hint-placeholder-count="4">
+<sc-if value="{{t.dots}}" hint-placeholder-val="{{ false }}">
+<button type="button" class="lr" onClick="{{t.open}}" aria-label="Show all" style="height: 16px; width: 100%; padding: 0; border: 0; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: transparent; color: inherit; cursor: pointer"><svg aria-hidden="true" width="13" height="3" viewBox="0 0 13 3" fill="currentColor" style="opacity: 0.6"><circle cx="1.5" cy="1.5" r="1.3"></circle><circle cx="6.5" cy="1.5" r="1.3"></circle><circle cx="11.5" cy="1.5" r="1.3"></circle></svg></button></sc-if>
+<sc-if value="{{t.row}}" hint-placeholder-val="{{ true }}">
+<div class="lr" style="height: 30px; padding: 0 14px; border-radius: 12px; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: {{t.weight}}">
+<button type="button" class="chat-sign" aria-haspopup="dialog" aria-expanded="false" aria-label="{{t.menuLabel}}" data-action-id="{{t.actionId}}" onClick="{{t.actions}}">{{group.sign}}<span class="depth">{{t.gt}}</span></button>
+<button type="button" aria-current="{{t.current}}" onClick="{{t.go}}" style="flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer">{{t.name}}</button>
+<sc-if value="{{t.muted}}" hint-placeholder-val="{{ false }}"><svg class="chat-muted" role="img" aria-label="Muted" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M9 5a6 6 0 0 1 9 5v3M6 8v4l-2 5h13M10 20q2 2 4 0"/></svg></sc-if>
+<sc-if value="{{t.has}}" hint-placeholder-val="{{ false }}">
+<button type="button" class="mq" onClick="{{t.flip}}" aria-expanded="{{t.openK}}" aria-label="{{t.carLabel}}" style="width: 24px; height: 24px; flex: none; padding: 0; border: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; font: 500 14px/1 'DM Mono', monospace"><span aria-hidden="true">{{t.tog}}</span></button></sc-if>
+<sc-if value="{{t.unread}}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="Unread" style="width: 8px; height: 8px; margin-right: 8px; flex: none; border-radius: 50%; background: #f08fb0"></span></sc-if></div>
+</sc-if>
+<sc-if value="{{t.real}}" hint-placeholder-val="{{ true }}">
+<div class="rw" style="height: 30px; padding: 0 14px; border-radius: 12px; display: flex; align-items: center; gap: 10px; font-size: 14px">
+<button type="button" class="chat-sign" aria-haspopup="dialog" aria-expanded="false" aria-label="{{t.menuLabel}}" data-action-id="{{t.actionId}}" onClick="{{t.actions}}">@</button>
+<button type="button" aria-current="{{t.current}}" onClick="{{t.go}}" style="flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer"><span style="opacity: 0.55">{{t.me}}</span>{{t.nick}}</button>
+<sc-if value="{{t.muted}}" hint-placeholder-val="{{ false }}"><svg class="chat-muted" role="img" aria-label="Muted" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M9 5a6 6 0 0 1 9 5v3M6 8v4l-2 5h13M10 20q2 2 4 0"/></svg></sc-if>
+<sc-if value="{{t.has}}" hint-placeholder-val="{{ false }}">
+<button type="button" class="mq" onClick="{{t.flip}}" aria-expanded="{{t.openK}}" aria-label="{{t.carLabel}}" style="width: 24px; height: 24px; flex: none; padding: 0; border: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; font: 500 14px/1 'DM Mono', monospace"><span aria-hidden="true">{{t.tog}}</span></button></sc-if></div>
+</sc-if>
+<sc-if value="{{t.agent}}" hint-placeholder-val="{{ false }}">
+<div class="rw" style="height: 30px; padding: 0 10px 0 14px; border-radius: 10px; display: flex; align-items: center; gap: 8px; font-size: 13px">
+<button type="button" class="chat-sign agent-sign" aria-haspopup="dialog" aria-expanded="false" aria-label="{{t.menuLabel}}" data-action-id="{{t.actionId}}" onClick="{{t.actions}}">@&gt;</button>
+<button type="button" aria-current="{{t.current}}" onClick="{{t.go}}" style="flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; white-space: nowrap; font-family: 'DM Mono', monospace; font-size: 13px">{{t.colon}}<span style="opacity: 0.55">{{t.my}}</span>{{t.show}}</button>
+<sc-if value="{{t.muted}}" hint-placeholder-val="{{ false }}"><svg class="chat-muted" role="img" aria-label="Muted" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M9 5a6 6 0 0 1 9 5v3M6 8v4l-2 5h13M10 20q2 2 4 0"/></svg></sc-if>
+<sc-if value="{{t.dot}}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="unread" style="width: 8px; height: 8px; margin-right: 8px; flex: none; border-radius: 50%; background: #f08fb0"></span></sc-if></div>
+</sc-if>
+</sc-for>
+</sc-if>
+</section>
+</sc-if>
+</sc-for>
+</div>
+</div>
+
+</aside>
+</sc-if>
+<sc-if value="{{shut}}" hint-placeholder-val="{{ false }}">
+<aside aria-label="Conversations, collapsed" style="position: relative; z-index: 2; width: 64px; flex: none; box-sizing: border-box; border-radius: 16px; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; gap: 8px; background: var(--panel); backdrop-filter: var(--panel-filter); -webkit-backdrop-filter: var(--panel-filter); box-shadow: var(--panel-shadow)">
+<button type="button" aria-label="Expand conversations" aria-expanded="false" onClick="{{toggle}}" style="position: absolute; top: 12px; right: -28px; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: var(--expand); backdrop-filter: var(--panel-filter); -webkit-backdrop-filter: var(--panel-filter); box-shadow: var(--control-shadow); color: var(--ink); font: 500 14px 'DM Mono', monospace">&gt;</button>
+
+<button type="button" aria-label="Quick search" style="width: 44px; height: 36px; margin-right: 4px; flex: none; border: 0; border-radius: 18px; display: flex; align-items: center; justify-content: center; background: var(--control); box-shadow: var(--control-shadow); color: var(--ink)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"></circle><path d="M10.5 10.5L14 14"></path></svg></button>
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 4px; margin: -4px; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; scrollbar-color: rgba(128,128,128,0.45) transparent">
+<section aria-label="Pins" style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+<sc-for list="{{pins}}" as="p" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span aria-hidden="true" style="width: 48px; height: 32px; border-radius: 8px; text-transform: lowercase; background: var(--pin-bg); box-shadow: var(--pin-shadow); display: flex; align-items: center; justify-content: center; font: 500 14px 'DM Mono', monospace">{{p.sig}}{{p.ab}}</span></div>
+</sc-for>
+</section>
+
+<span aria-hidden="true" style="width: 24px; height: 1px; flex: none; background: var(--divider)"></span>
+
+<section aria-label="Unread" style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+<sc-for list="{{unreadAll}}" as="t" hint-placeholder-count="4">
+<div style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px"><span aria-hidden="true" style="width: 48px; height: 32px; border-radius: 8px; text-transform: lowercase; background: var(--tile); color: var(--ink); display: flex; align-items: center; justify-content: center; font: 500 13px 'DM Mono', monospace">{{t.sig}}{{t.ab}}</span></div>
+</sc-for>
+</section>
+</div>
+</aside>
+</sc-if>
+
+<main style="flex: 1; min-width: 0; box-sizing: border-box; border-radius: 16px; padding: 12px 20px 20px 24px; display: flex; flex-direction: column; gap: 12px; background: var(--main); backdrop-filter: var(--main-filter); -webkit-backdrop-filter: var(--main-filter); box-shadow: var(--panel-shadow)">
+
+<div style="display: {{flFlex}}; flex: 1; min-height: 0; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="flex: 1; min-width: 0; height: 36px; box-sizing: border-box; padding: 0 4px; border-radius: 12px; display: flex; align-items: center; box-shadow: inset 0 0 0 1.5px rgba(128,128,128,0.5)">
+<button type="button" class="mq" onClick="{{flBack}}" aria-label="Back to parent folder" style="width: 28px; height: 28px; flex: none; padding: 0; border: 0; border-radius: 14px; opacity: {{flBackOp}}; cursor: pointer; font: 500 14px 'DM Mono', monospace">&lt;</button>
+<span style="flex: 1; min-width: 0; padding-right: 28px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 500 14px 'DM Mono', monospace">{{flName}}</span>
+</div>
+<div role="group" aria-label="File kind" style="flex: none; padding: 2px; border-radius: 12px; display: {{flTabsDisp}}; gap: 2px; background: rgba(128,128,128,0.14)">
+<sc-for list="{{flTabs}}" as="v" hint-placeholder-count="4"><button type="button" aria-pressed="{{v.pressed}}" onClick="{{v.pick}}" style="height: 32px; padding: 0 14px; border: 0; border-radius: 10px; background: {{v.bg}}; color: inherit; cursor: pointer; font-family: 'DM Sans', system-ui, sans-serif; font-size: 13px; font-weight: {{v.weight}}">{{v.label}}</button></sc-for>
+</div>
+</div>
+<span style="font-size: 12px; opacity: 0.65">Date modified, newest first</span>
+<div style="flex: 1; min-height: 0; margin-right: -8px; padding-right: 8px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(128,128,128,0.45) transparent; display: flex; flex-direction: column; gap: 14px">
+<div style="flex: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px">
+<sc-for list="{{flFolders}}" as="f" hint-placeholder-count="4"><button type="button" class="lr" onClick="{{f.open}}" aria-label="{{f.label}}" style="height: 40px; min-width: 0; padding: 0 12px; border: 0; border-radius: 10px; display: flex; align-items: center; gap: 8px; background: rgba(128,128,128,0.12); color: inherit; text-align: left; font: 500 13px 'DM Sans', system-ui, sans-serif"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" style="flex: none"><path d="{{f.d}}"></path></svg><span style="min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{f.name}}</span></button></sc-for>
+</div>
+<div style="flex: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px">
+<sc-for list="{{flFiles}}" as="f" hint-placeholder-count="8"><button type="button" class="lr" onClick="{{f.open}}" aria-label="{{f.openLabel}}" style="min-width: 0; border: 0; border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 8px; background: rgba(128,128,128,0.12); color: inherit; text-align: left; font: inherit; cursor: pointer">
+<span style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500"><span aria-hidden="true" style="width: 14px; height: 14px; flex: none; border-radius: 4px; background: {{f.tint}}"></span><span style="min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{f.name}}</span></span>
+<span style="height: 110px; flex: none; border-radius: 6px; display: flex; align-items: center; justify-content: center; background: {{f.tint}}; color: #111111; font: 500 13px 'DM Mono', monospace">{{f.ext}}</span>
+<span style="font: 400 11px 'DM Mono', monospace; opacity: 0.65">{{f.meta}}</span>
+</button></sc-for>
+</div>
+</div>
+</div>
+<div style="display: {{calFlex}}; flex: 1; min-height: 0; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<div style="flex: 1; font-size: 22px; font-weight: 600; white-space: nowrap">{{calT1}} <span style="font-weight: 400; opacity: 0.6">{{calT2}}</span></div>
+<div role="group" aria-label="Calendar view" style="padding: 2px; border-radius: 12px; display: flex; gap: 2px; background: rgba(128,128,128,0.14)">
+<sc-for list="{{calViews}}" as="v" hint-placeholder-count="4"><button type="button" onClick="{{v.pick}}" style="height: 26px; padding: 0 12px; border: 0; border-radius: 10px; background: {{v.bg}}; color: inherit; cursor: pointer; font-family: 'DM Sans', system-ui, sans-serif; font-size: 13px; font-weight: {{v.weight}}">{{v.label}}</button></sc-for>
+</div>
+<div style="flex: 1; display: flex; align-items: center; justify-content: flex-end; gap: 4px">
+<button type="button" class="mq" onClick="{{calPrev}}" aria-label="Previous" style="width: 28px; height: 28px; padding: 0; border: 0; border-radius: 14px; cursor: pointer; font: 500 14px 'DM Mono', monospace">&lt;</button>
+<button type="button" class="mq" onClick="{{calToday}}" style="height: 28px; padding: 0 12px; border: 0; border-radius: 14px; cursor: pointer; font: 500 13px 'DM Sans', system-ui, sans-serif">Today</button>
+<button type="button" class="mq" onClick="{{calNext}}" aria-label="Next" style="width: 28px; height: 28px; padding: 0; border: 0; border-radius: 14px; cursor: pointer; font: 500 14px 'DM Mono', monospace">&gt;</button>
+</div>
+</div>
+<div style="display: {{calMonth}}; flex: 1; min-height: 0; flex-direction: column">
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr))"><sc-for list="{{calWd}}" as="w" hint-placeholder-count="7"><span style="padding: 0 8px 6px; text-align: right; font-size: 12px; font-weight: 500; opacity: {{w.op}}">{{w.w}}</span></sc-for></div>
+<div ref="{{mRef}}" onScroll="{{calScroll}}" style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; overflow-anchor: none">
+<div style="height: {{calPadT}}"></div>
+<sc-for list="{{calWeeks}}" as="wk" hint-placeholder-count="12">
+<div style="height: 104px; box-sizing: border-box; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid rgba(128,128,128,0.2)">
+<sc-for list="{{wk.days}}" as="d" hint-placeholder-count="7">
+<div style="position: relative; min-width: 0; padding: 4px; display: flex; flex-direction: column; gap: 2px; border-left: 1px solid rgba(128,128,128,0.12); background: {{d.bg}}">
+<button type="button" onClick="{{d.pick}}" aria-label="{{d.label}}" style="position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: transparent; cursor: pointer"></button>
+<span aria-hidden="true" style="position: relative; pointer-events: none; align-self: flex-end; min-width: 24px; height: 24px; box-sizing: border-box; padding: 0 6px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: {{d.nBg}}; color: {{d.nInk}}; opacity: {{d.op}}; font: 500 12px 'DM Mono', monospace">{{d.n}}</span>
+<sc-for list="{{d.awaits}}" as="a" hint-placeholder-count="1"><button type="button" onClick="{{a.pick}}" style="position: relative; height: 20px; padding: 0 6px; border: 0; border-radius: 6px; background: #f9bdd0; color: #111111; cursor: pointer; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 500 11px 'DM Sans', system-ui, sans-serif"><sc-for list="{{a.parts}}" as="piece" hint-placeholder-count="1">{{piece.plain}}<sc-if value="{{piece.label}}" hint-placeholder-val="{{ false }}"><span role="link" tabindex="0" class="mention light" data-mention="{{piece.label}}">{{piece.label}}</span></sc-if></sc-for></button></sc-for>
+<sc-if value="{{d.pop}}" hint-placeholder-val="{{ false }}"><form onSubmit="{{d.popAdd}}" style="position: absolute; z-index: 6; top: 30px; left: {{d.popL}}; right: {{d.popR}}; width: 220px; margin: 0; padding: 10px; border-radius: 12px; display: flex; flex-direction: column; gap: 8px; background: {{d.popBg}}; box-shadow: 0 8px 24px rgba(0,0,0,0.25), inset 0 0 0 1px rgba(128,128,128,0.25)"><input data-ui="field-d.popType" type="text" value="{{d.popTitle}}" onChange="{{d.popType}}" placeholder="New await" aria-label="Await title" style="height: 30px; padding: 0 8px; border: 0; border-radius: 8px; outline: none; background: rgba(128,128,128,0.16); color: inherit; font: 500 14px 'DM Sans', system-ui, sans-serif"><span style="font-size: 12px; opacity: 0.7">{{d.popWhen}}</span><div style="display: flex; justify-content: flex-end; gap: 6px"><button type="button" class="mq" onClick="{{d.popCancel}}" style="height: 26px; padding: 0 10px; border: 0; border-radius: 13px; cursor: pointer; font: 500 12px 'DM Sans', system-ui, sans-serif">cancel</button><button type="submit" class="pk" style="height: 26px; padding: 0 12px; border: 0; border-radius: 13px; color: inherit; font: 500 12px 'DM Sans', system-ui, sans-serif">add</button></div></form></sc-if>
+</div>
+</sc-for>
+</div>
+</sc-for>
+<div style="height: {{calPadB}}"></div>
+</div>
+</div>
+<div style="display: {{calGrid}}; flex: 1; min-height: 0; gap: 12px">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<div style="display: flex; padding-left: 48px; border-bottom: 1px solid rgba(128,128,128,0.22)"><sc-for list="{{calHead}}" as="c" hint-placeholder-count="7"><div style="flex: 1; min-width: 0; padding: 2px 0 8px; display: flex; align-items: center; justify-content: center; gap: 6px"><span style="font-size: 12px; font-weight: 500; opacity: 0.6">{{c.wd}}</span><span style="min-width: 26px; height: 26px; box-sizing: border-box; padding: 0 4px; border-radius: 13px; display: flex; align-items: center; justify-content: center; background: {{c.hBg}}; color: {{c.hInk}}; font-size: 15px; font-weight: 600">{{c.num}}</span></div></sc-for></div>
+<div ref="{{tgRef}}" onScroll="{{tgScroll}}" style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; overflow-anchor: none">
+<div style="height: {{tgPadT}}"></div>
+<sc-for list="{{calBlocks}}" as="b" hint-placeholder-count="2">
+<div style="height: 32px; box-sizing: border-box; padding-left: 48px; display: flex; align-items: flex-end; border-top: 1px solid rgba(128,128,128,0.35)"><sc-for list="{{b.cols}}" as="c" hint-placeholder-count="7"><span style="flex: 1; min-width: 0; padding: 0 6px 4px; white-space: nowrap; overflow: hidden; font: 500 11px 'DM Mono', monospace; opacity: 0.6">{{c.head}}</span></sc-for></div>
+<div style="display: flex">
+<div style="width: 48px; flex: none"><sc-for list="{{b.hours}}" as="h" hint-placeholder-count="24"><div style="height: 44px; box-sizing: border-box; padding-right: 8px; text-align: right; font: 400 11px 'DM Mono', monospace; opacity: 0.6">{{h.label}}</div></sc-for></div>
+<sc-for list="{{b.cols}}" as="c" hint-placeholder-count="7">
+<div style="position: relative; flex: 1; min-width: 0; border-left: 1px solid rgba(128,128,128,0.18); background: {{c.bg}}">
+<sc-for list="{{c.slots}}" as="s" hint-placeholder-count="13"><div style="position: relative; height: 44px; box-sizing: border-box; border-top: 1px solid rgba(128,128,128,0.16)"><button type="button" onClick="{{s.pick}}" aria-label="{{s.label}}" style="position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: transparent; cursor: pointer"></button><sc-if value="{{s.pop}}" hint-placeholder-val="{{ false }}"><form onSubmit="{{s.popAdd}}" style="position: absolute; z-index: 6; top: 30px; left: {{s.popL}}; right: {{s.popR}}; width: 220px; margin: 0; padding: 10px; border-radius: 12px; display: flex; flex-direction: column; gap: 8px; background: {{s.popBg}}; box-shadow: 0 8px 24px rgba(0,0,0,0.25), inset 0 0 0 1px rgba(128,128,128,0.25)"><input data-ui="field-s.popType" type="text" value="{{s.popTitle}}" onChange="{{s.popType}}" placeholder="New await" aria-label="Await title" style="height: 30px; padding: 0 8px; border: 0; border-radius: 8px; outline: none; background: rgba(128,128,128,0.16); color: inherit; font: 500 14px 'DM Sans', system-ui, sans-serif"><span style="font-size: 12px; opacity: 0.7">{{s.popWhen}}</span><div style="display: flex; justify-content: flex-end; gap: 6px"><button type="button" class="mq" onClick="{{s.popCancel}}" style="height: 26px; padding: 0 10px; border: 0; border-radius: 13px; cursor: pointer; font: 500 12px 'DM Sans', system-ui, sans-serif">cancel</button><button type="submit" class="pk" style="height: 26px; padding: 0 12px; border: 0; border-radius: 13px; color: inherit; font: 500 12px 'DM Sans', system-ui, sans-serif">add</button></div></form></sc-if></div></sc-for>
+<sc-for list="{{c.awaits}}" as="a" hint-placeholder-count="1"><button type="button" onClick="{{a.pick}}" style="position: absolute; left: 3px; right: 3px; top: {{a.top}}; height: {{a.h}}; box-sizing: border-box; padding: 4px 6px; border: 0; border-radius: 8px; background: #f9bdd0; color: #111111; cursor: pointer; text-align: left; overflow: hidden; font: 500 11px/1.25 'DM Sans', system-ui, sans-serif">{{a.time}} · <sc-for list="{{a.parts}}" as="piece" hint-placeholder-count="1">{{piece.plain}}<sc-if value="{{piece.label}}" hint-placeholder-val="{{ false }}"><span role="link" tabindex="0" class="mention light" data-mention="{{piece.label}}">{{piece.label}}</span></sc-if></sc-for></button></sc-for>
+</div>
+</sc-for>
+</div>
+</sc-for>
+<div style="height: {{tgPadB}}"></div>
+</div>
+</div>
+<aside aria-label="Selected await" style="display: {{calSide}}; width: 240px; flex: none; flex-direction: column; gap: 6px; border-radius: 12px; padding: 12px; box-shadow: inset 0 0 0 1px rgba(128,128,128,0.22)">
+<span style="font-size: 14px; font-weight: 600">{{selTitle}}</span><span style="font-size: 12px; opacity: 0.7">{{selWhen}}</span>
+</aside>
+</div>
+<div ref="{{yRef}}" onScroll="{{yrScroll}}" style="display: {{calYearD}}; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; overflow-anchor: none">
+<div style="height: {{yrPadT}}"></div>
+<sc-for list="{{calYears}}" as="y" hint-placeholder-count="2">
+<div style="height: 580px; box-sizing: border-box">
+<div style="height: 40px; display: flex; align-items: center; font-size: 20px; font-weight: 600">{{y.name}}</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 24px; align-content: start">
+<sc-for list="{{y.months}}" as="m" hint-placeholder-count="12">
+<section style="display: flex; flex-direction: column; gap: 6px"><button type="button" onClick="{{m.pick}}" style="align-self: flex-start; padding: 0; border: 0; background: transparent; color: {{m.ink}}; cursor: pointer; font: 600 14px 'DM Sans', system-ui, sans-serif">{{m.name}}</button>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px"><sc-for list="{{m.cells}}" as="c" hint-placeholder-count="42"><span style="height: 20px; display: flex; align-items: center; justify-content: center"><span style="min-width: 20px; height: 20px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: {{c.bg}}; color: {{c.ink}}; opacity: {{c.op}}; font: 500 11px 'DM Mono', monospace">{{c.n}}</span></span></sc-for></div></section>
+</sc-for>
+</div>
+</div>
+</sc-for>
+<div style="height: {{yrPadB}}"></div>
+</div>
+</div>
+<div style="display: {{boardFlex}}; flex: 1; min-height: 0; flex-direction: column; gap: 12px">
+<div style="flex: 1; min-height: 0; margin-right: -8px; padding-right: 8px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(128,128,128,0.45) transparent">
+<div class="board-columns" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: start">
+<sc-for list="{{cols}}" as="col" hint-placeholder-count="3">
+<section aria-label="{{col.name}}" style="display: flex; flex-direction: column; gap: 8px">
+<h3 style="margin: 0; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; font: 500 14px 'DM Mono', monospace; box-shadow: inset 0 0 0 1.5px rgba(128,128,128,0.5)">{{col.name}}<sc-if value="{{col.draft}}" hint-placeholder-val="{{ false }}"><span style="opacity: 0.6">(draft)</span><button type="button" class="pk" onClick="{{col.submit}}" style="height: 22px; padding: 0 10px; border: 0; border-radius: 11px; color: inherit; font: 500 12px 'DM Mono', monospace">submit</button></sc-if><sc-if value="{{col.waiting}}" hint-placeholder-val="{{ false }}"><span class="aw" role="status" style="display: inline-flex; align-items: center; gap: 3px; opacity: 0.75">awaiting<span aria-hidden="true">.</span><span aria-hidden="true">.</span><span aria-hidden="true">.</span></span></sc-if></h3>
+<sc-for list="{{col.items}}" as="t" hint-placeholder-count="2">
+<div style="position: relative; min-height: 44px; box-sizing: border-box; border-radius: 12px; padding: 8px 12px 8px 8px; display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.35; background: var(--control); box-shadow: var(--control-shadow)"><button type="button" class="mi mq" onClick="{{t.next}}" aria-label="{{t.statusLabel}}" style="height: 28px; min-width: 28px; flex: none; padding: 0 6px; border: 0; background: {{t.tint}}; color: {{t.ink}}; box-shadow: {{t.ring}}; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; font: 500 12px 'DM Sans', system-ui, sans-serif"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{t.d}}"></path></svg><span class="info" style="margin-left: 5px">{{t.label}}</span></button><sc-if value="{{t.view}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{t.open}}" aria-label="{{t.openLabel}}" style="flex: 1; min-width: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; line-height: inherit; text-align: left; cursor: pointer; text-decoration: {{t.deco}}; opacity: {{t.fade}}"><sc-for list="{{t.parts}}" as="piece" hint-placeholder-count="1">{{piece.plain}}<sc-if value="{{piece.label}}" hint-placeholder-val="{{ false }}"><span role="link" tabindex="0" class="{{mentionClass}}" data-mention="{{piece.label}}">{{piece.label}}</span></sc-if></sc-for></button></sc-if><sc-if value="{{t.isDraft}}" hint-placeholder-val="{{ false }}"><span style="flex: none; font: 400 11px 'DM Mono', monospace; opacity: 0.6">draft</span></sc-if><sc-if value="{{t.editing}}" hint-placeholder-val="{{ false }}"><form onSubmit="{{t.save}}" style="flex: 1; min-width: 0; margin: 0; display: flex"><input data-ui="field-t.type" type="text" value="{{t.editText}}" onChange="{{t.type}}" placeholder="New tbd" aria-label="Edit tbd" style="flex: 1; min-width: 0; height: 28px; padding: 0 8px; border: 0; border-radius: 8px; outline: none; background: rgba(128,128,128,0.16); color: inherit; font: 400 14px 'DM Sans', system-ui, sans-serif"></form></sc-if><sc-if value="{{t.menu}}" hint-placeholder-val="{{ false }}"><div role="menu" aria-label="Choose status" style="position: absolute; top: 100%; left: 8px; z-index: 5; margin-top: 4px; min-width: 150px; padding: 4px; border-radius: 12px; display: flex; flex-direction: column; gap: 2px; background: var(--status); backdrop-filter: var(--panel-filter); -webkit-backdrop-filter: var(--panel-filter); box-shadow: var(--status-shadow)"><sc-for list="{{t.opts}}" as="o" hint-placeholder-count="6"><button type="button" role="menuitem" class="lr" onClick="{{o.pick}}" style="height: 30px; padding: 0 10px; border: 0; border-radius: 8px; display: flex; align-items: center; gap: 8px; background: transparent; color: inherit; text-align: left; font-family: 'DM Sans', system-ui, sans-serif; font-size: 13px; font-weight: {{o.weight}}"><span aria-hidden="true" style="width: 22px; height: 22px; flex: none; border-radius: 11px; display: flex; align-items: center; justify-content: center; background: {{o.tint}}; color: {{o.ink}}; box-shadow: {{o.ring}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{o.d}}"></path></svg></span>{{o.label}}</button></sc-for></div></sc-if></div>
+</sc-for>
+<form onSubmit="{{col.add}}" style="margin: 0; display: flex"><input data-ui="field-col.typeNew" type="text" value="{{col.newText}}" onChange="{{col.typeNew}}" placeholder="new" aria-label="{{col.addLabel}}" style="flex: 1; min-width: 0; height: 36px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 12px; outline: none; background: transparent; color: inherit; font: 400 14px 'DM Sans', system-ui, sans-serif; box-shadow: inset 0 0 0 1px rgba(128,128,128,0.3)"></form>
+</section>
+</sc-for>
+</div>
+<sc-if value="{{phone}}" hint-placeholder-val="{{ false }}"><div class="column-dots"><sc-for list="{{cols}}" as="col" hint-placeholder-count="3"><button type="button" aria-label="{{col.name}}" onClick="{{col.jump}}"></button></sc-for></div></sc-if>
+</div>
+</div>
+<div style="display: {{cardFlex}}; flex: 1; min-height: 0; flex-direction: column; gap: 12px">
+<div style="flex: 1; min-height: 0; margin-right: -8px; padding-right: 8px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(128,128,128,0.45) transparent">
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="3">
+<article aria-label="Recent chat card" style="flex: none; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 16px; box-shadow: inset 0 0 0 1px rgba(128,128,128,0.25)">
+<button type="button" class="lr" onClick="{{c.open}}" aria-label="{{c.openLabel}}" style="align-self: flex-start; height: 36px; box-sizing: border-box; padding: 0 16px; border: 0; border-radius: 18px; display: flex; align-items: center; gap: 10px; background: var(--control); box-shadow: var(--control-shadow); color: inherit; font-family: inherit"><span aria-hidden="true" style="font: 500 16px 'DM Mono', monospace; color: var(--muted)">{{c.sig}}</span><span style="font-size: 16px; font-weight: 600"><span style="opacity: 0.55">{{c.marker}}</span>{{c.name}}</span><sc-if value="{{c.hasDraft}}" hint-placeholder-val="{{ false }}"><span style="height: 18px; padding: 0 7px; border-radius: 9px; display: flex; align-items: center; font-size: 11px; font-weight: 500; background: rgba(128,128,128,0.2)">draft</span></sc-if></button>
+<sc-for list="{{c.msgs}}" as="m" hint-placeholder-count="2">
+<div style="display: flex; gap: 14px; align-items: flex-start">
+<sc-if value="{{m.face}}" hint-placeholder-val="{{ true }}"><img src="{{m.art}}" alt="" style="width: 40px; height: 40px; flex: none; display: block; object-fit: cover; border-radius: 14px"></sc-if>
+<sc-if value="{{m.peer}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 40px; flex: none"></span></sc-if><sc-if value="{{m.agent}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 40px; height: 22px; margin-top: 1px; flex: none; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #ffffff; color: #111111; font: 500 11px 'Zen Maru Gothic', sans-serif; letter-spacing: -0.5px; white-space: nowrap">{{m.av}}</span></sc-if>
+<div style="min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: baseline; gap: 10px"><span style="font-size: 15px; font-weight: 600"><span aria-hidden="true" style="font-family: 'Zen Maru Gothic', sans-serif; font-weight: 500">{{m.kao}}</span><span style="font-family: {{m.authorFont}}"><span style="opacity: {{m.prefixOpacity}}">{{m.prefix}}</span><span style="opacity: 0.55">{{m.marker}}</span>{{m.name}}</span></span><span class="tm" style="font: 400 12px 'DM Mono', monospace; color: var(--muted)">{{m.time}}<span class="dt"> · {{m.day}}</span></span></div>
+<span style="max-width: 660px; font-size: 15px; line-height: 1.5"><sc-for list="{{m.parts}}" as="piece" hint-placeholder-count="1">{{piece.plain}}<sc-if value="{{piece.label}}" hint-placeholder-val="{{ false }}"><span role="link" tabindex="0" class="{{mentionClass}}" data-mention="{{piece.label}}">{{piece.label}}</span></sc-if></sc-for></span>
+</div>
+</div>
+</sc-for>
+<form onSubmit="{{c.send}}" style="height: 56px; margin: 0; flex: none; box-sizing: border-box; border-radius: 28px; padding: 0 8px; display: flex; align-items: center; gap: 12px; background: var(--control); box-shadow: var(--control-shadow)">
+<button type="button" aria-label="Attach" style="width: 40px; height: 40px; flex: none; border: 0; border-radius: 20px; display: flex; align-items: center; justify-content: center; background: var(--action); color: var(--ink)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 3v10M3 8h10"></path></svg></button>
+<input data-ui="field-c.type" type="text" value="{{c.draft}}" onChange="{{c.type}}" placeholder="{{c.ph}}" aria-label="{{c.ph}}" style="flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: none; background: transparent; color: inherit; font: 400 15px 'DM Sans', system-ui, sans-serif">
+<button type="button" aria-label="Record a voice message" style="width: 40px; height: 40px; flex: none; margin-right: -4px; border: 0; border-radius: 20px; display: flex; align-items: center; justify-content: center; background: var(--action); color: var(--ink)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3z M6 11.5a6 6 0 0 0 12 0 M12 17.5V21"></path></svg></button>
+<button type="submit" class="pk" aria-label="Send" style="width: 40px; height: 40px; flex: none; border: 0; border-radius: 20px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"></path></svg></button>
+</form>
+</article>
+</sc-for>
+</div>
+</div>
+<header style="position: relative; z-index: 10; order: -1; display: flex; align-items: center; justify-content: space-between; gap: 16px">
+<div style="height: 36px; box-sizing: border-box; border-radius: 18px; padding: 0 16px; display: flex; align-items: center; gap: 10px; background: var(--control); box-shadow: var(--control-shadow)">
+<span aria-hidden="true" style="display: {{headerSigDisplay}}; font: 500 16px 'DM Mono', monospace; color: var(--muted)">{{chatSig}}</span>
+<span style="font-size: 16px; font-weight: 600; font-family: {{headerLabel.authorFont}}"><span style="opacity: {{headerLabel.prefixOpacity}}">{{headerLabel.prefix}}</span><span style="opacity: 0.55">{{headerLabel.marker}}</span>{{headerLabel.name}}</span>
+<div class="header-sections" onMouseEnter="{{headerEnter}}" onMouseLeave="{{headerLeave}}">
+<button type="button" class="header-trigger mq" aria-label="Chat section" aria-expanded="{{headerOpen}}" onClick="{{headerToggle}}">
+<span>{{headerSection}}</span><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+<sc-if value="{{headerOpen}}" hint-placeholder-val="{{ false }}">
+<div class="header-options-wrap"><div class="{{headerClass}}" role="group" aria-label="Chat sections">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+<button type="button" aria-label="{{n.label}}" aria-pressed="{{n.selected}}" onClick="{{n.pickHeader}}">
+<span class="header-code" aria-hidden="true">{{n.ab}}</span><span>{{n.title}}</span>
+<sc-if value="{{n.dot}}" hint-placeholder-val="{{ false }}"><span class="header-unread" aria-hidden="true"></span></sc-if>
+<sc-if value="{{n.selected}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" style="margin-left: auto"><path d="M2.5 7L5.5 10L11.5 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if>
+</button>
+</sc-for>
+<div class="header-connections">6 here · 3 direct, 1 via relay</div>
+</div></div>
+</sc-if>
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 8px">
+<button type="button" class="mi" aria-label="End to end encrypted" style="height: 36px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 18px; display: flex; align-items: center; gap: 6px; white-space: nowrap; font: 500 13px 'DM Sans', system-ui, sans-serif; background: var(--control); box-shadow: var(--control-shadow); color: var(--ink)"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"></rect><path d="M5.5 7V5a2.5 2.5 0 015 0v2"></path></svg><svg class="dots" aria-hidden="true" width="13" height="3" viewBox="0 0 13 3" fill="currentColor"><circle cx="1.5" cy="1.5" r="1.3"></circle><circle cx="6.5" cy="1.5" r="1.3"></circle><circle cx="11.5" cy="1.5" r="1.3"></circle></svg><span class="info">End to end encrypted</span></button><button type="button" aria-label="Search this thread" style="width: 36px; height: 36px; border: 0; border-radius: 18px; display: flex; align-items: center; justify-content: center; background: var(--control); box-shadow: var(--control-shadow); color: var(--ink)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"></circle><path d="M10.5 10.5L14 14"></path></svg></button>
+</div>
+</header>
+
+<div ref="{{historyRef}}" role="log" data-select-days="{{selectDays}}" aria-label="Chat history" style="flex: 1; min-height: 0; padding: 0 2px; display: {{chatFlex}}; flex-direction: column-reverse; overflow-y: auto; scrollbar-width: thin">
+<div style="flex: none">
+<sc-for list="{{chatDays}}" as="day" hint-placeholder-count="1">
+<section class="chat-day" data-day="{{day.date}}" data-marked="{{day.marked}}" aria-label="{{day.label}}">
+<span class="day-label" onClick="{{day.select}}" style="align-self: center; height: 28px; padding: 0 14px; border-radius: 14px; display: flex; align-items: center; font-size: 12px; font-weight: 500; color: var(--muted); background: var(--control); box-shadow: var(--control-shadow)">{{day.label}}</span>
+<div class="day-pins cu"><sc-for list="{{day.pins}}" as="badge" hint-placeholder-count="0"><span role="img" aria-label="{{badge.label}}">{{badge.n}}</span></sc-for></div>
+<sc-for list="{{day.messages}}" as="m" hint-placeholder-count="6">
+<div class="chat-message" style="display: flex; gap: 14px; align-items: flex-start">
+<sc-if value="{{m.face}}" hint-placeholder-val="{{ true }}"><img src="{{m.art}}" alt="" style="width: 40px; height: 40px; flex: none; display: block; object-fit: cover; border-radius: 14px"></sc-if>
+<sc-if value="{{m.peer}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 40px; flex: none"></span></sc-if><sc-if value="{{m.agent}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 40px; height: 22px; margin-top: 1px; flex: none; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #ffffff; color: #111111; font: 500 11px 'Zen Maru Gothic', sans-serif; letter-spacing: -0.5px; white-space: nowrap">{{m.av}}</span></sc-if>
+<div style="min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: baseline; gap: 10px"><span style="font-size: 15px; font-weight: 600"><span aria-hidden="true" style="font-family: 'Zen Maru Gothic', sans-serif; font-weight: 500">{{m.kao}}</span><span style="font-family: {{m.authorFont}}"><span style="opacity: {{m.prefixOpacity}}">{{m.prefix}}</span><span style="opacity: 0.55">{{m.marker}}</span>{{m.name}}</span></span><span class="tm" style="font: 400 12px 'DM Mono', monospace; color: var(--muted)">{{m.time}}<span class="dt"> · {{m.day}}</span></span></div>
+<span style="max-width: 660px; font-size: 15px; line-height: 1.5"><sc-for list="{{m.parts}}" as="piece" hint-placeholder-count="1">{{piece.plain}}<sc-if value="{{piece.label}}" hint-placeholder-val="{{ false }}"><span role="link" tabindex="0" class="{{mentionClass}}" data-mention="{{piece.label}}">{{piece.label}}</span></sc-if></sc-for></span>
+<sc-if value="{{m.note}}" hint-placeholder-val="{{ false }}">
+<button type="button" class="nt" style="align-self: flex-start; margin-top: 4px; height: 28px; padding: 0 12px 0 4px; border: 0; border-radius: 10px; display: flex; align-items: center; gap: 8px; white-space: nowrap; color: var(--ink); font: 400 13px 'DM Sans', system-ui, sans-serif; box-shadow: var(--pin-shadow)">
+<span class="nm" aria-hidden="true" style="width: 20px; height: 20px; flex: none; border-radius: 6px; display: flex; align-items: center; justify-content: center; font: 500 11px 'DM Mono', monospace">N</span>
+<span style="font-weight: 600">Kaomoji for agents</span><span class="nx" style="color: var(--note-meta)">· note on the peer list · 2 comments</span>
+</button>
+</sc-if>
+<sc-if value="{{m.file}}" hint-placeholder-val="{{ false }}">
+<div style="align-self: flex-start; margin-top: 4px; display: flex; align-items: center; gap: 8px">
+<span role="button" tabindex="0" onClick="{{m.openFile}}" style="cursor: pointer; height: 36px; box-sizing: border-box; padding: 0 14px; border-radius: 18px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; background: var(--control); box-shadow: var(--control-shadow)"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 2h5l3 3v9H4z"></path><path d="M9 2v3h3"></path></svg>handshake-flow.pdf<span style="color: var(--muted); font-weight: 400">2.4 MB</span></span>
+<span style="height: 36px; box-sizing: border-box; padding: 0 14px; border-radius: 18px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; background: var(--control); box-shadow: var(--control-shadow)">3 replies<span style="color: var(--muted); font-weight: 400">last from @hinata.mizuno, 10:31</span></span>
+</div>
+</sc-if>
+<sc-if value="{{m.react}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 6px; margin-top: 4px">
+<span style="height: 28px; padding: 0 10px; border-radius: 14px; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; background: var(--pin-bg); box-shadow: var(--pin-shadow)"><span aria-hidden="true" style="font-family: 'Zen Maru Gothic', sans-serif; font-weight: 500">^ω^</span>3</span>
+<span style="height: 28px; padding: 0 10px; border-radius: 14px; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; background: var(--control); box-shadow: var(--control-shadow)"><span aria-hidden="true" style="font-family: 'Zen Maru Gothic', sans-serif; font-weight: 500">◎_◎</span>1</span>
+</div>
+</sc-if>
+</div>
+</div>
+</sc-for>
+</section>
+</sc-for>
+</div>
+</div>
+
+<div style="height: 56px; flex: none; box-sizing: border-box; border-radius: 28px; padding: 0 8px; display: {{chatFlex}}; align-items: center; gap: 12px; background: var(--control); box-shadow: var(--control-shadow)">
+<button type="button" aria-label="Attach" style="width: 40px; height: 40px; flex: none; border: 0; border-radius: 20px; display: flex; align-items: center; justify-content: center; background: var(--action); color: var(--ink)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 3v10M3 8h10"></path></svg></button>
+<form onSubmit="{{composerSend}}" style="flex: 1; min-width: 0; height: 100%; margin: 0; display: flex"><input data-ui="field-composerType" type="text" value="{{composerDraft}}" onChange="{{composerType}}" placeholder="{{composerPh}}" aria-label="{{composerPh}}" style="flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: none; background: transparent; color: inherit; font: 400 15px 'DM Sans', system-ui, sans-serif"></form>
+<button type="button" aria-label="Record a voice message" style="width: 40px; height: 40px; flex: none; margin-right: -4px; border: 0; border-radius: 20px; display: flex; align-items: center; justify-content: center; background: var(--action); color: var(--ink)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3z M6 11.5a6 6 0 0 0 12 0 M12 17.5V21"></path></svg></button>
+<button type="button" class="pk" onClick="{{composerSend}}" aria-label="Send" style="width: 40px; height: 40px; flex: none; border: 0; border-radius: 20px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"></path></svg></button>
+</div>
+</main>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"collapsed":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":900}}'>
+const requested = new URLSearchParams(location.search).get("theme");
+const theme = ["GlassDark","Glass","MainDark","Main"].includes(requested) ? requested : "GlassDark";
+const Component = window.createBoard(DCLogic, theme);
+</script>
+</body>
+</html>
