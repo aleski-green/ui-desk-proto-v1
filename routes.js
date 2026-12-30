@@ -200,7 +200,7 @@
     if (id !== active) {
       component = null;
       active = id;
-      board.contentWindow.location.replace(id+".dc.html?v=footer4");
+      board.contentWindow.location.replace(id+".dc.html?v=pins5");
     } else if (component) {
       ui.close();
       replacing = true;

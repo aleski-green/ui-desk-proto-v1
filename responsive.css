@@ -9,7 +9,7 @@ html.phone {
 }
 .desk:is(.Glass,.Main){--edge:1px solid #0001;--tint:#ffffff88;--sheet:#fffefef0;--dim:#505260}
 .desk.GlassDark{background:radial-gradient(ellipse 85% 42% at 84% -4%,#382f1c,transparent 88%),radial-gradient(ellipse 86% 48% at 0 33%,#351931,transparent),radial-gradient(ellipse 105% 54% at 94% 96%,#081b3c,transparent),#090b19!important}
-.desk.GlassDark .gb,.desk nav>.nf,.desk nav .nf,.desk nav>div[aria-hidden=true],.desk .settings-trigger,
+.desk.GlassDark .gb,.desk nav>.nf,.desk nav .nf,.desk nav>div[aria-hidden=true],
 .desk[data-pane=list] main,.desk[data-pane=list] .phone-back,
 .phone-dock[data-visible=false],.desk[data-pane=detail] :is(aside[aria-label^=Conversations],.workspace,button[aria-haspopup=menu]),
 .desk main>header>div:last-child,.desk aside[aria-label=Conversations]>div:first-child>div:first-child {display:none!important}
@@ -23,11 +23,13 @@ html.phone {
 .phone-bar{pointer-events:none}.phone-bar button{pointer-events:auto}
 .phone-bar button,.phone-dock button{display:grid;place-items:center;color:inherit;border:0;padding:0;background:none;border-radius:24px;font:inherit;cursor:pointer}
 .phone-bar svg,.phone-dock svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.desk nav button:is(.lg,.pn,.ps,[aria-haspopup=menu]),.desk .phone-back{
+.desk nav button:is(.lg,.settings-trigger,.pn,.ps,[aria-haspopup=menu]),.desk .phone-back{
  position:absolute!important;top:calc(var(--top) + 7px);height:38px!important;width:38px!important;z-index:42;border-radius:12px!important
 }
 .desk nav button[aria-haspopup=menu]{left:19px}.desk nav button[aria-haspopup=menu] img{width:38px!important;height:38px!important}
-.desk nav .workspace button.lg{left:64px;background:none!important;box-shadow:none!important;font:700 18px "DM Sans",sans-serif!important}
+.desk nav .workspace button.lg{left:64px;color:inherit;background:none!important;box-shadow:none!important;font:700 18px "DM Sans",sans-serif!important}
+.desk nav .settings-trigger{left:102px;color:inherit}
+.desk nav .settings-trigger svg{width:18px;height:5px}
 .desk nav button.pn{right:19px;background:white!important;width:44px!important;height:34px!important;top:calc(var(--top) + 9px)}
 .desk nav button.ps{right:69px;background:none!important;border:0!important}
 .desk .phone-back{border-radius:50%!important;border:var(--edge)!important;background:#8882!important}
@@ -130,3 +132,23 @@ html.phone {
 .desk main>header{left:61px;right:114px}
 .desk .header-trigger{padding:0 6px}
 }
+
+/* Keep Pins under desktop search while the other groups scroll behind it. */
+html:not(.phone) .desk aside .pinned-list:not(:only-child) {
+  position:sticky;
+  top:0;
+  z-index:4;
+  flex:none;
+  max-height:42dvh;
+  overflow-y:auto;
+  scrollbar-width:thin;
+  -webkit-backdrop-filter:blur(24px) saturate(140%);
+  backdrop-filter:blur(24px) saturate(140%);
+}
+html:not(.phone) .desk aside .pinned-list > * {flex-shrink:0}
+
+/* Give Pins a denser tint without changing the other glass controls. */
+.desk.GlassDark aside[aria-label=Conversations] .pinned-list {background-color:rgba(43,51,65,.88)!important}
+.desk.Glass aside[aria-label=Conversations] .pinned-list {background-color:rgba(225,241,253,.9)!important}
+html.phone .desk.MainDark aside .pinned-list {background-color:#26343f!important}
+html.phone .desk.Main aside .pinned-list {background-color:#e8f4fd!important}
