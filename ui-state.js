@@ -43,7 +43,7 @@ function createUIState(board, component) {
   let restoring;
   function write(s,r,q) {
     const side = s.sidebar || {};
-    if (side.pins) q.set("pins",side.pins.map(pin => {
+    if (side.pins && (side.pins.length || s.workspace !== "my")) q.set("pins",side.pins.map(pin => {
       const section = sections.find(n => n.id === pin.pinSection);
       return (section && section.id !== "inbox" ? section.ab + ":" : "") + getId(pin);
     }).join(","));
@@ -76,8 +76,8 @@ function createUIState(board, component) {
     }
   }
 
-  function read(s,q,context) {
-    const r = component._route, prev = component.state || {};
+  function read(s,q,context,prev) {
+    const r = component._route;
     const archived = ids(q.get("archived")).filter(k=>k!==account);
     const side = {archived,muted:ids(q.get("muted")).filter(k=>k!==account),order:{}};
     if (q.has("pins")) {

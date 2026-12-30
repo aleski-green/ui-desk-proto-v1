@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>Messenger concept A: Mochi</title>
-<link rel="stylesheet" href="./sidebar.css?v=4">
-<script src="./files.js?v=agents"></script>
-<script src="./sidebar.js?v=pins"></script>
-<script src="./mentions.js?v=4"></script>
+<link rel="stylesheet" href="./sidebar.css?v=8">
+<script src="./files.js?v=workspace"></script>
+<script src="./sidebar.js?v=oid"></script>
+<script src="./mentions.js?v=5"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -111,9 +111,16 @@ body{margin:0}
 <nav aria-label="Sections" style="position: relative; z-index: 50;width: 64px; flex: none; box-sizing: border-box; border-radius: 16px; padding: 12px 8px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; background: #ffffff">
 <div style="flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 4px">
 
-<div class="ow" style="width: 48px; display: flex; flex-direction: column; gap: 4px">
-<span class="lg" role="img" aria-label="Utana" style="width: 48px; height: 44px; border-radius: 8px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 64 64"><text x="32" y="47" text-anchor="middle" font-family="Arial,sans-serif" font-size="50" font-weight="bold" fill="#111412">u</text></svg></span>
-<button type="button" class="mq" aria-label="Switch organization" aria-expanded="false" style="width: 48px; height: 18px; padding: 0; border: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="13" height="3" viewBox="0 0 13 3" fill="currentColor"><circle cx="1.5" cy="1.5" r="1.3"></circle><circle cx="6.5" cy="1.5" r="1.3"></circle><circle cx="11.5" cy="1.5" r="1.3"></circle></svg></button>
+<div class="ow workspace" style="width: 48px; display: flex; flex-direction: column; gap: 4px">
+<button type="button" class="lg" onClick="{{workspaceToggle}}" aria-label="{{workspaceLabel}}" aria-expanded="{{workspaceOpen}}" style="width:48px;height:44px;border-radius:8px">{{workspaceCode}}</button>
+<button type="button" class="mq settings-trigger" aria-label="Account settings" onClick="{{toggleSettings}}" aria-pressed="{{settingsOn}}" style="width:48px;height:18px;padding:0;border:0;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg aria-hidden="true" width="13" height="3" viewBox="0 0 13 3" fill="currentColor"><circle cx="1.5" cy="1.5" r="1.3"></circle><circle cx="6.5" cy="1.5" r="1.3"></circle><circle cx="11.5" cy="1.5" r="1.3"></circle></svg></button>
+<sc-if value="{{workspaceOpen}}" hint-placeholder-val="{{ false }}">
+<div class="workspace-options header-options" role="group" aria-label="Workspaces">
+<sc-for list="{{workspaces}}" as="w" hint-placeholder-count="2">
+<button type="button" onClick="{{w.pick}}" aria-pressed="{{w.active}}" aria-label="{{w.name}}"><span class="workspace-code">{{w.code}}</span>{{w.name}}</button>
+</sc-for>
+</div>
+</sc-if>
 </div>
 
 </div>
@@ -226,7 +233,7 @@ body{margin:0}
 <sc-if value="{{vis.dms}}" hint-placeholder-val="{{ true }}">
 <section style="display: flex; flex-direction: column">
 <div style="display: flex; align-items: center">
-<button type="button" onClick="{{tg.dms}}" aria-expanded="{{ex.dms}}" style="height: 32px; padding: 0 14px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #6b6b6b; width: 100%; border: 0; background: transparent; font-family: inherit; text-align: left; cursor: pointer"><sc-if value="{{bk.dms}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 24px; height: 24px; margin-left: -6px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: rgba(128,128,128,0.16); font: 500 14px 'DM Mono', monospace">&lt;</span></sc-if><span aria-hidden="true" style="flex:0 0 18px; text-align:left; font: 500 14px 'DM Mono', monospace">@</span><span style="flex: 1">DMs</span></button><sc-if value="{{controls.dms}}" hint-placeholder-val="{{ true }}"><button type="button" class="mq" onClick="{{sx.dms}}" aria-expanded="{{ex.dms}}" aria-label="Expand or collapse DMs" style="width: 24px; height: 24px; margin-right: 14px; flex: none; padding: 0; border: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; font: 500 14px/1 'DM Mono', monospace"><span aria-hidden="true">{{scar.dms}}</span></button></sc-if>
+<button type="button" onClick="{{tg.dms}}" aria-expanded="{{ex.dms}}" style="height: 32px; padding: 0 14px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #6b6b6b; width: 100%; border: 0; background: transparent; font-family: inherit; text-align: left; cursor: pointer"><sc-if value="{{bk.dms}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 24px; height: 24px; margin-left: -6px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: rgba(128,128,128,0.16); font: 500 14px 'DM Mono', monospace">&lt;</span></sc-if><span aria-hidden="true" style="flex:0 0 18px; text-align:left; font: 500 14px 'DM Mono', monospace">@</span><span style="flex: 1">{{peopleTitle}}</span></button><sc-if value="{{controls.dms}}" hint-placeholder-val="{{ true }}"><button type="button" class="mq" onClick="{{sx.dms}}" aria-expanded="{{ex.dms}}" aria-label="{{peopleToggle}}" style="width: 24px; height: 24px; margin-right: 14px; flex: none; padding: 0; border: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; font: 500 14px/1 'DM Mono', monospace"><span aria-hidden="true">{{scar.dms}}</span></button></sc-if>
 </div>
 <sc-if value="{{ex.dms}}" hint-placeholder-val="{{ true }}">
 <sc-for list="{{dms}}" as="d" hint-placeholder-count="4">
@@ -247,7 +254,7 @@ body{margin:0}
 <sc-if value="{{vis.sapps}}" hint-placeholder-val="{{ true }}">
 <section style="display: flex; flex-direction: column">
 <div style="display: flex; align-items: center">
-<button type="button" onClick="{{tg.sapps}}" aria-expanded="{{ex.sapps}}" style="height: 32px; padding: 0 14px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #6b6b6b; width: 100%; border: 0; background: transparent; font-family: inherit; text-align: left; cursor: pointer"><sc-if value="{{bk.sapps}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 24px; height: 24px; margin-left: -6px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: rgba(128,128,128,0.16); font: 500 14px 'DM Mono', monospace">&lt;</span></sc-if><span aria-hidden="true" style="flex:0 0 18px; text-align:left; font: 500 14px 'DM Mono', monospace">::</span><span style="flex: 1">Sapps</span></button><sc-if value="{{controls.sapps}}" hint-placeholder-val="{{ true }}"><button type="button" class="mq" onClick="{{sx.sapps}}" aria-expanded="{{ex.sapps}}" aria-label="Expand or collapse Sapps" style="width: 24px; height: 24px; margin-right: 14px; flex: none; padding: 0; border: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; font: 500 14px/1 'DM Mono', monospace"><span aria-hidden="true">{{scar.sapps}}</span></button></sc-if>
+<button type="button" onClick="{{tg.sapps}}" aria-expanded="{{ex.sapps}}" style="height: 32px; padding: 0 14px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #6b6b6b; width: 100%; border: 0; background: transparent; font-family: inherit; text-align: left; cursor: pointer"><sc-if value="{{bk.sapps}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 24px; height: 24px; margin-left: -6px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: rgba(128,128,128,0.16); font: 500 14px 'DM Mono', monospace">&lt;</span></sc-if><span aria-hidden="true" style="flex:0 0 18px; text-align:left; font: 500 14px 'DM Mono', monospace">::</span><span style="flex: 1">Bots</span></button><sc-if value="{{controls.sapps}}" hint-placeholder-val="{{ true }}"><button type="button" class="mq" onClick="{{sx.sapps}}" aria-expanded="{{ex.sapps}}" aria-label="Expand or collapse Bots" style="width: 24px; height: 24px; margin-right: 14px; flex: none; padding: 0; border: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; font: 500 14px/1 'DM Mono', monospace"><span aria-hidden="true">{{scar.sapps}}</span></button></sc-if>
 </div>
 <sc-if value="{{ex.sapps}}" hint-placeholder-val="{{ true }}">
 <sc-for list="{{sapps}}" as="t" hint-placeholder-count="4">
@@ -290,6 +297,20 @@ body{margin:0}
 
 <main style="flex: 1; min-width: 0; box-sizing: border-box; border-radius: 16px; padding: 12px 20px 20px 24px; display: flex; flex-direction: column; gap: 12px; background: #ffffff">
 
+<sc-if value="{{settingsOn}}" hint-placeholder-val="{{ false }}"><section aria-label="Account settings" style="display: flex; flex: 1; min-height: 0; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="flex: 1; min-width: 0; height: 36px; box-sizing: border-box; padding: 0 4px; border-radius: 12px; display: flex; align-items: center; box-shadow: inset 0 0 0 1.5px rgba(128,128,128,0.5)">
+<button type="button" class="mq" onClick="{{toggleSettings}}" aria-label="Close account settings" style="width: 28px; height: 28px; flex: none; padding: 0; border: 0; border-radius: 14px; cursor: pointer; font: 500 14px 'DM Mono', monospace">&lt;</button>
+<span style="flex: 1; min-width: 0; padding-right: 28px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 500 14px 'DM Mono', monospace">account settings</span>
+</div>
+</div>
+<div class="settings-body">
+<label class="settings-caption" for="workspace-name">account name</label>
+<input id="workspace-name" class="account-value" type="text" maxlength="64" value="{{accountName}}" onChange="{{renameAccount}}" onBlur="{{finishRename}}" autocomplete="off">
+<label class="settings-caption" for="workspace-oid">oid (organization ID)</label>
+<input id="workspace-oid" class="account-value" type="text" value="{{workspaceOid}}" readonly>
+</div>
+</section></sc-if>
 <div style="display: {{pfFlex}}; flex: 1; min-height: 0; flex-direction: column; gap: 10px">
 <div style="display: flex; align-items: center; gap: 10px">
 <div style="flex: 1; min-width: 0; height: 36px; box-sizing: border-box; padding: 0 4px; border-radius: 12px; display: flex; align-items: center; box-shadow: inset 0 0 0 1.5px rgba(128,128,128,0.5)">
@@ -307,8 +328,13 @@ body{margin:0}
 </div></sc-if>
 <sc-if value="{{pfAgent}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Agent avatar" style="flex: none; display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{pfKaos}}" as="k" hint-placeholder-count="8"><button type="button" onClick="{{k.pick}}" aria-pressed="{{k.pressed}}" aria-label="{{k.label}}" style="width: 72px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: #ffffff; color: #111111; box-shadow: {{k.ring}}; cursor: pointer; font: 500 13px 'Zen Maru Gothic', sans-serif; letter-spacing: -0.5px; white-space: nowrap">{{k.kao}}</button></sc-for></div></sc-if>
 <sc-if value="{{pfUser}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; opacity: 0.65; margin-top: 8px">theme</span>
-<div role="group" aria-label="Theme" style="flex: none; align-self: flex-start; padding: 2px; border-radius: 12px; display: flex; gap: 2px; background: rgba(128,128,128,0.14)">
-<sc-for list="{{pfThemes}}" as="v" hint-placeholder-count="4"><button type="button" onClick="{{v.pick}}" aria-pressed="{{v.pressed}}" style="height: 32px; padding: 0 14px; border: 0; border-radius: 10px; background: {{v.bg}}; color: inherit; cursor: pointer; font-family: 'DM Sans', system-ui, sans-serif; font-size: 13px; font-weight: {{v.weight}}">{{v.label}}</button></sc-for>
+<div class="settings-grid" role="group" aria-label="Choose theme">
+<sc-for list="{{pfThemes}}" as="v" hint-placeholder-count="4">
+<button type="button" class="lr settings-tile" aria-pressed="{{v.pressed}}" onClick="{{v.pick}}">
+<span class="theme-sample" data-mode="{{v.mode}}" aria-hidden="true"><span></span><span></span><span></span></span>
+<span class="settings-name">{{v.label}}</span>
+</button>
+</sc-for>
 </div></sc-if>
 <span style="font-size: 12px; opacity: 0.65; margin-top: 8px">{{pfIdLabel}}</span>
 <div style="flex: none; align-self: flex-start; height: 40px; box-sizing: border-box; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; gap: 8px; background: rgba(128,128,128,0.12)"><span style="font: 500 14px 'DM Mono', monospace; user-select: all">{{pfUid}}</span><button type="button" class="mq" onClick="{{pfCopy}}" aria-label="{{pfCopyLabel}}" style="height: 26px; padding: 0 10px; border: 0; border-radius: 8px; cursor: pointer; font: 500 12px 'DM Mono', monospace">{{pfCopyText}}</button></div>
@@ -587,7 +613,7 @@ nav: [
 { id: "boards", ab: "bo", title: "board", label: "board", dot: false },
 { id: "apps", ab: "ap", title: "apps", label: "apps", dot: false },
 { id: "files", ab: "fi", title: "files", label: "files", dot: false }
-].map((n) => { const on = (st.nav || "inbox") === n.id; return Object.assign(n, { cls: on ? "nb on" : "nb", bg: on ? "#f2f2f2" : "#ffffff", ink: on ? "#111111" : "#6b6b6b", pick: (header) => { this.setState({ nav: n.id, navOpen: false, navShut: header !== true, headerPinned:false, headerHover:false, prof: false }); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } }); }),
+].map((n) => { const on = (st.nav || "inbox") === n.id; return Object.assign(n, { cls: on ? "nb on" : "nb", bg: on ? "#f2f2f2" : "#ffffff", ink: on ? "#111111" : "#6b6b6b", pick: (header) => { this.setState({ nav: n.id, navOpen: false, navShut: header !== true, headerPinned:false, headerHover:false, settings:false, prof: false }); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } }); }),
 me: F.fatmah,
 pins: [
 { sig: "#", name: "launch-room", meta: "12 new" },
@@ -638,12 +664,13 @@ msgs: [
 { face: true, peer: false, name: "Hinata Mizuno", time: "10:22", art: F.hinata, tint: "#fde3ec", text: "Yes. Keys stay on your device and the relay only ever holds sealed envelopes." }
 ]
 };
+const workspacePatch = window.workspacePicker(this, st, out);
 const sx = {}, scar = {}; out.sx = sx; out.scar = scar;
 const hc = {}, ttl = { projs: "Projs", threads: "Threads" };
 ["favs", "projs", "threads", "dms", "peers", "sapps"].forEach((k) => {
 const on = !!view && view.sec === k;
 ex[k] = on || (!view && !sec[k]); sx[k] = () => this.setState({ sec: Object.assign({}, sec, { [k]: !sec[k] }) }); scar[k] = sec[k] ? ">" : "<"; hc[k] = view ? (on ? "bk" : "hid") : "hd"; rot[k] = "rotate(-90deg)";
-tg[k] = () => this.setState({ peek: true, view: on ? (view.path.length ? { sec: k, path: view.path.slice(0, -1) } : null) : { sec: k, path: [] } });
+tg[k] = () => this.setState({ settings:false, prof:false, peek: true, view: on ? (view.path.length ? { sec: k, path: view.path.slice(0, -1) } : null) : { sec: k, path: [] } });
 if (on && view.path.length && ttl[k]) ttl[k] = view.path[view.path.length - 1];
 });
 out.controls = Object.fromEntries(Object.keys(hc).map(k => [k, hc[k] === "hd"]));
@@ -776,9 +803,9 @@ if (view.sec === "favs") items = out.pins.map(p => ({...p.chat, pinSection:p.pin
 else if (view.sec === "dms") items = dmCards;
 else items = lin(rawT[view.sec] || []).map((t) => ({ sig: SIG[view.sec], name: t.name }));
 }
-const openChat = (c, text, destination = c.pinSection) => { const k = conversation(c); this.setState({ prof: false, peek: false, nav: destination || st.nav || "inbox", chat: { sig: c.sig, name: c.name, who: c.who || null }, drafts: text ? Object.assign({}, drafts, { [draftKey(c)]: "" }) : drafts, sent: text ? Object.assign({}, sent, { [k]: (sent[k] || []).concat({ t: text, at: Date.now(), sender }) }) : sent }); };
+const openChat = (c, text, destination = c.pinSection) => { const k = conversation(c); this.setState({ prof: false, settings:false, peek: false, nav: destination || st.nav || "inbox", chat: { sig: c.sig, name: c.name, who: c.who || null }, drafts: text ? Object.assign({}, drafts, { [draftKey(c)]: "" }) : drafts, sent: text ? Object.assign({}, sent, { [k]: (sent[k] || []).concat({ t: text, at: Date.now(), sender }) }) : sent }); };
 out.cards = items.map((c) => { const k = draftKey(c), d = drafts[k] || ""; return { sig: c.sig.endsWith("):") ? "@>" : c.sig, marker: (c.tag || "") + identity.marker(keyOf(c)), name: c.name, msgs: last2(c).map((m) => Object.assign({ name: m.who, kao: "" }, m, faceOf(m.who))), draft: d, hasDraft: !!d, ph: "Message " + titleOf(c), openLabel: "Open " + (c.tag || "") + titleOf(c), open: () => openChat(c), type: (e) => this.setState({ drafts: Object.assign({}, drafts, { [k]: e.target.value }) }), send: (e) => { if (e && e.preventDefault) e.preventDefault(); if (d.trim()) openChat(c, d.trim()); } }; });
-out.cardTitle = peek ? ({ favs: "* Pins", projs: "$ Projs", threads: "# Threads", dms: "@ DMs", sapps: ":: Sapps" })[view.sec] : "";
+out.cardTitle = peek ? ({ favs: "* Pins", projs: "$ Projs", threads: "# Threads", dms: "@ " + out.peopleTitle, sapps: ":: Bots" })[view.sec] : "";
 out.cardCount = out.cards.length + " recent chats";
 out.chatFlex = peek ? "none" : "flex"; out.cardFlex = peek ? "flex" : "none";
 const ck = keyOf(chat);
@@ -947,7 +974,7 @@ const profileSelection = (who, sections) => {
   return {chat:self, nav:"inbox", view:null, peek:false, sec:{...sections, dms:false}};
 };
 this._route = {
-  profileSelection, sections:out.nav,
+  profileSelection, workspacePatch, sections:out.nav,
   chat, fold, previews: new Map(), date: ymd(at), calendarBase: ymd(seedDay), rows:[...out.pinsShown,...out.projs,...out.threads,...out.dms,...out.sapps],
   chats: [...chatList, ...sidebar.pins.map(p => p.chat)]
 };
@@ -1123,7 +1150,7 @@ out.mePic = !meA; out.meImg = pf.img || F.fatmah; out.meAgent = !!meA; out.meKao
 out.meLabel = (meP ? meP.name : uname) + ", account menu";
 const SANS = "'DM Sans', system-ui, sans-serif", MONO = "'DM Mono', monospace";
 const row = (o) => Object.assign({ pre: "", my: "", dot: false, tog: "", font: SANS, weight: 400 }, o);
-out.meRows = [row({ name: "profile", pick: () => this.setState({ ...profileSelection(who, sec), prof: true, lb: null }) })]
+out.meRows = [row({ name: "profile", pick: () => this.setState({ ...profileSelection(who, sec), prof: true, settings:false, lb: null }) })]
 .concat(meA ? [row({ name: "login as @" + uname, pick: () => this.setState({ ...(profOn && profileSelection(null, sec)), who: null, lb: null }) })] : [])
 .concat([row({ name: "login as agent", tog: anOpen ? "<" : ">", dot: !anOpen && anyEv, pick: () => this.setState({ meAn: !anOpen }) })])
 .concat(anOpen ? MYA.map((a) => row({ pre: "@>", my: identity.marker(":agent_" + a.n), name: anOf(a).name, font: MONO, weight: a.n === who ? 600 : 400, dot: !!agentEv[a.n], pick: () => this.setState({ ...(profOn && profileSelection(a.n, sec)), who: a.n, agentEv: Object.assign({}, agentEv, { [a.n]: 0 }), lb: null }) })) : []);
@@ -1132,7 +1159,8 @@ if (profOn) { out.chatFlex = "none"; out.cardFlex = "none"; out.boardFlex = "non
 out.pfBack = () => this.setState({ ...profileSelection(who, sec), prof: false });
 out.pfUpload = (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => this.setState({ pf: Object.assign({}, (this.state || {}).pf, { img: r.result }) }); r.readAsDataURL(f); };
 const thNow = st.theme || MEID;
-out.pfThemes = [["Main", "Mochi light"], ["MainDark", "Mochi dark"], ["Glass", "Glass light"], ["GlassDark", "Glass dark"]].map((v) => { const on = thNow === v[0]; return { label: v[1], bg: on ? "rgba(128,128,128,0.32)" : "transparent", weight: on ? 600 : 400, pressed: on ? "true" : "false", pick: () => { if (alone && v[0] !== MEID) { if (window.parent !== window && window.parent.messengerRoutes) return window.parent.messengerRoutes.switchTheme(v[0]); location.href = v[0] + ".dc.html#profile"; return; } this.setState({ theme: v[0] }); } }; });
+out.pfThemes = [["Main", "Mochi light"], ["MainDark", "Mochi dark"], ["Glass", "Glass light"], ["GlassDark", "Glass dark"]].map((v) => { const on = thNow === v[0]; return { mode:v[0], label: v[1], bg: on ? "rgba(128,128,128,0.32)" : "transparent", weight: on ? 600 : 400, pressed: on ? "true" : "false", pick: () => { if (alone && v[0] !== MEID) { if (window.parent !== window && window.parent.messengerRoutes) return window.parent.messengerRoutes.switchTheme(v[0]); location.href = v[0] + ".dc.html#profile"; return; } this.setState({ theme: v[0] }); } }; });
+window.accountSettings(this, st, out);
 out.pfUser = !meA; out.pfAgent = !!meA;
 const AID = { n712: "a_2c9e41f07ab35d18", n204: "a_91b7d3e62f0c4a55", n38: "a_5e08c7a1b9d2463f", n561: "a_d47a20f8e1c6b93a" };
 out.pfIdLabel = meA ? "aid" : "uid"; out.pfCopyLabel = meA ? "Copy aid" : "Copy uid";

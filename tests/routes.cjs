@@ -44,10 +44,10 @@ for(const f of fs.readdirSync('.').filter(n=>n.endsWith('dc.html'))){
  assert.equal(location.hash,'#/files/all/threads/p2p-core/browse/files')
  location.hash='#/inbox/sapps/invoice-bot?theme='+id+'&sidebar=compact'
  navigate()
- assert.equal(location.hash,'#/inbox/sapps/invoice-bot?sidebar=compact&theme='+id)
- location.hash='#/inbox/sapps/invoice-bot'
+ assert.equal(location.hash,'#/inbox/bots/invoice-bot?sidebar=compact&theme='+id)
+ location.hash='#/inbox/bots/invoice-bot'
  navigate()
- assert.equal(location.hash,'#/inbox/sapps/invoice-bot')
+ assert.equal(location.hash,'#/inbox/bots/invoice-bot')
  let count=0
  function test(path,check){
   const hash='#/'+path
@@ -59,11 +59,11 @@ for(const f of fs.readdirSync('.').filter(n=>n.endsWith('dc.html'))){
  const root='all/threads/p2p-core'
  location.hash="#/inbox/all/threads/p2p-core/profile?color=e6e6e6"
  navigate()
- assert.equal(location.hash,"#/inbox/all/dms/fatmah.alqaisi/profile")
+ assert.equal(location.hash,"#/inbox/all/members/fatmah.alqaisi/profile")
  assert.equal(base.out.meImg,"./avatars/fatmah.jpg")
  assert.equal(typeof base.out.pfUpload,"function")
  assert(!s.includes('aria-label="Avatar color"'))
- const dmPath='#/inbox/all/dms/fatmah.alqaisi?sections=open&identity=n204&seen=n204'
+ const dmPath='#/inbox/all/members/fatmah.alqaisi?sections=open&identity=n204&seen=n204'
  location.hash=dmPath
  navigate()
  assert.equal(base.out.headerLabel.marker,'(my)')
@@ -92,11 +92,11 @@ for(const f of fs.readdirSync('.').filter(n=>n.endsWith('dc.html'))){
  location.hash='#/inbox/all/threads/p2p-core'
  navigate()
  const currentRows=o=>[...o.threads,...o.dms,...o.pinsShown,...o.sapps,...o.projs].filter(r=>r.current==='true')
- test('inbox/all/dms/yuki.amane',o=>currentRows(o).length===1 && currentRows(o)[0].nick==='yuki.amane')
- test('inbox/all/sapps/invoice-bot',o=>currentRows(o).length===2 && currentRows(o).every(r=>r.name==='invoice-bot'))
+ test('inbox/all/members/yuki.amane',o=>currentRows(o).length===1 && currentRows(o)[0].nick==='yuki.amane')
+ test('inbox/all/bots/invoice-bot',o=>currentRows(o).length===2 && currentRows(o).every(r=>r.name==='invoice-bot'))
  test('inbox/threads',o=>!currentRows(o).length)
- for(const [suffix,target] of [['','dms/fatmah.alqaisi'],['?identity=n204','agents/agent_n204']]){
-  location.hash='#/inbox/all/dms/yuki.amane'+suffix
+ for(const [suffix,target] of [['','members/fatmah.alqaisi'],['?identity=n204','agents/agent_n204']]){
+  location.hash='#/inbox/all/members/yuki.amane'+suffix
   const profile=mount()
   profile.out.meRows.find(row=>row.name==='profile').pick()
   assert.equal(location.hash,'#/inbox/all/'+target+'/profile'+suffix)
@@ -118,12 +118,55 @@ for(const f of fs.readdirSync('.').filter(n=>n.endsWith('dc.html'))){
   c.out.pinsShown[1].go()
   assert.equal(c.state.nav,'inbox')
  }
+ location.hash='#/inbox/all/dms/yuki.amane'
+ const space=mount()
+ assert.equal(location.hash,'#/inbox/all/members/yuki.amane')
+ assert.equal(space.out.workspaceCode,'UG')
+ assert.equal(space.out.peopleTitle,'Members')
+ space.out.composerType({target:{value:'group only'}})
+ space.out.workspaceToggle()
+ assert(location.hash.endsWith('?switcher=open'))
+ space.out.workspaces[1].pick()
+ assert.equal(space.out.workspaceCode,'MY')
+ assert.equal(space.out.peopleTitle,'Contacts')
+ assert.equal(space.out.pinsShown.length,0)
+ space.out.dms.find(d=>d.nick==='yuki.amane').go()
+ assert.equal(space.out.composerDraft,'')
+ space.out.composerType({target:{value:'personal only'}})
+ const personalURL=location.hash
+ assert.equal(personalURL,'#/inbox/all/contacts/yuki.amane?workspace=my')
+ space.out.workspaces[0].pick()
+ assert.equal(space.out.composerDraft,'group only')
+ location.hash=personalURL
+ navigate()
+ assert.equal(space.out.composerDraft,'personal only')
+ test('inbox/contacts?workspace=my',o=>o.cardTitle==='@ Contacts' && o.pinsShown.length===0)
+ test('inbox/members',o=>o.cardTitle==='@ Members')
+ test('inbox/bots',o=>o.cardTitle===':: Bots')
+ test('inbox/all/contacts/fatmah.alqaisi/settings?workspace=my',o=>o.settingsOn && o.peopleTitle==='Contacts')
+ test('apps/bots/invoice-bot/browse/apps/settings',o=>o.settingsOn && o.flFlex==='none')
+ location.hash='#/files/all/threads/p2p-core/browse/files/specs'
+ const settings=mount(), folder=location.hash
+ settings.out.toggleSettings()
+ assert.equal(location.hash,folder+'/settings')
+ assert.equal(settings.out.accountName,'Utana Group')
+ const oid=settings.out.workspaceOid
+ settings.out.finishRename({target:{value:'Test Group'}})
+ assert.equal(settings.out.accountName,'Test Group')
+ assert.equal(settings.out.workspaceOid,oid)
+ assert.equal(settings.out.workspaces[0].name,'Test Group')
+ assert.equal(settings.out.workspaces[1].name,'Personal Corpora')
+ assert.notEqual(settings.out.workspaces[1].oid,oid)
+ assert.equal(settings.out.pfThemes.length,4)
+ settings.out.toggleSettings()
+ assert.equal(location.hash,folder)
+ assert.equal(settings.out.flFlex,'flex')
  for(const c of base._route.chats) {
-  const k={'#':'threads','@':'dms','$':'projects','::':'sapps'}[c.sig]||'agents'
+  const k={'#':'threads','@':'members','$':'projects','::':'bots'}[c.sig]||'agents'
   test('inbox/all/'+k+'/'+encodeURIComponent(c.name),(o,s)=>s.chat.name===c.name)
  }
- for(const section of ['projects','sapps','pins','threads','dms']) test('inbox/'+section,(o,s)=>s.peek)
- test('inbox/sapps/invoice-bot',(o,s)=>!o.controls.sapps&&s.chat.sig==='::')
+ for(const section of ['projects','bots','pins','threads','members']) test('inbox/'+section,(o,s)=>s.peek)
+ test('inbox/bots/invoice-bot',(o,s)=>!o.controls.sapps&&s.chat.sig==='::')
  test('inbox/'+root+'?fold=fatmah.alqaisi',(o,s)=>!o.dms[0].openK)
  test('inbox/'+root+'?expand=design-system',(o,s)=>o.projs[2].depth===1)
  test('inbox/'+root+'?sidebar=compact&hidden=favs%2Cdms',(o,s)=>s.collapsed&&!o.ex.favs)

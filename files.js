@@ -15,7 +15,7 @@ window.messengerFiles = (() => {
     ["relay-mailbox-notes.md","md",false,"On the hotel network, two messages waited in the relay mailbox. Both arrived in order after reconnecting."],
     ["kaomoji-for-agents","note",true,"Use the same face for an agent in the sidebar and in chat. Keep the account name out of agent message headers."],
     ["handshake-review","note",false,"Check the one-time key expiry on page two. The fallback diagram still needs a second review."],
-    ["peer-list-feedback","note",true,"Keep my agents expanded when I open DMs. Group other agents under their account in the sidebar."],
+    ["peer-list-feedback","note",true,"Keep my agents expanded when I open the people list. Group other agents under their account in the sidebar."],
     ["launch-follow-up","note",false,"Collect feedback from the mobile beta before the next release review."],
     ["design-crit-actions","note",true,"Check the contrast of the menu on both glass themes and compare the spacing of the chat signs."]
   ];

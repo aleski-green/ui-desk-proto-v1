@@ -41,6 +41,11 @@
       if (kind(r.chat) !== group) path.push(kind(r.chat));
       path.push(r.chat.name);
     }
+    const groupLabel = name => name === "dms" ? (s.workspace === "my" ? "contacts" : "members") : name === "sapps" ? "bots" : name;
+    path[1] = groupLabel(path[1]);
+    if (path.length === 4) path[2] = groupLabel(path[2]);
+    if (s.workspace === "my") q.set("workspace","my");
+    if (s.workspaceOpen) q.set("switcher","open");
     if (s.collapsed) q.set("sidebar","compact");
     addList(q,"hidden",Object.keys(s.sec || {}).filter(k => s.sec[k]));
     for (const [name,closed] of Object.entries(r.fold)) {
@@ -58,6 +63,7 @@
     if (nav === "files" || nav === "apps") path.push("browse",r.files.tab,...r.files.path);
     if (nav === "board" && s.tbdMenu?.startsWith(r.context+"|")) q.set("status",s.tbdMenu.split("|").slice(-2).join("-"));
     if (s.prof) path.push("profile");
+    if (s.settings) path.push("settings");
     if (s.ov) {
       path.push("open",s.ov.kind,s.ov.routeId);
       if (s.ovChat === false) q.set("discussion","closed");
@@ -87,12 +93,19 @@
     const q = new URLSearchParams();
     for (const [key,value] of new URLSearchParams(params)) q.append(normalizeAgent(key),normalizeAgent(value));
     const nav = sections.includes(parts[0]) ? parts.shift() : "inbox";
+    const workspace = q.get("workspace") === "my" || parts[0] === "contacts" || parts[1] === "contacts" ? "my" : "ug";
+    const savedState = r.workspacePatch(workspace);
+    const previous = {...c.state,...savedState};
+    const groupKey = name => name === "members" || name === "contacts" ? "dms" : name === "bots" ? "sapps" : name;
+    parts[0] = groupKey(parts[0]);
     const sec = lookup(groups,parts[0]);
     if (sec || parts[0] === "all") parts.shift();
+    parts[0] = groupKey(parts[0]);
     const category = [...Object.values(kinds),"agents"].includes(parts[0]) ? parts.shift() : groups[sec];
     const chat = Array.from(ui.catalog.values()).find(x => kind(x) === category && x.name === parts[0]);
     if (chat) parts.shift();
     const state = {
+      ...savedState, workspace, workspaceOpen:q.get("switcher")==="open",
       nav:nav === "board" ? "boards" : nav, navOpen:q.get("sections")==="open", navShut:false,
       headerPinned:q.get("sections")==="header", headerHover:false,
       view:sec ? {sec,path:[]} : null, peek:!!sec && !chat, chat:chat || null,
@@ -138,9 +151,11 @@
           parts[2] = name;
         }
       }
-      state.fl = {...c.state?.fl, [context+(nav==="apps" ? "|ap" : "")]:{tab,path:folder}};
+      state.fl = {...previous.fl, [context+(nav==="apps" ? "|ap" : "")]:{tab,path:folder}};
     }
     if (parts[0] === "profile") { state.prof=true; parts.shift(); }
+    state.settings = parts[0] === "settings";
+    if (state.settings) parts.shift();
     if (parts[0] === "open") {
       const [,type,name] = parts.splice(0,3);
       pending = type + "/" + name;
@@ -148,7 +163,7 @@
     state.lb = lookup(panels,parts[0]) || null;
     state.meAn = state.lb==="m" && parts[1]==="agents";
     if (state.lb==="q") state.qAt = Math.max(0,Math.min(3,Number(q.get("question"))-1 || 0));
-    ui.read(state,q,context);
+    ui.read(state,q,context,previous);
     if (state.prof) Object.assign(state, r.profileSelection(state.who, state.sec));
     c.setState(state);
   }

@@ -34,7 +34,7 @@ window.chatSidebar = function (component, state, defaults, dark, identity, nav) 
   const id = chat => chat.sig + chat.name;
   const activeSection = state.nav || "inbox";
   const tag = section => "(" + nav.find(n => n.id === section).ab + ")";
-  const pins = (data.pins || defaults).map(({sig, name, who, pinSection = "inbox"}) => ({
+  const pins = (data.pins || (state.workspace === "my" ? [] : defaults)).map(({sig, name, who, pinSection = "inbox"}) => ({
     pinSection,
     sig, name, who: who || (sig === "@" ? ["@" + name, me] : null)
   }));
@@ -187,6 +187,10 @@ window.headerSections = function (component, state, out) {
 window.listenForSectionDismissal = function (component) {
   function dismiss(e) {
     const s = component.state || {};
+    if (s.workspaceOpen && (e.key === "Escape" || (e.type !== "keydown" && !e.target.closest(".workspace")))) {
+      component.setState({workspaceOpen:false});
+      if (e.key === "Escape") document.querySelector(".workspace .lg")?.focus();
+    }
     if (!s.headerPinned && !s.headerHover) return;
     if (e.type === "keydown") {
       if (e.key !== "Escape") return;
@@ -197,4 +201,67 @@ window.listenForSectionDismissal = function (component) {
   const events = ["pointerdown","focusin","keydown"];
   events.forEach(type => document.addEventListener(type,dismiss,true));
   return () => events.forEach(type => document.removeEventListener(type,dismiss,true));
+};
+
+// Each workspace retains its own prototype state while the board is mounted.
+window.workspacePicker = function (component, state, out) {
+  const current = state.workspace || "ug";
+  const personal = current === "my";
+  const names = component._accountNames ||= {};
+  const storageKey = id => "corpora-account-name-" + id;
+  const workspaces = [
+    {id:"ug", code:"UG", name:"Utana Group", oid:"o_5e6c93fa71b824d0"},
+    {id:"my", code:"MY", name:"Personal Corpora", oid:"o_93dc207b65a4e18f"}
+  ];
+  for (const w of workspaces) {
+    if (!(w.id in names)) {
+      names[w.id] = w.name;
+      try { names[w.id] = localStorage.getItem(storageKey(w.id)) || w.name; } catch {}
+    }
+    w.name = names[w.id];
+  }
+  const saved = component._workspaces ||= new Map();
+  function workspacePatch(id) {
+    if (id === current) return {};
+    saved.set(current, {...state, settings:false, workspaceOpen:false, lb:null, cmd:null, headerHover:false});
+    // setState merges keys, so clear fields absent from the incoming workspace.
+    const reset = Object.fromEntries(Object.keys(state).map(key => [key, undefined]));
+    const initial = id === "my" ? {
+      chat:{sig:"@",name:"fatmah.alqaisi"}, nav:"inbox"
+    } : {};
+    return {...reset, ...(saved.get(id) || initial), workspace:id};
+  }
+  out.peopleTitle = personal ? "Contacts" : "Members";
+  out.peopleToggle = "Expand or collapse " + out.peopleTitle;
+  out.workspaceOpen = !!state.workspaceOpen;
+  out.workspaceToggle = () => component.setState({workspaceOpen:!state.workspaceOpen, lb:null, headerPinned:false});
+  out.workspaces = workspaces.map(w => ({
+    ...w, active:w.id === current ? "true" : "false",
+    pick:() => component.setState({...workspacePatch(w.id), workspaceOpen:false})
+  }));
+  const active = workspaces.find(w => w.id === current);
+  out.workspaceLabel = active.name + ", switch workspace";
+  out.workspaceCode = active.code;
+  out.workspaceOid = active.oid;
+  out.accountName = state.accountNameDraft ?? active.name;
+  out.renameAccount = event => component.setState({accountNameDraft:event.target.value});
+  out.finishRename = event => {
+    const name = event.target.value.trim();
+    if (name && name !== active.name) {
+      names[current] = name;
+      try { localStorage.setItem(storageKey(current), name); } catch {}
+    }
+    component.setState({accountNameDraft:null});
+  };
+  return workspacePatch;
+};
+
+window.accountSettings = function (component, state, out) {
+  out.settingsOn = !!state.settings;
+  out.toggleSettings = () => component.setState({
+    settings:!state.settings, workspaceOpen:false, lb:null, ov:null,
+    headerPinned:false, headerHover:false, navOpen:false
+  });
+  if (!out.settingsOn) return;
+  for (const pane of ["pfFlex","hdFlex","chatFlex","cardFlex","boardFlex","calFlex","flFlex"]) out[pane] = "none";
 };

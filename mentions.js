@@ -1,4 +1,4 @@
-const mentionTypes = {"@":"Users", "@>":"Agents", "#":"Threads", "$":"Projects", "::":"Sapps"};
+const mentionTypes = {"@":"Users", "@>":"Agents", "#":"Threads", "$":"Projects", "::":"Bots"};
 
 // The display name of an agent can change independently of its chat key.
 window.mentionRenderer = function (component, contacts, chats) {
@@ -128,7 +128,8 @@ window.listenForMentions = function (component, dark) {
     match = result;
     field.setAttribute("aria-controls", menu.id);
     field.setAttribute("aria-autocomplete","list");
-    menu.setAttribute("aria-label", mentionTypes[match.options[0].prefix]);
+    const trigger = match.options[0].prefix;
+    menu.setAttribute("aria-label", trigger === "@" ? (component.state?.workspace === "my" ? "Contacts" : "Members") : mentionTypes[trigger]);
     menu.replaceChildren(...match.options.map((item,i) => {
       const row = document.createElement("button");
       row.type = "button";

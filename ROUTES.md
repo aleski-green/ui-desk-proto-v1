@@ -6,28 +6,28 @@ Open the prototype through [the local server](http://127.0.0.1:8765/). Copy the 
 
 | View | Open |
 |---|---|
-| Focused Sapps list | [All Sapps](http://127.0.0.1:8765/#/inbox/sapps) |
-| Focused chat | [Invoice bot](http://127.0.0.1:8765/#/inbox/sapps/invoice-bot) |
-| Chat sign menu | [Invoice bot actions](http://127.0.0.1:8765/#/inbox/sapps/invoice-bot?menu=sapps%2Finvoice-bot) |
-| Confirmation only | [Archive prompt](http://127.0.0.1:8765/#/inbox/sapps/invoice-bot?confirm-archive=sapps%2Finvoice-bot) |
+| Focused bots list | [All bots](http://127.0.0.1:8765/#/inbox/bots) |
+| Focused chat | [Invoice bot](http://127.0.0.1:8765/#/inbox/bots/invoice-bot) |
+| Chat sign menu | [Invoice bot actions](http://127.0.0.1:8765/#/inbox/bots/invoice-bot?menu=sapps%2Finvoice-bot) |
+| Confirmation only | [Archive prompt](http://127.0.0.1:8765/#/inbox/bots/invoice-bot?confirm-archive=sapps%2Finvoice-bot) |
 | Nested project | [iOS UI with both parents expanded](http://127.0.0.1:8765/#/inbox/all/projects/ios-ui?expand=design-system&expand=design-mobile) |
-| Direct message | [Your account](http://127.0.0.1:8765/#/inbox/dms/fatmah.alqaisi) |
-| Agent chat | [Agent n13](http://127.0.0.1:8765/#/inbox/dms/agents/agent_n13) |
+| Member chat | [Your account](http://127.0.0.1:8765/#/inbox/members/fatmah.alqaisi) |
+| Agent chat | [Agent n13](http://127.0.0.1:8765/#/inbox/members/agents/agent_n13) |
 | Calendar | [Week view](http://127.0.0.1:8765/#/calendar/all/threads/p2p-core/date/week/2026-12-30) |
-| Board | [First ASAP task in edit mode](http://127.0.0.1:8765/#/board/sapps/invoice-bot?edit=asap-0) |
+| Board | [First ASAP task in edit mode](http://127.0.0.1:8765/#/board/bots/invoice-bot?edit=asap-0) |
 | Files | [files](http://127.0.0.1:8765/#/files/all/threads/p2p-core/browse/files) · [notes](http://127.0.0.1:8765/#/files/all/threads/p2p-core/browse/notes) · [my files](http://127.0.0.1:8765/#/files/all/threads/p2p-core/browse/my-files) · [my notes](http://127.0.0.1:8765/#/files/all/threads/p2p-core/browse/my-notes) |
-| Preview | [PDF with discussion closed](http://127.0.0.1:8765/#/files/sapps/invoice-bot/browse/files/specs/open/file/handshake-flow.pdf?discussion=closed) |
-| Apps | [Bots category](http://127.0.0.1:8765/#/apps/sapps/invoice-bot/browse/apps/bots) |
-| Account | [Agent selector](http://127.0.0.1:8765/#/inbox/sapps/invoice-bot/account/agents) |
-| Notes | [Second question with first option selected](http://127.0.0.1:8765/#/inbox/sapps/invoice-bot/notes?question=2&choice=0) |
-| Comments | [First comment confirmation](http://127.0.0.1:8765/#/inbox/sapps/invoice-bot/comments?confirm-comment=0) |
+| Preview | [PDF with discussion closed](http://127.0.0.1:8765/#/files/bots/invoice-bot/browse/files/specs/open/file/handshake-flow.pdf?discussion=closed) |
+| Apps | [Bots category](http://127.0.0.1:8765/#/apps/bots/invoice-bot/browse/apps/bots) |
+| Account | [Agent selector](http://127.0.0.1:8765/#/inbox/bots/invoice-bot/account/agents) |
+| Notes | [Second question with first option selected](http://127.0.0.1:8765/#/inbox/bots/invoice-bot/notes?question=2&choice=0) |
+| Comments | [First comment confirmation](http://127.0.0.1:8765/#/inbox/bots/invoice-bot/comments?confirm-comment=0) |
 
 ## Path order
 
-1. Start with `#`. Links use the saved theme by default. To override it, put `theme` last, for example [Glass dark](http://127.0.0.1:8765/#/inbox/sapps/invoice-bot?theme=GlassDark) or [Mochi light with a compact sidebar](http://127.0.0.1:8765/#/inbox/sapps/invoice-bot?sidebar=compact&theme=Main). Values are `GlassDark`, `Glass`, `MainDark`, and `Main`.
+1. Start with `#`. Links use the saved theme by default. To override it, put `theme` last, for example [Glass dark](http://127.0.0.1:8765/#/inbox/bots/invoice-bot?theme=GlassDark) or [Mochi light with a compact sidebar](http://127.0.0.1:8765/#/inbox/bots/invoice-bot?sidebar=compact&theme=Main). Values are `GlassDark`, `Glass`, `MainDark`, and `Main`.
 2. Append `/inbox`, `/calendar`, `/board`, `/apps`, or `/files`.
-3. Append the sidebar view. Use `/all` for the full sidebar or `/pins`, `/projects`, `/threads`, `/dms`, or `/sapps` for a focused group. Stop here for a focused group overview.
-4. For a chat, append its kind and name. Kinds are `projects`, `threads`, `dms`, `agents`, and `sapps`. Omit the kind when it matches the focused group. Encode spaces and punctuation in names.
+3. Append the sidebar view. Use `/all` for the full sidebar or `/pins`, `/projects`, `/threads`, `/members`, or `/bots` for a focused group. Stop here for a focused group overview.
+4. For a chat, append its kind and name. Kinds are `projects`, `threads`, `members` (or `contacts`), `agents`, and `bots`. Omit the kind when it matches the focused group. Encode spaces and punctuation in names.
 5. Append the section detail, if any. Calendar uses `/date/{day|week|month|year}/YYYY-MM-DD`. Files and apps use `/browse/{files|notes|my-files|my-notes|apps}` followed by an optional folder.
 6. Profile opens on the active identity’s own inbox chat. Older profile links normalize to that chat. Additional views include `/profile`, `/open/file/{name}`, `/open/app/{name}`, `/open/tbd/{column}-{index}`, `/account`, `/account/agents`, `/notes`, and `/comments`.
 
@@ -47,6 +47,14 @@ The query follows the path inside the hash. Copy generated values for identifier
 | Command picker | `commands`, `option` |
 
 A confirmation link opens a prompt and never submits it. URLs contain visible identifiers and UI choices. Hover effects, pointer position, animations and text entry are excluded. This prototype has no shared data store. New messages, uploads, typed edits and newly created records are local to the loaded page. A link cannot recreate that content after reload or in another browser.
+
+### Workspaces
+
+The top-left avatar opens the workspace switcher. Use `switcher=open` to link to the picker. Utana Group (UG) is the default. [Personal Corpora (MY)](http://127.0.0.1:8765/#/inbox/contacts?workspace=my) uses `workspace=my` and shows Contacts in place of Members. Both use Bots. Legacy paths containing `/dms` or `/sapps` still open. The workspace switcher keeps separate in-memory views, messages, drafts and pins while the prototype is mounted. Both workspaces share sample data.
+
+### Account settings
+
+The ellipsis below UG or MY opens Account settings with a locally saved account name and a read-only sample organization ID. Theme previews are on Profile. Append `/settings` after the current view, including any calendar date or folder path. [Open settings from Files](http://127.0.0.1:8765/#/files/all/threads/p2p-core/browse/files/specs/settings). Closing the pane returns to the underlying view.
 
 ### Section pins
 
