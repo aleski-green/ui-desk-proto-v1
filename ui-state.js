@@ -2,7 +2,7 @@
 function createUIState(board, component) {
   const doc = board.contentDocument;
   const catalog = new Map(component._route.chats.map(chat => [chat.sig + chat.name, chat]));
-  const aliases = ["n712","n204","n38","n561"];
+  const agents = ["n712","n204","n38","n561"];
   const getId = chat => chat.sig + chat.name;
   const account = "@fatmah.alqaisi";
   const ids = text => [...new Set((text || "").split(",").filter(id => catalog.has(id)))];
@@ -49,9 +49,8 @@ function createUIState(board, component) {
     const dialog = openDialog();
     if (dialog) q.set(dialog.classList.contains("confirm") ? "confirm-archive" : "menu",dialog.dataset.menu);
     if (s.who) q.set("identity",s.who);
-    if (s.anonEv) setList(q,"seen",aliases.filter(k => k==="n204" && !s.anonEv[k]));
-    if (s.pf?.col) q.set("color",s.pf.col.slice(1));
-    for (const k of aliases) {
+    if (s.agentEv) setList(q,"seen",agents.filter(k => k==="n204" && !s.agentEv[k]));
+    for (const k of agents) {
       const face = r.faces.indexOf(s.an?.[k]?.kao);
       if (face !== -1) q.set("avatar."+k,face);
     }
@@ -88,12 +87,10 @@ function createUIState(board, component) {
       if (["projs","threads","sapps","dms"].includes(group) || catalog.has(group)) side.order[group]=ids(val);
     }
     s.sidebar = side;
-    s.who = aliases.includes(q.get("identity")) ? q.get("identity") : null;
-    s.anonEv = q.get("seen")==="n204" ? {} : {n204:2};
-    const col = "#" + q.get("color");
-    s.pf = {...prev.pf, col:r.colors.includes(col) ? col : undefined};
+    s.who = agents.includes(q.get("identity")) ? q.get("identity") : null;
+    s.agentEv = q.get("seen")==="n204" ? {} : {n204:2};
     s.an = {...prev.an};
-    for (const k of aliases) {
+    for (const k of agents) {
       const i = num(q.get("avatar."+k),r.faces.length-1);
       if (s.an[k] || i != null) {
         s.an[k] = {...s.an[k]};

@@ -7,15 +7,15 @@ window.messengerFiles = (() => {
     ["peer-list.png","png",true], ["standup-recording.m4a","m4a"],
     ["messenger-e2e-logs.zip","zip"], ["onboarding-copy.docx","doc",true],
     ["key-exchange-screen.png","png"], ["relay-cutover-plan.pdf","pdf"],
-    ["anon-peers-research.docx","doc",true], ["messenger-concepts","canvas",true],
+    ["agent-research.docx","doc",true], ["messenger-concepts","canvas",true],
     ["relay-cutover-plan","doc"], ["standup-digest","sheet"],
     ["launch-review","deck"], ["tbdone-overview","canvas",true], ["release-notes-draft","doc"]
   ];
   const notes = [
     ["relay-mailbox-notes.md","md",false,"On the hotel network, two messages waited in the relay mailbox. Both arrived in order after reconnecting."],
-    ["kaomoji-for-anonymous-peers","note",true,"Use the same face for an alias in the sidebar and in chat. Keep the account name out of anonymous message headers."],
+    ["kaomoji-for-agents","note",true,"Use the same face for an agent in the sidebar and in chat. Keep the account name out of agent message headers."],
     ["handshake-review","note",false,"Check the one-time key expiry on page two. The fallback diagram still needs a second review."],
-    ["peer-list-feedback","note",true,"Keep my aliases expanded when I open DMs. Group other aliases under their account in the sidebar."],
+    ["peer-list-feedback","note",true,"Keep my agents expanded when I open DMs. Group other agents under their account in the sidebar."],
     ["launch-follow-up","note",false,"Collect feedback from the mobile beta before the next release review."],
     ["design-crit-actions","note",true,"Check the contrast of the menu on both glass themes and compare the spacing of the chat signs."]
   ];

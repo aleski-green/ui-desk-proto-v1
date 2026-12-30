@@ -7,6 +7,7 @@ global.history={pushState(a,b,h){location.hash=h},replaceState(a,b,h){location.h
 global.addEventListener=(k,fn)=>global.navigate=fn
 require(process.cwd()+'/sidebar.js')
 require(process.cwd()+'/files.js')
+require(process.cwd()+'/mentions.js')
 const js=f=>fs.readFileSync(f,'utf8')
 for(const f of fs.readdirSync('.').filter(n=>n.endsWith('dc.html'))){
  const id=f.split('.')[0],s=js(f).split('data-dc-script')[1].split('>\n').slice(1).join('>\n').split('</script')[0]
@@ -15,7 +16,29 @@ for(const f of fs.readdirSync('.').filter(n=>n.endsWith('dc.html'))){
  new Function(js('ui-state.js')+'\n'+js('routes.js'))()
  const mount=()=>{const c=new C();c.out=c.renderVals();messengerRoutes.mount(c,id);return c}
  const base=mount()
+ const mentionAt=new Function(js('mentions.js')+'\nreturn mentionAt')()
+ const suggestions=text=>mentionAt(text,text.length,base.mentions)?.options.map(o=>o.prefix+o.name)
+ assert.deepEqual(suggestions('#tea'),['#team'])
+ assert.deepEqual(suggestions('$ios'),['$ios-ui'])
+ assert.deepEqual(suggestions('::inv'),['::invoice-bot'])
+ const render=mentionRenderer({},base.mentions,base.mentions.map(m=>m.chat))
+ const sample='Hi @yuki.amane, @>agent_n13! (#team) $ios-ui ::invoice-bot. #unknown mail@yuki.amane'
+ const parts=render(sample)
+ assert.deepEqual(parts.map(p=>p.label).filter(Boolean),['@yuki.amane','@>agent_n13','#team','$ios-ui','::invoice-bot'])
+ assert.equal(parts.map(p=>p.plain+p.label).join(''),sample)
+ assert.equal(suggestions('@').length,6)
+ assert.equal(suggestions('@>').length,6)
+ assert.deepEqual(suggestions('Hi @YU'),['@yuki.amane'])
+ assert.deepEqual(suggestions('Hi @yuki.amane @>13'),['@>agent_n13'])
+ assert.equal(suggestions('email@example'),undefined)
+ assert.equal(suggestions('hello@yu'),undefined)
+ assert.equal(mentionAt('Hi @yuki.amane!',6,base.mentions).end,14)
  assert.equal(location.hash,'#/inbox/all/threads/p2p-core')
+ location.hash='#/inbox/all/anons/anon_n712?identity=n204&seen=n204'
+ navigate()
+ assert.equal(location.hash,'#/inbox/all/agents/agent_n712?identity=n204&seen=n204')
+ assert.equal(base.out.headerLabel.name,'agent_n712')
+ assert.equal(base.out.headerLabel.marker,'(peer)')
  location.hash='#'+id+'/files/all/threads/p2p-core/browse/attachments'
  navigate()
  assert.equal(location.hash,'#/files/all/threads/p2p-core/browse/files')
@@ -34,8 +57,42 @@ for(const f of fs.readdirSync('.').filter(n=>n.endsWith('dc.html'))){
   count++
  }
  const root='all/threads/p2p-core'
+ location.hash="#/inbox/all/threads/p2p-core/profile?color=e6e6e6"
+ navigate()
+ assert.equal(location.hash,"#/inbox/all/threads/p2p-core/profile")
+ assert.equal(base.out.meImg,"./avatars/fatmah.jpg")
+ assert.equal(typeof base.out.pfUpload,"function")
+ assert(!s.includes('aria-label="Avatar color"'))
+ const dmPath='#/inbox/all/dms/fatmah.alqaisi?sections=open&identity=n204&seen=n204'
+ location.hash=dmPath
+ navigate()
+ assert.equal(base.out.headerLabel.marker,'(my)')
+ assert.equal(base.out.dms[0].my,'(me)')
+ assert.equal(base.out.dms[0].name,'agent_n204')
+ assert.equal(base.out.dms[1].me,'(my)')
+ assert.equal(base.out.dms[2].my,'(peer)')
+ assert.deepEqual([...new Set(base.out.msgs.map(m=>m.marker))],['(me)','(my)'])
+ const send=text=>{base.out.composerType({target:{value:text}});base.out.composerSend()}
+ send('hello from n204')
+ base.out.dms[0].go()
+ assert.equal(base.out.headerLabel.marker,'(me)')
+ assert.equal(base.out.msgs.length,0)
+ send('private reminder')
+ assert.deepEqual(base.out.msgs.map(m=>m.text),['private reminder'])
+ location.hash='#/inbox/all/agents/agent_n204'
+ navigate()
+ assert.equal(base.out.msgs.at(-1).text,'hello from n204')
+ assert.equal(base.out.msgs.at(-1).marker,'(my)')
+ assert(!base.out.msgs.some(m=>m.text==='private reminder'))
+ send('reply from Fatmah')
+ location.hash=dmPath
+ navigate()
+ assert.equal(base.out.msgs.at(-1).text,'reply from Fatmah')
+ assert.equal(base.out.msgs.at(-1).marker,'(my)')
+ location.hash='#/inbox/all/threads/p2p-core'
+ navigate()
  for(const c of base._route.chats) {
-  const k={'#':'threads','@':'dms','$':'projects','::':'sapps'}[c.sig]||'anons'
+  const k={'#':'threads','@':'dms','$':'projects','::':'sapps'}[c.sig]||'agents'
   test('inbox/all/'+k+'/'+encodeURIComponent(c.name),(o,s)=>s.chat.name===c.name)
  }
  for(const section of ['projects','sapps','pins','threads','dms']) test('inbox/'+section,(o,s)=>s.peek)
@@ -44,10 +101,10 @@ for(const f of fs.readdirSync('.').filter(n=>n.endsWith('dc.html'))){
  test('inbox/'+root+'?expand=design-system',(o,s)=>o.projs[2].depth===1)
  test('inbox/'+root+'?sidebar=compact&hidden=favs%2Cdms',(o,s)=>s.collapsed&&!o.ex.favs)
  test('inbox/'+root+'/open/file/handshake-flow.pdf?discussion=closed',(o,s)=>o.ovOn&&!s.ovChat)
- test('inbox/'+root+'/account/aliases',(o,s)=>s.meAn&&o.meOpen)
+ test('inbox/'+root+'/account/agents',(o,s)=>s.meAn&&o.meOpen)
  test('inbox/'+root+'/notes?question=2&choice=1',(o,s)=>o.qOpen&&s.qSel===1)
  test('inbox/'+root+'/comments?confirm-comment=0',(o,s)=>o.cmtRows[0].asking)
- test('inbox/'+root+'/profile?identity=n712&avatar.n712=3',(o,s)=>o.pfAnon&&o.pfKaos[3].pressed==="true")
+ test('inbox/'+root+'/profile?identity=n712&avatar.n712=3',(o,s)=>o.pfAgent&&o.pfKaos[3].pressed==="true")
  test('inbox/'+root+'?pins=%40fatmah.alqaisi&muted=%23general&archived=%23relay-ops',(o,s)=>o.pinsShown[0].marker==='(me)'&&o.threads[0].muted)
  for(const view of ['day','month','year','week'])test('calendar/'+root+'/date/'+view+'/2026-12-30',(o,s)=>s.calView===view)
  test('calendar/'+root+'/date/day/2026-12-30?slot=t%7C2026-12-30%7C12',(o,s)=>s.calNew.start===12)

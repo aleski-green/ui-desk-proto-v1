@@ -1,5 +1,33 @@
+// Resolve display roles separately from stable chat IDs, including after URL restoration.
+window.chatIdentity = function (state, agents) {
+  const owner = "@fatmah.alqaisi";
+  const current = agents.find(a => a.n === state.who);
+  const sender = current ? ":agent_" + current.n : owner;
+  const agent = key => agents.find(a => key.endsWith(":agent_" + a.n));
+  const marker = key => {
+    if (key === owner) return current ? "(my)" : "(me)";
+    const a = agent(key);
+    return !a ? "" : !current ? "(my)" : a === current ? "(me)" : "(peer)";
+  };
+  const isSelf = key => marker(key) === "(me)";
+  const label = chat => {
+    const key = chat.sig + chat.name;
+    const a = agent(key);
+    const display = a && state.an?.[a.n]?.name || chat.name;
+    return (chat.sig.endsWith("):") ? "@>" : chat.sig) + marker(key) + display;
+  };
+  function direct(chat) {
+    const target = chat.sig + chat.name;
+    if (chat.sig !== "@" && !chat.sig.endsWith("):")) return null;
+    const peer = chat.sig === "@" ? target : ":" + chat.name;
+    const pair = [sender,peer].sort();
+    return { self: peer === sender, pair, id: pair.join("|"), draft: sender+"|"+peer };
+  }
+  return {sender,marker,isSelf,label,direct};
+};
+
 // Keep conversation identities independent of their sidebar labels and location.
-window.chatSidebar = function (component, state, defaults, dark) {
+window.chatSidebar = function (component, state, defaults, dark, identity) {
   const me = "@fatmah.alqaisi";
   const data = state.sidebar || {};
   const { muted = [], archived = [], order = {} } = data;
@@ -9,13 +37,14 @@ window.chatSidebar = function (component, state, defaults, dark) {
   }));
   const originals = new Map();
   const save = (change, extra) => component.setState({sidebar: {...data, ...change}, ...extra});
-  const label = chat => id(chat) === me ? "@(me)" + chat.name :
-    chat.sig.endsWith("):") ? "@>" + (chat.who[1] === me ? "(my)" : "") + chat.name : id(chat);
+  const {label, isSelf} = identity;
+  const fixed = key => key === me || isSelf(key);
 
   // Order siblings before flattening or truncating a group, so children follow their parent.
   function group(rows, section, getChat) {
     const ranks = order[section] || [];
     const rank = row => {
+      if (isSelf(row.key)) return -2;
       if (row.key === me) return -1;
       const i = ranks.indexOf(row.key);
       return i < 0 ? ranks.length : i;
@@ -25,7 +54,7 @@ window.chatSidebar = function (component, state, defaults, dark) {
       const mutedHere = muted.includes(key);
       if (mutedHere) { row.unread = 0; row.dot = false; }
       return Object.assign(row, {chat, key, muted: mutedHere, menuLabel: "Actions for " + label(chat)});
-    }).filter(row => !archived.includes(row.key)).sort((a,b) => rank(a) - rank(b));
+    }).filter(row => fixed(row.key) || !archived.includes(row.key)).sort((a,b) => rank(a) - rank(b));
     visible.forEach((row,i) => {
       if (section !== "favs") originals.set(row.key, row);
       if (row.kids) row.kids = group(row.kids, row.key, getChat);
@@ -73,7 +102,7 @@ window.chatSidebar = function (component, state, defaults, dark) {
       button.onclick = () => { dialog.close(); run(); };
       return button;
     }
-    const first = rows[0].key === me ? 1 : 0;
+    const first = rows.findIndex(r => !fixed(r.key));
     const last = rows.length - 1;
     const move = destination => {
       const keys = rows.map(r => r.key);
@@ -106,8 +135,8 @@ window.chatSidebar = function (component, state, defaults, dark) {
       if (!pinned) next.splice(next.length && id(next[0]) === me ? 1 : 0, 0, chat);
       save({pins:next}, pinned ? {} : {sec:{...state.sec, favs:false}});
     });
-    if (key !== me) {
-      action("move up", () => move(first), index === first);
+    if (!fixed(key)) {
+      action("move up", () => move(first), index <= first);
       action(row.muted ? "unmute" : "mute", () =>
         save({muted: row.muted ? muted.filter(k => k !== key) : [...muted,key]}));
       action("move down", () => move(last), index === last);
@@ -116,12 +145,42 @@ window.chatSidebar = function (component, state, defaults, dark) {
       archive.onclick = () => { confirmArchive(); notify(); };
     }
     document.body.append(dialog);
-    if (confirm && key !== me) confirmArchive();
+    if (confirm && !fixed(key)) confirmArchive();
     dialog.showModal();
-    if (confirm && key !== me) return;
+    if (confirm && !fixed(key)) return;
     dialog.style.left = Math.max(8, Math.min(rect.right + 6, innerWidth - dialog.offsetWidth - 8)) + "px";
     dialog.style.top = Math.max(8, Math.min(rect.top - 5, innerHeight - dialog.offsetHeight - 8)) + "px";
     if (!confirm) notify();
   }
   return {group, pins: group(pins.map(chat => ({...chat})), "favs", ({sig, name, who}) => ({sig, name, who}))};
+};
+
+// Both pickers render the same navigation entries. Only explicit opens go into history.
+window.headerSections = function (component, state, out) {
+  out.headerSection = out.navSel[0].ab;
+  out.headerOpen = !!(state.headerPinned || state.headerHover);
+  out.headerEnter = () => component.setState({headerHover:true});
+  out.headerLeave = () => component.setState({headerHover:false});
+  out.headerToggle = () => component.setState({
+    headerPinned:!state.headerPinned, headerHover:false, navOpen:false, navShut:false
+  });
+  out.nav.forEach(n => {
+    n.selected = n === out.navSel[0];
+    n.pickHeader = () => n.pick(true);
+  });
+};
+
+window.listenForSectionDismissal = function (component) {
+  function dismiss(e) {
+    const s = component.state || {};
+    if (!s.headerPinned && !s.headerHover) return;
+    if (e.type === "keydown") {
+      if (e.key !== "Escape") return;
+      document.querySelector(".header-trigger")?.focus();
+    } else if (e.target.closest(".header-sections")) return;
+    component.setState({headerPinned:false,headerHover:false});
+  }
+  const events = ["pointerdown","focusin","keydown"];
+  events.forEach(type => document.addEventListener(type,dismiss,true));
+  return () => events.forEach(type => document.removeEventListener(type,dismiss,true));
 };

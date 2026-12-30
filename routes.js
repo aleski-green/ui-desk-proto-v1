@@ -6,7 +6,7 @@
   const groups = {favs:"pins", projs:"projects", threads:"threads", dms:"dms", sapps:"sapps"};
   const panels = {q:"notes", c:"comments", m:"account"};
   const kinds = {"#":"threads", "$":"projects", "@":"dms", "::":"sapps"};
-  const kind = chat => kinds[chat.sig] || "anons";
+  const kind = chat => kinds[chat.sig] || "agents";
   const key = chat => chat.sig + chat.name;
   const lookup = (dict, name) => Object.keys(dict).find(k => dict[k] === name);
   const storageKey = "sapiens4-prototype-theme";
@@ -64,10 +64,11 @@
     }
     if (s.lb) {
       path.push(panels[s.lb]);
-      if (s.lb === "m" && s.meAn) path.push("aliases");
+      if (s.lb === "m" && s.meAn) path.push("agents");
       if (s.lb === "q" && s.qAt) q.set("question",s.qAt+1);
     }
-    if (s.navOpen) q.set("sections","open");
+    if (s.headerPinned && !s.prof) q.set("sections","header");
+    else if (s.navOpen) q.set("sections","open");
     ui.write(s,r,q);
     if (id) q.set("theme",id);
     return "#/" + path.map(encodeURIComponent).join("/") + (q.size ? "?" + q : "");
@@ -76,17 +77,24 @@
   function restore() {
     const c = component, r = c._route;
     const [route, params] = location.hash.slice(1).split("?");
-    const parts = route.split("/").filter(Boolean).map(decode);
+    // Normalize old chat, account, file and sidebar links before restoring state.
+    const legacy = {anons:"agents", aliases:"agents", "anon-peers-research.docx":"agent-research.docx",
+      "kaomoji-for-anonymous-peers":"kaomoji-for-agents"};
+    const normalizeAgent = value => value.replace(/anon_n(?=\d)/g,"agent_n");
+    const parts = route.split("/").filter(Boolean).map(decode).map(part =>
+      Object.hasOwn(legacy,part) ? legacy[part] : normalizeAgent(part));
     if (themes.includes(parts[0])) parts.shift();
-    const q = new URLSearchParams(params);
+    const q = new URLSearchParams();
+    for (const [key,value] of new URLSearchParams(params)) q.append(normalizeAgent(key),normalizeAgent(value));
     const nav = sections.includes(parts[0]) ? parts.shift() : "inbox";
     const sec = lookup(groups,parts[0]);
     if (sec || parts[0] === "all") parts.shift();
-    const category = [...Object.values(kinds),"anons"].includes(parts[0]) ? parts.shift() : groups[sec];
+    const category = [...Object.values(kinds),"agents"].includes(parts[0]) ? parts.shift() : groups[sec];
     const chat = Array.from(ui.catalog.values()).find(x => kind(x) === category && x.name === parts[0]);
     if (chat) parts.shift();
     const state = {
       nav:nav === "board" ? "boards" : nav, navOpen:q.get("sections")==="open", navShut:false,
+      headerPinned:q.get("sections")==="header", headerHover:false,
       view:sec ? {sec,path:[]} : null, peek:!!sec && !chat, chat:chat || null,
       collapsed:q.get("sidebar")==="compact", sec:{}, fold:{}, prof:false, lb:null,
       ov:null, ovChat:q.get("discussion")!=="closed", meAn:false, cmtAsk:null,
@@ -138,7 +146,7 @@
       pending = type + "/" + name;
     } else pending = null;
     state.lb = lookup(panels,parts[0]) || null;
-    state.meAn = state.lb==="m" && parts[1]==="aliases";
+    state.meAn = state.lb==="m" && parts[1]==="agents";
     if (state.lb==="q") state.qAt = Math.max(0,Math.min(3,Number(q.get("question"))-1 || 0));
     ui.read(state,q,context);
     c.setState(state);

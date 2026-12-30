@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>Messenger concept B: Liquid glass, dark</title>
-<link rel="stylesheet" href="./sidebar.css">
-<script src="./files.js"></script>
-<script src="./sidebar.js"></script>
+<link rel="stylesheet" href="./sidebar.css?v=4">
+<script src="./files.js?v=agents"></script>
+<script src="./sidebar.js?v=agents"></script>
+<script src="./mentions.js?v=4"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -66,7 +67,7 @@ body{margin:0}
 .nb:hover .section-tip,.nb:focus-visible .section-tip{display:block}
 .chat-sign{display:inline-flex;align-items:center;justify-content:flex-start;box-sizing:border-box;flex:0 0 28px;width:28px;white-space:nowrap;height:24px;padding:0 0 0 6px;margin:0 -6px;border:0;border-radius:7px;background:transparent;color:inherit;opacity:.68;font:500 14px 'DM Mono',monospace;cursor:pointer}
 .chat-sign:hover,.chat-sign:focus-visible,.chat-sign[aria-expanded=true]{background:rgba(128,132,153,.25);opacity:1}
-.rw .chat-sign.anon-sign{margin-right:-4px}
+.rw .chat-sign.agent-sign{margin-right:-4px}
 .chat-sign .depth{letter-spacing:-2px;font-size:12px}
 .chat-muted{flex:none;opacity:.62}
 </style>
@@ -105,9 +106,9 @@ body{margin:0}
 <div style="flex: none; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; min-width: 0"><span aria-hidden="true" style="font: 500 14px 'DM Mono', monospace; opacity: 0.7">#</span><span style="min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ovThread}}</span></div>
 <div style="flex: 1; min-height: 0; margin-right: -6px; padding-right: 6px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(128,128,128,0.45) transparent; display: flex; flex-direction: column; gap: 16px">
 <sc-for list="{{ovMsgs}}" as="m" hint-placeholder-count="4"><div style="display: flex; gap: 10px; align-items: flex-start">
-<sc-if value="{{m.face}}" hint-placeholder-val="{{ true }}"><img src="{{m.art}}" alt="" style="width: 32px; height: 32px; flex: none; display: block; object-fit: cover; border-radius: 11px; box-sizing: border-box; border: {{m.photoBorder}}"></sc-if>
-<sc-if value="{{m.peer}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 32px; flex: none"></span></sc-if><sc-if value="{{m.anon}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 32px; height: 18px; margin-top: 1px; flex: none; border-radius: 6px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #ffffff; color: #111111; font: 500 9px 'Zen Maru Gothic', sans-serif; letter-spacing: -0.5px; white-space: nowrap">{{m.av}}</span></sc-if>
-<div style="min-width: 0; display: flex; flex-direction: column; gap: 2px"><div style="display: flex; align-items: baseline; gap: 8px"><span style="font-size: 13.5px; font-weight: 600"><span style="font-family: {{m.authorFont}}"><span style="opacity: {{m.prefixOpacity}}">{{m.prefix}}</span><span style="opacity: 0.55">{{m.marker}}</span>{{m.name}}</span></span><span class="tm" style="font: 400 11px 'DM Mono', monospace; opacity: 0.65">{{m.time}}<span class="dt"> · {{m.day}}</span></span></div><span style="font-size: 13.5px; line-height: 1.5">{{m.text}}</span></div>
+<sc-if value="{{m.face}}" hint-placeholder-val="{{ true }}"><img src="{{m.art}}" alt="" style="width: 32px; height: 32px; flex: none; display: block; object-fit: cover; border-radius: 11px"></sc-if>
+<sc-if value="{{m.peer}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 32px; flex: none"></span></sc-if><sc-if value="{{m.agent}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 32px; height: 18px; margin-top: 1px; flex: none; border-radius: 6px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #ffffff; color: #111111; font: 500 9px 'Zen Maru Gothic', sans-serif; letter-spacing: -0.5px; white-space: nowrap">{{m.av}}</span></sc-if>
+<div style="min-width: 0; display: flex; flex-direction: column; gap: 2px"><div style="display: flex; align-items: baseline; gap: 8px"><span style="font-size: 13.5px; font-weight: 600"><span style="font-family: {{m.authorFont}}"><span style="opacity: {{m.prefixOpacity}}">{{m.prefix}}</span><span style="opacity: 0.55">{{m.marker}}</span>{{m.name}}</span></span><span class="tm" style="font: 400 11px 'DM Mono', monospace; opacity: 0.65">{{m.time}}<span class="dt"> · {{m.day}}</span></span></div><span style="font-size: 13.5px; line-height: 1.5"><sc-for list="{{m.parts}}" as="piece" hint-placeholder-count="1">{{piece.plain}}<sc-if value="{{piece.label}}" hint-placeholder-val="{{ false }}"><span role="link" tabindex="0" class="mention dark" data-mention="{{piece.label}}">{{piece.label}}</span></sc-if></sc-for></span></div>
 </div></sc-for>
 </div>
 <form onSubmit="{{ovSend}}" style="flex: none; margin: 0; height: 40px; box-sizing: border-box; border-radius: 20px; padding: 0 6px 0 14px; display: flex; align-items: center; gap: 8px; background: rgba(128,128,128,0.18); box-shadow: inset 0 0 0 1px rgba(128,128,128,0.22)"><input data-ui="field-ovType" type="text" value="{{ovText}}" onChange="{{ovType}}" placeholder="{{ovPh}}" aria-label="{{ovPh}}" style="flex: 1; min-width: 0; height: 28px; padding: 0; border: 0; outline: none; background: transparent; color: inherit; font: 400 13.5px 'DM Sans', system-ui, sans-serif"><button type="submit" aria-label="Send" style="width: 28px; height: 28px; flex: none; padding: 0; border: 0; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: #f08fb0; cursor: pointer"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"></path></svg></button></form>
@@ -135,7 +136,7 @@ body{margin:0}
 <sc-if value="{{cmtOpen}}" hint-placeholder-val="{{ false }}"><div role="dialog" aria-label="Draft comments" style="position: absolute; left: calc(100% + 14px); top: -8px; z-index: 2; width: 256px; box-sizing: border-box; padding: 8px 10px; border-radius: 12px; display: flex; flex-direction: column; background: {{lbBg}}; box-shadow: 0 14px 36px rgba(0,0,0,0.3), inset 0 0 0 1px rgba(128,128,128,0.3); font-size: 12.5px; line-height: 1.35; text-align: left">
 <div style="display: flex; align-items: center; gap: 6px; padding-bottom: 6px"><span style="font-weight: 600">Draft comments</span><span style="min-width: 16px; height: 16px; box-sizing: border-box; padding: 0 4px; border-radius: 5px; display: flex; align-items: center; justify-content: center; background: rgba(128,128,128,0.25); font: 500 10px/1 'DM Mono', monospace">{{cmtCount}}</span><span style="flex: 1"></span><button type="button" onClick="{{cmtSend}}" aria-label="Submit all draft comments" style="width: 30px; height: 24px; flex: none; padding: 0; border: 0; border-radius: 7px; display: flex; align-items: center; justify-content: center; background: #f08fb0; cursor: pointer"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg></button></div>
 <sc-for list="{{cmtRows}}" as="c" hint-placeholder-count="3"><div style="padding: 7px 0; border-top: 1px solid rgba(128,128,128,0.22); display: flex; flex-direction: column; gap: 6px">
-<div style="display: flex; align-items: flex-start; gap: 8px"><span aria-hidden="true" style="min-width: 16px; height: 16px; flex: none; box-sizing: border-box; padding: 0 4px; border-radius: 8px 8px 8px 2px; display: flex; align-items: center; justify-content: center; background: #f08fb0; color: #111111; font: 600 10px/1 'DM Sans', system-ui, sans-serif">{{c.n}}</span><span style="flex: 1; min-width: 0">{{c.text}}</span><sc-if value="{{c.idle}}" hint-placeholder-val="{{ true }}"><button type="button" class="mq" onClick="{{c.ask}}" aria-label="{{c.label}}" style="width: 22px; height: 20px; flex: none; padding: 0; border: 0; border-radius: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h10 M6.5 4.5v-1.5h3v1.5 M4.5 4.5l.6 8.5h5.8l.6-8.5 M7 7v4 M9 7v4"></path></svg></button></sc-if></div>
+<div style="display: flex; align-items: flex-start; gap: 8px"><span aria-hidden="true" style="min-width: 16px; height: 16px; flex: none; box-sizing: border-box; padding: 0 4px; border-radius: 8px 8px 8px 2px; display: flex; align-items: center; justify-content: center; background: #f08fb0; color: #111111; font: 600 10px/1 'DM Sans', system-ui, sans-serif">{{c.n}}</span><span style="flex: 1; min-width: 0"><sc-for list="{{c.parts}}" as="piece" hint-placeholder-count="1">{{piece.plain}}<sc-if value="{{piece.label}}" hint-placeholder-val="{{ false }}"><span role="link" tabindex="0" class="mention dark" data-mention="{{piece.label}}">{{piece.label}}</span></sc-if></sc-for></span><sc-if value="{{c.idle}}" hint-placeholder-val="{{ true }}"><button type="button" class="mq" onClick="{{c.ask}}" aria-label="{{c.label}}" style="width: 22px; height: 20px; flex: none; padding: 0; border: 0; border-radius: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h10 M6.5 4.5v-1.5h3v1.5 M4.5 4.5l.6 8.5h5.8l.6-8.5 M7 7v4 M9 7v4"></path></svg></button></sc-if></div>
 <sc-if value="{{c.asking}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 6px"><span style="flex: 1; font-weight: 600">Delete?</span><button type="button" onClick="{{c.keep}}" style="height: 24px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px rgba(128,128,128,0.6); cursor: pointer; font: 500 12px 'DM Sans', system-ui, sans-serif">Keep</button><button type="button" onClick="{{c.del}}" style="height: 24px; padding: 0 10px; border: 0; border-radius: 7px; background: rgba(240,143,176,0.25); color: {{c.pink}}; cursor: pointer; font: 500 12px 'DM Sans', system-ui, sans-serif">Delete</button></div></sc-if>
 </div></sc-for>
 <form onSubmit="{{cmtAdd}}" style="margin: 0; padding-top: 6px; border-top: 1px solid rgba(128,128,128,0.22); display: flex; align-items: center; gap: 6px"><input data-ui="field-cmtType" type="text" value="{{cmtText}}" onChange="{{cmtType}}" placeholder="Add a draft comment..." aria-label="Add a draft comment" style="flex: 1; min-width: 0; height: 26px; padding: 0 4px; border: 0; outline: none; background: transparent; color: inherit; font: 400 12.5px 'DM Sans', system-ui, sans-serif"><button type="submit" class="mq" aria-label="Add draft comment" style="width: 22px; height: 22px; flex: none; padding: 0; border: 0; border-radius: 6px; cursor: pointer; font: 400 15px/1 'DM Mono', monospace">+</button></form>
@@ -147,7 +148,7 @@ body{margin:0}
 <sc-if value="{{qNone}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column">
 <div style="display: flex; align-items: center; gap: 6px; padding-bottom: 6px"><span style="font-weight: 600">Draft notes</span><span style="min-width: 16px; height: 16px; box-sizing: border-box; padding: 0 4px; border-radius: 5px; display: flex; align-items: center; justify-content: center; background: rgba(128,128,128,0.25); font: 500 10px/1 'DM Mono', monospace">{{noteCount}}</span><span style="flex: 1"></span><button type="button" onClick="{{noteSend}}" aria-label="Submit all draft notes" style="width: 30px; height: 24px; flex: none; padding: 0; border: 0; border-radius: 7px; display: flex; align-items: center; justify-content: center; background: #f08fb0; cursor: pointer"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg></button></div>
 <sc-for list="{{noteRows}}" as="c" hint-placeholder-count="2"><div style="padding: 7px 0; border-top: 1px solid rgba(128,128,128,0.22); display: flex; flex-direction: column; gap: 6px">
-<div style="display: flex; align-items: flex-start; gap: 8px"><span style="flex: 1; min-width: 0">{{c.text}}</span><sc-if value="{{c.idle}}" hint-placeholder-val="{{ true }}"><button type="button" class="mq" onClick="{{c.ask}}" aria-label="{{c.label}}" style="width: 22px; height: 20px; flex: none; padding: 0; border: 0; border-radius: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h10 M6.5 4.5v-1.5h3v1.5 M4.5 4.5l.6 8.5h5.8l.6-8.5 M7 7v4 M9 7v4"></path></svg></button></sc-if></div>
+<div style="display: flex; align-items: flex-start; gap: 8px"><span style="flex: 1; min-width: 0"><sc-for list="{{c.parts}}" as="piece" hint-placeholder-count="1">{{piece.plain}}<sc-if value="{{piece.label}}" hint-placeholder-val="{{ false }}"><span role="link" tabindex="0" class="mention dark" data-mention="{{piece.label}}">{{piece.label}}</span></sc-if></sc-for></span><sc-if value="{{c.idle}}" hint-placeholder-val="{{ true }}"><button type="button" class="mq" onClick="{{c.ask}}" aria-label="{{c.label}}" style="width: 22px; height: 20px; flex: none; padding: 0; border: 0; border-radius: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h10 M6.5 4.5v-1.5h3v1.5 M4.5 4.5l.6 8.5h5.8l.6-8.5 M7 7v4 M9 7v4"></path></svg></button></sc-if></div>
 <sc-if value="{{c.asking}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 6px"><span style="flex: 1; font-weight: 600">Delete?</span><button type="button" onClick="{{c.keep}}" style="height: 24px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px rgba(128,128,128,0.6); cursor: pointer; font: 500 12px 'DM Sans', system-ui, sans-serif">Keep</button><button type="button" onClick="{{c.del}}" style="height: 24px; padding: 0 10px; border: 0; border-radius: 7px; background: rgba(240,143,176,0.25); color: {{c.pink}}; cursor: pointer; font: 500 12px 'DM Sans', system-ui, sans-serif">Delete</button></div></sc-if>
 </div></sc-for>
 <div style="padding-top: 6px; border-top: 1px solid rgba(128,128,128,0.22); display: flex; align-items: center; gap: 6px"><input data-ui="field-qFreeType" type="text" value="{{qFree}}" onChange="{{qFreeType}}" placeholder="wasup?" aria-label="Add a draft note" style="flex: 1; min-width: 0; height: 26px; padding: 0 4px; border: 0; outline: none; background: transparent; color: inherit; font: 400 12.5px 'DM Sans', system-ui, sans-serif"><button type="submit" class="mq" aria-label="Add draft note" style="width: 22px; height: 22px; flex: none; padding: 0; border: 0; border-radius: 6px; cursor: pointer; font: 400 15px/1 'DM Mono', monospace">+</button></div>
@@ -175,7 +176,7 @@ body{margin:0}
 <sc-if value="{{meOpen}}" hint-placeholder-val="{{ false }}"><div role="menu" aria-label="Account" style="position: absolute; left: calc(100% + 14px); bottom: 0; z-index: 2; width: 220px; box-sizing: border-box; padding: 4px; border-radius: 12px; display: flex; flex-direction: column; gap: 2px; background: {{lbBg}}; box-shadow: 0 14px 36px rgba(0,0,0,0.3), inset 0 0 0 1px rgba(128,128,128,0.3); text-align: left">
 <sc-for list="{{meRows}}" as="r" hint-placeholder-count="2"><button type="button" class="lr" role="menuitem" onClick="{{r.pick}}" style="height: 30px; padding: 0 10px; border: 0; border-radius: 8px; display: flex; align-items: center; gap: 6px; background: transparent; color: inherit; text-align: left; cursor: pointer; font-family: {{r.font}}; font-size: 13px; font-weight: {{r.weight}}"><span aria-hidden="true" style="opacity: 0.6">{{r.pre}}</span><span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span style="opacity: 0.55">{{r.my}}</span>{{r.name}}</span><sc-if value="{{r.dot}}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="unread" style="width: 8px; height: 8px; flex: none; border-radius: 50%; background: #f08fb0"></span></sc-if><span aria-hidden="true" style="font: 500 14px/1 'DM Mono', monospace; opacity: 0.6">{{r.tog}}</span></button></sc-for>
 </div></sc-if>
-<button type="button" class="mq" onClick="{{meTap}}" aria-haspopup="menu" aria-expanded="{{meOpen}}" aria-label="{{meLabel}}" style="position: relative; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer"><sc-if value="{{mePic}}" hint-placeholder-val="{{ true }}"><img src="{{meImg}}" alt="" style="width: 40px; height: 40px; flex: none; display: block; object-fit: cover; border-radius: 14px; box-sizing: border-box; border: {{photoBorder}}"></sc-if><sc-if value="{{meAnon}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 40px; height: 22px; flex: none; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #ffffff; color: #111111; font: 500 11px 'Zen Maru Gothic', sans-serif; letter-spacing: -0.5px; white-space: nowrap">{{meKao}}</span></sc-if><sc-if value="{{meDot}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; right: 1px; top: 1px; width: 8px; height: 8px; border-radius: 50%; background: #f08fb0"></span></sc-if></button>
+<button type="button" class="mq" onClick="{{meTap}}" aria-haspopup="menu" aria-expanded="{{meOpen}}" aria-label="{{meLabel}}" style="position: relative; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer"><sc-if value="{{mePic}}" hint-placeholder-val="{{ true }}"><img src="{{meImg}}" alt="" style="width: 40px; height: 40px; flex: none; display: block; object-fit: cover; border-radius: 14px"></sc-if><sc-if value="{{meAgent}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 40px; height: 22px; flex: none; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #ffffff; color: #111111; font: 500 11px 'Zen Maru Gothic', sans-serif; letter-spacing: -0.5px; white-space: nowrap">{{meKao}}</span></sc-if><sc-if value="{{meDot}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; right: 1px; top: 1px; width: 8px; height: 8px; border-radius: 50%; background: #f08fb0"></span></sc-if></button>
 </div>
 </div>
 </nav>
@@ -248,9 +249,9 @@ body{margin:0}
 <div class="rw" style="height: 30px; padding: 0 14px; border-radius: 12px; display: flex; align-items: center; gap: 10px; font-size: 14px">
 <button type="button" class="chat-sign" aria-haspopup="dialog" aria-expanded="false" aria-label="{{d.menuLabel}}" data-action-id="{{d.actionId}}" onClick="{{d.actions}}">@</button><button type="button" onClick="{{d.go}}" style="flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer"><span style="opacity: 0.55">{{d.me}}</span>{{d.nick}}</button><sc-if value="{{d.muted}}" hint-placeholder-val="{{ false }}"><svg class="chat-muted" role="img" aria-label="Muted" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M9 5a6 6 0 0 1 9 5v3M6 8v4l-2 5h13M10 20q2 2 4 0"/></svg></sc-if><sc-if value="{{d.has}}" hint-placeholder-val="{{ false }}"><button type="button" class="mq" onClick="{{d.flip}}" aria-expanded="{{d.openK}}" aria-label="{{d.carLabel}}" style="width: 24px; height: 24px; flex: none; padding: 0; border: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; font: 500 14px/1 'DM Mono', monospace"><span aria-hidden="true">{{d.tog}}</span></button></sc-if></div>
 </sc-if>
-<sc-if value="{{d.anon}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{d.agent}}" hint-placeholder-val="{{ false }}">
 <div class="rw" style="height: 30px; padding: 0 10px 0 14px; border-radius: 10px; display: flex; align-items: center; gap: 8px; font-size: 13px">
-<button type="button" class="chat-sign anon-sign" aria-haspopup="dialog" aria-expanded="false" aria-label="{{d.menuLabel}}" data-action-id="{{d.actionId}}" onClick="{{d.actions}}">@&gt;</button><button type="button" onClick="{{d.go}}" style="flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; white-space: nowrap; font-family: 'DM Mono', monospace; font-size: 13px">{{d.colon}}<span style="opacity: 0.55">{{d.my}}</span>{{d.show}}</button><sc-if value="{{d.muted}}" hint-placeholder-val="{{ false }}"><svg class="chat-muted" role="img" aria-label="Muted" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M9 5a6 6 0 0 1 9 5v3M6 8v4l-2 5h13M10 20q2 2 4 0"/></svg></sc-if><sc-if value="{{d.dot}}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="unread" style="width: 8px; height: 8px; margin-right: 8px; flex: none; border-radius: 50%; background: #f08fb0"></span></sc-if></div>
+<button type="button" class="chat-sign agent-sign" aria-haspopup="dialog" aria-expanded="false" aria-label="{{d.menuLabel}}" data-action-id="{{d.actionId}}" onClick="{{d.actions}}">@&gt;</button><button type="button" onClick="{{d.go}}" style="flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; white-space: nowrap; font-family: 'DM Mono', monospace; font-size: 13px">{{d.colon}}<span style="opacity: 0.55">{{d.my}}</span>{{d.show}}</button><sc-if value="{{d.muted}}" hint-placeholder-val="{{ false }}"><svg class="chat-muted" role="img" aria-label="Muted" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M9 5a6 6 0 0 1 9 5v3M6 8v4l-2 5h13M10 20q2 2 4 0"/></svg></sc-if><sc-if value="{{d.dot}}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="unread" style="width: 8px; height: 8px; margin-right: 8px; flex: none; border-radius: 50%; background: #f08fb0"></span></sc-if></div>
 </sc-if>
 </sc-for>
 </sc-if>
@@ -313,13 +314,12 @@ body{margin:0}
 <div style="flex: 1; min-height: 0; margin-right: -8px; padding-right: 8px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(128,128,128,0.45) transparent; display: flex; flex-direction: column; gap: 8px">
 <span style="font-size: 12px; opacity: 0.65">avatar</span>
 <sc-if value="{{pfUser}}" hint-placeholder-val="{{ true }}"><div style="flex: none; display: flex; align-items: center; gap: 16px">
-<img src="{{meImg}}" alt="" style="width: 120px; height: 120px; flex: none; display: block; object-fit: cover; border-radius: 14px; box-sizing: border-box; border: {{photoBorder}}">
+<img src="{{meImg}}" alt="" style="width: 120px; height: 120px; flex: none; display: block; object-fit: cover; border-radius: 14px">
 <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px">
 <label class="lr" style="position: relative; height: 36px; box-sizing: border-box; padding: 0 14px; border-radius: 12px; display: flex; align-items: center; box-shadow: inset 0 0 0 1.5px rgba(128,128,128,0.5); cursor: pointer; font: 500 14px 'DM Mono', monospace">upload image<input data-ui="field-pfUpload" type="file" accept="image/*" onChange="{{pfUpload}}" aria-label="Upload avatar image" style="position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none"></label>
-<div role="group" aria-label="Avatar color" style="display: flex; gap: 8px"><sc-for list="{{pfCols}}" as="c" hint-placeholder-count="6"><button type="button" onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" aria-label="{{c.label}}" style="width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: {{c.col}}; box-shadow: {{c.ring}}; cursor: pointer"></button></sc-for></div>
 </div>
 </div></sc-if>
-<sc-if value="{{pfAnon}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Anon avatar" style="flex: none; display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{pfKaos}}" as="k" hint-placeholder-count="8"><button type="button" onClick="{{k.pick}}" aria-pressed="{{k.pressed}}" aria-label="{{k.label}}" style="width: 72px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: #ffffff; color: #111111; box-shadow: {{k.ring}}; cursor: pointer; font: 500 13px 'Zen Maru Gothic', sans-serif; letter-spacing: -0.5px; white-space: nowrap">{{k.kao}}</button></sc-for></div></sc-if>
+<sc-if value="{{pfAgent}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Agent avatar" style="flex: none; display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{pfKaos}}" as="k" hint-placeholder-count="8"><button type="button" onClick="{{k.pick}}" aria-pressed="{{k.pressed}}" aria-label="{{k.label}}" style="width: 72px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: #ffffff; color: #111111; box-shadow: {{k.ring}}; cursor: pointer; font: 500 13px 'Zen Maru Gothic', sans-serif; letter-spacing: -0.5px; white-space: nowrap">{{k.kao}}</button></sc-for></div></sc-if>
 <sc-if value="{{pfUser}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; opacity: 0.65; margin-top: 8px">theme</span>
 <div role="group" aria-label="Theme" style="flex: none; align-self: flex-start; padding: 2px; border-radius: 12px; display: flex; gap: 2px; background: rgba(128,128,128,0.14)">
 <sc-for list="{{pfThemes}}" as="v" hint-placeholder-count="4"><button type="button" onClick="{{v.pick}}" aria-pressed="{{v.pressed}}" style="height: 32px; padding: 0 14px; border: 0; border-radius: 10px; background: {{v.bg}}; color: inherit; cursor: pointer; font-family: 'DM Sans', system-ui, sans-serif; font-size: 13px; font-weight: {{v.weight}}">{{v.label}}</button></sc-for>
@@ -328,8 +328,8 @@ body{margin:0}
 <div style="flex: none; align-self: flex-start; height: 40px; box-sizing: border-box; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; gap: 8px; background: rgba(128,128,128,0.12)"><span style="font: 500 14px 'DM Mono', monospace; user-select: all">{{pfUid}}</span><button type="button" class="mq" onClick="{{pfCopy}}" aria-label="{{pfCopyLabel}}" style="height: 26px; padding: 0 10px; border: 0; border-radius: 8px; cursor: pointer; font: 500 12px 'DM Mono', monospace">{{pfCopyText}}</button></div>
 <sc-if value="{{pfUser}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; opacity: 0.65; margin-top: 8px">username</span>
 <div style="flex: none; display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="font: 500 14px 'DM Mono', monospace; opacity: 0.6">@</span><input data-ui="field-pfU1Type" type="text" value="{{pfU1}}" onChange="{{pfU1Type}}" aria-label="Username, first part" spellcheck="false" style="width: 150px; height: 40px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 10px; outline: none; background: rgba(128,128,128,0.12); box-shadow: inset 0 0 0 1px rgba(128,128,128,0.4); color: inherit; font: 500 14px 'DM Mono', monospace"><span aria-hidden="true" style="font: 600 16px 'DM Mono', monospace">.</span><input data-ui="field-pfU2Type" type="text" value="{{pfU2}}" onChange="{{pfU2Type}}" aria-label="Username, second part" spellcheck="false" style="width: 150px; height: 40px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 10px; outline: none; background: rgba(128,128,128,0.12); box-shadow: inset 0 0 0 1px rgba(128,128,128,0.4); color: inherit; font: 500 14px 'DM Mono', monospace"></div></sc-if>
-<sc-if value="{{pfAnon}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; opacity: 0.65; margin-top: 8px">name</span>
-<input data-ui="field-pfAnNameType" type="text" value="{{pfAnName}}" onChange="{{pfAnNameType}}" aria-label="Anon name" spellcheck="false" style="flex: none; align-self: flex-start; width: 240px; height: 40px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 10px; outline: none; background: rgba(128,128,128,0.12); box-shadow: inset 0 0 0 1px rgba(128,128,128,0.4); color: inherit; font: 500 14px 'DM Mono', monospace">
+<sc-if value="{{pfAgent}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; opacity: 0.65; margin-top: 8px">name</span>
+<input data-ui="field-pfAnNameType" type="text" value="{{pfAnName}}" onChange="{{pfAnNameType}}" aria-label="Agent name" spellcheck="false" style="flex: none; align-self: flex-start; width: 240px; height: 40px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 10px; outline: none; background: rgba(128,128,128,0.12); box-shadow: inset 0 0 0 1px rgba(128,128,128,0.4); color: inherit; font: 500 14px 'DM Mono', monospace">
 <span style="font-size: 12px; opacity: 0.65; margin-top: 8px">note</span>
 <textarea data-ui="field-pfAnNoteType" value="{{pfAnNote}}" onChange="{{pfAnNoteType}}" placeholder="add note" aria-label="Note" rows="3" style="flex: none; align-self: flex-start; width: 360px; max-width: 100%; height: 84px; resize: none; padding-top: 10px; padding-bottom: 10px; line-height: 1.4; box-sizing: border-box; padding-left: 12px; padding-right: 12px; border: 0; border-radius: 10px; outline: none; background: rgba(128,128,128,0.12); box-shadow: inset 0 0 0 1px rgba(128,128,128,0.4); color: inherit; font: 400 14px 'DM Sans', system-ui, sans-serif"></textarea></sc-if>
 </div>
@@ -380,7 +380,7 @@ body{margin:0}
 <div style="position: relative; min-width: 0; padding: 4px; display: flex; flex-direction: column; gap: 2px; border-left: 1px solid rgba(128,128,128,0.12); background: {{d.bg}}">
 <button type="button" onClick="{{d.pick}}" aria-label="{{d.label}}" style="position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: transparent; cursor: pointer"></button>
 <span aria-hidden="true" style="position: relative; pointer-events: none; align-self: flex-end; min-width: 24px; height: 24px; box-sizing: border-box; padding: 0 6px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: {{d.nBg}}; color: {{d.nInk}}; opacity: {{d.op}}; font: 500 12px 'DM Mono', monospace">{{d.n}}</span>
-<sc-for list="{{d.awaits}}" as="a" hint-placeholder-count="1"><button type="button" onClick="{{a.pick}}" style="position: relative; height: 20px; padding: 0 6px; border: 0; border-radius: 6px; background: #f9bdd0; color: #111111; cursor: pointer; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 500 11px 'DM Sans', system-ui, sans-serif">{{a.title}}</button></sc-for>
+<sc-for list="{{d.awaits}}" as="a" hint-placeholder-count="1"><button type="button" onClick="{{a.pick}}" style="position: relative; height: 20px; padding: 0 6px; border: 0; border-radius: 6px; background: #f9bdd0; color: #111111; cursor: pointer; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 500 11px 'DM Sans', system-ui, sans-serif"><sc-for list="{{a.parts}}" as="piece" hint-placeholder-count="1">{{piece.plain}}<sc-if value="{{piece.label}}" hint-placeholder-val="{{ false }}"><span role="link" tabindex="0" class="mention light" data-mention="{{piece.label}}">{{piece.label}}</span></sc-if></sc-for></button></sc-for>
 <sc-if value="{{d.pop}}" hint-placeholder-val="{{ false }}"><form onSubmit="{{d.popAdd}}" style="position: absolute; z-index: 6; top: 30px; left: {{d.popL}}; right: {{d.popR}}; width: 220px; margin: 0; padding: 10px; border-radius: 12px; display: flex; flex-direction: column; gap: 8px; background: {{d.popBg}}; box-shadow: 0 8px 24px rgba(0,0,0,0.25), inset 0 0 0 1px rgba(128,128,128,0.25)"><input data-ui="field-d.popType" type="text" value="{{d.popTitle}}" onChange="{{d.popType}}" placeholder="New await" aria-label="Await title" style="height: 30px; padding: 0 8px; border: 0; border-radius: 8px; outline: none; background: rgba(128,128,128,0.16); color: inherit; font: 500 14px 'DM Sans', system-ui, sans-serif"><span style="font-size: 12px; opacity: 0.7">{{d.popWhen}}</span><div style="display: flex; justify-content: flex-end; gap: 6px"><button type="button" class="mq" onClick="{{d.popCancel}}" style="height: 26px; padding: 0 10px; border: 0; border-radius: 13px; cursor: pointer; font: 500 12px 'DM Sans', system-ui, sans-serif">cancel</button><button type="submit" class="pk" style="height: 26px; padding: 0 12px; border: 0; border-radius: 13px; color: inherit; font: 500 12px 'DM Sans', system-ui, sans-serif">add</button></div></form></sc-if>
 </div>
 </sc-for>
@@ -401,7 +401,7 @@ body{margin:0}
 <sc-for list="{{b.cols}}" as="c" hint-placeholder-count="7">
 <div style="position: relative; flex: 1; min-width: 0; border-left: 1px solid rgba(128,128,128,0.18); background: {{c.bg}}">
 <sc-for list="{{c.slots}}" as="s" hint-placeholder-count="13"><div style="position: relative; height: 44px; box-sizing: border-box; border-top: 1px solid rgba(128,128,128,0.16)"><button type="button" onClick="{{s.pick}}" aria-label="{{s.label}}" style="position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: transparent; cursor: pointer"></button><sc-if value="{{s.pop}}" hint-placeholder-val="{{ false }}"><form onSubmit="{{s.popAdd}}" style="position: absolute; z-index: 6; top: 30px; left: {{s.popL}}; right: {{s.popR}}; width: 220px; margin: 0; padding: 10px; border-radius: 12px; display: flex; flex-direction: column; gap: 8px; background: {{s.popBg}}; box-shadow: 0 8px 24px rgba(0,0,0,0.25), inset 0 0 0 1px rgba(128,128,128,0.25)"><input data-ui="field-s.popType" type="text" value="{{s.popTitle}}" onChange="{{s.popType}}" placeholder="New await" aria-label="Await title" style="height: 30px; padding: 0 8px; border: 0; border-radius: 8px; outline: none; background: rgba(128,128,128,0.16); color: inherit; font: 500 14px 'DM Sans', system-ui, sans-serif"><span style="font-size: 12px; opacity: 0.7">{{s.popWhen}}</span><div style="display: flex; justify-content: flex-end; gap: 6px"><button type="button" class="mq" onClick="{{s.popCancel}}" style="height: 26px; padding: 0 10px; border: 0; border-radius: 13px; cursor: pointer; font: 500 12px 'DM Sans', system-ui, sans-serif">cancel</button><button type="submit" class="pk" style="height: 26px; padding: 0 12px; border: 0; border-radius: 13px; color: inherit; font: 500 12px 'DM Sans', system-ui, sans-serif">add</button></div></form></sc-if></div></sc-for>
-<sc-for list="{{c.awaits}}" as="a" hint-placeholder-count="1"><button type="button" onClick="{{a.pick}}" style="position: absolute; left: 3px; right: 3px; top: {{a.top}}; height: {{a.h}}; box-sizing: border-box; padding: 4px 6px; border: 0; border-radius: 8px; background: #f9bdd0; color: #111111; cursor: pointer; text-align: left; overflow: hidden; font: 500 11px/1.25 'DM Sans', system-ui, sans-serif">{{a.time}} · {{a.title}}</button></sc-for>
+<sc-for list="{{c.awaits}}" as="a" hint-placeholder-count="1"><button type="button" onClick="{{a.pick}}" style="position: absolute; left: 3px; right: 3px; top: {{a.top}}; height: {{a.h}}; box-sizing: border-box; padding: 4px 6px; border: 0; border-radius: 8px; background: #f9bdd0; color: #111111; cursor: pointer; text-align: left; overflow: hidden; font: 500 11px/1.25 'DM Sans', system-ui, sans-serif">{{a.time}} · <sc-for list="{{a.parts}}" as="piece" hint-placeholder-count="1">{{piece.plain}}<sc-if value="{{piece.label}}" hint-placeholder-val="{{ false }}"><span role="link" tabindex="0" class="mention light" data-mention="{{piece.label}}">{{piece.label}}</span></sc-if></sc-for></button></sc-for>
 </div>
 </sc-for>
 </div>
@@ -436,7 +436,7 @@ body{margin:0}
 <section aria-label="{{col.name}}" style="display: flex; flex-direction: column; gap: 8px">
 <h3 style="margin: 0; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; font: 500 14px 'DM Mono', monospace; box-shadow: inset 0 0 0 1.5px rgba(128,128,128,0.5)">{{col.name}}<sc-if value="{{col.draft}}" hint-placeholder-val="{{ false }}"><span style="opacity: 0.6">(draft)</span><button type="button" class="pk" onClick="{{col.submit}}" style="height: 22px; padding: 0 10px; border: 0; border-radius: 11px; color: inherit; font: 500 12px 'DM Mono', monospace">submit</button></sc-if><sc-if value="{{col.waiting}}" hint-placeholder-val="{{ false }}"><span class="aw" role="status" style="display: inline-flex; align-items: center; gap: 3px; opacity: 0.75">awaiting<span aria-hidden="true">.</span><span aria-hidden="true">.</span><span aria-hidden="true">.</span></span></sc-if></h3>
 <sc-for list="{{col.items}}" as="t" hint-placeholder-count="2">
-<div style="position: relative; min-height: 44px; box-sizing: border-box; border-radius: 12px; padding: 8px 12px 8px 8px; display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.35; background: rgba(255,255,255,0.08); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), inset 0 0 0 1px rgba(255,255,255,0.07)"><button type="button" class="mi mq" onClick="{{t.next}}" aria-label="{{t.statusLabel}}" style="height: 28px; min-width: 28px; flex: none; padding: 0 6px; border: 0; background: {{t.tint}}; color: {{t.ink}}; box-shadow: {{t.ring}}; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; font: 500 12px 'DM Sans', system-ui, sans-serif"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{t.d}}"></path></svg><span class="info" style="margin-left: 5px">{{t.label}}</span></button><sc-if value="{{t.view}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{t.open}}" aria-label="{{t.openLabel}}" style="flex: 1; min-width: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; line-height: inherit; text-align: left; cursor: pointer; text-decoration: {{t.deco}}; opacity: {{t.fade}}">{{t.text}}</button></sc-if><sc-if value="{{t.isDraft}}" hint-placeholder-val="{{ false }}"><span style="flex: none; font: 400 11px 'DM Mono', monospace; opacity: 0.6">draft</span></sc-if><sc-if value="{{t.editing}}" hint-placeholder-val="{{ false }}"><form onSubmit="{{t.save}}" style="flex: 1; min-width: 0; margin: 0; display: flex"><input data-ui="field-t.type" type="text" value="{{t.editText}}" onChange="{{t.type}}" placeholder="New tbd" aria-label="Edit tbd" style="flex: 1; min-width: 0; height: 28px; padding: 0 8px; border: 0; border-radius: 8px; outline: none; background: rgba(128,128,128,0.16); color: inherit; font: 400 14px 'DM Sans', system-ui, sans-serif"></form></sc-if><sc-if value="{{t.menu}}" hint-placeholder-val="{{ false }}"><div role="menu" aria-label="Choose status" style="position: absolute; top: 100%; left: 8px; z-index: 5; margin-top: 4px; min-width: 150px; padding: 4px; border-radius: 12px; display: flex; flex-direction: column; gap: 2px; background: rgba(34,35,42,0.96); backdrop-filter: blur(26px) saturate(180%); -webkit-backdrop-filter: blur(26px) saturate(180%); box-shadow: 0 8px 24px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.1)"><sc-for list="{{t.opts}}" as="o" hint-placeholder-count="6"><button type="button" role="menuitem" class="lr" onClick="{{o.pick}}" style="height: 30px; padding: 0 10px; border: 0; border-radius: 8px; display: flex; align-items: center; gap: 8px; background: transparent; color: inherit; text-align: left; font-family: 'DM Sans', system-ui, sans-serif; font-size: 13px; font-weight: {{o.weight}}"><span aria-hidden="true" style="width: 22px; height: 22px; flex: none; border-radius: 11px; display: flex; align-items: center; justify-content: center; background: {{o.tint}}; color: {{o.ink}}; box-shadow: {{o.ring}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{o.d}}"></path></svg></span>{{o.label}}</button></sc-for></div></sc-if></div>
+<div style="position: relative; min-height: 44px; box-sizing: border-box; border-radius: 12px; padding: 8px 12px 8px 8px; display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.35; background: rgba(255,255,255,0.08); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), inset 0 0 0 1px rgba(255,255,255,0.07)"><button type="button" class="mi mq" onClick="{{t.next}}" aria-label="{{t.statusLabel}}" style="height: 28px; min-width: 28px; flex: none; padding: 0 6px; border: 0; background: {{t.tint}}; color: {{t.ink}}; box-shadow: {{t.ring}}; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; font: 500 12px 'DM Sans', system-ui, sans-serif"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{t.d}}"></path></svg><span class="info" style="margin-left: 5px">{{t.label}}</span></button><sc-if value="{{t.view}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{t.open}}" aria-label="{{t.openLabel}}" style="flex: 1; min-width: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; line-height: inherit; text-align: left; cursor: pointer; text-decoration: {{t.deco}}; opacity: {{t.fade}}"><sc-for list="{{t.parts}}" as="piece" hint-placeholder-count="1">{{piece.plain}}<sc-if value="{{piece.label}}" hint-placeholder-val="{{ false }}"><span role="link" tabindex="0" class="mention dark" data-mention="{{piece.label}}">{{piece.label}}</span></sc-if></sc-for></button></sc-if><sc-if value="{{t.isDraft}}" hint-placeholder-val="{{ false }}"><span style="flex: none; font: 400 11px 'DM Mono', monospace; opacity: 0.6">draft</span></sc-if><sc-if value="{{t.editing}}" hint-placeholder-val="{{ false }}"><form onSubmit="{{t.save}}" style="flex: 1; min-width: 0; margin: 0; display: flex"><input data-ui="field-t.type" type="text" value="{{t.editText}}" onChange="{{t.type}}" placeholder="New tbd" aria-label="Edit tbd" style="flex: 1; min-width: 0; height: 28px; padding: 0 8px; border: 0; border-radius: 8px; outline: none; background: rgba(128,128,128,0.16); color: inherit; font: 400 14px 'DM Sans', system-ui, sans-serif"></form></sc-if><sc-if value="{{t.menu}}" hint-placeholder-val="{{ false }}"><div role="menu" aria-label="Choose status" style="position: absolute; top: 100%; left: 8px; z-index: 5; margin-top: 4px; min-width: 150px; padding: 4px; border-radius: 12px; display: flex; flex-direction: column; gap: 2px; background: rgba(34,35,42,0.96); backdrop-filter: blur(26px) saturate(180%); -webkit-backdrop-filter: blur(26px) saturate(180%); box-shadow: 0 8px 24px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.1)"><sc-for list="{{t.opts}}" as="o" hint-placeholder-count="6"><button type="button" role="menuitem" class="lr" onClick="{{o.pick}}" style="height: 30px; padding: 0 10px; border: 0; border-radius: 8px; display: flex; align-items: center; gap: 8px; background: transparent; color: inherit; text-align: left; font-family: 'DM Sans', system-ui, sans-serif; font-size: 13px; font-weight: {{o.weight}}"><span aria-hidden="true" style="width: 22px; height: 22px; flex: none; border-radius: 11px; display: flex; align-items: center; justify-content: center; background: {{o.tint}}; color: {{o.ink}}; box-shadow: {{o.ring}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{o.d}}"></path></svg></span>{{o.label}}</button></sc-for></div></sc-if></div>
 </sc-for>
 <form onSubmit="{{col.add}}" style="margin: 0; display: flex"><input data-ui="field-col.typeNew" type="text" value="{{col.newText}}" onChange="{{col.typeNew}}" placeholder="new" aria-label="{{col.addLabel}}" style="flex: 1; min-width: 0; height: 36px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 12px; outline: none; background: transparent; color: inherit; font: 400 14px 'DM Sans', system-ui, sans-serif; box-shadow: inset 0 0 0 1px rgba(128,128,128,0.3)"></form>
 </section>
@@ -448,14 +448,14 @@ body{margin:0}
 <div style="flex: 1; min-height: 0; margin-right: -8px; padding-right: 8px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(128,128,128,0.45) transparent">
 <sc-for list="{{cards}}" as="c" hint-placeholder-count="3">
 <article aria-label="Recent chat card" style="flex: none; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 16px; box-shadow: inset 0 0 0 1px rgba(128,128,128,0.25)">
-<button type="button" class="lr" onClick="{{c.open}}" aria-label="{{c.openLabel}}" style="align-self: flex-start; height: 36px; box-sizing: border-box; padding: 0 16px; border: 0; border-radius: 18px; display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.08); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), inset 0 0 0 1px rgba(255,255,255,0.07); color: inherit; font-family: inherit"><span aria-hidden="true" style="font: 500 16px 'DM Mono', monospace; color: #b4b4bc">{{c.sig}}</span><span style="font-size: 16px; font-weight: 600">{{c.name}}</span><sc-if value="{{c.hasDraft}}" hint-placeholder-val="{{ false }}"><span style="height: 18px; padding: 0 7px; border-radius: 9px; display: flex; align-items: center; font-size: 11px; font-weight: 500; background: rgba(128,128,128,0.2)">draft</span></sc-if></button>
+<button type="button" class="lr" onClick="{{c.open}}" aria-label="{{c.openLabel}}" style="align-self: flex-start; height: 36px; box-sizing: border-box; padding: 0 16px; border: 0; border-radius: 18px; display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.08); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), inset 0 0 0 1px rgba(255,255,255,0.07); color: inherit; font-family: inherit"><span aria-hidden="true" style="font: 500 16px 'DM Mono', monospace; color: #b4b4bc">{{c.sig}}</span><span style="font-size: 16px; font-weight: 600"><span style="opacity: 0.55">{{c.marker}}</span>{{c.name}}</span><sc-if value="{{c.hasDraft}}" hint-placeholder-val="{{ false }}"><span style="height: 18px; padding: 0 7px; border-radius: 9px; display: flex; align-items: center; font-size: 11px; font-weight: 500; background: rgba(128,128,128,0.2)">draft</span></sc-if></button>
 <sc-for list="{{c.msgs}}" as="m" hint-placeholder-count="2">
 <div style="display: flex; gap: 14px; align-items: flex-start">
-<sc-if value="{{m.face}}" hint-placeholder-val="{{ true }}"><img src="{{m.art}}" alt="" style="width: 40px; height: 40px; flex: none; display: block; object-fit: cover; border-radius: 14px; box-sizing: border-box; border: {{m.photoBorder}}"></sc-if>
-<sc-if value="{{m.peer}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 40px; flex: none"></span></sc-if><sc-if value="{{m.anon}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 40px; height: 22px; margin-top: 1px; flex: none; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #ffffff; color: #111111; font: 500 11px 'Zen Maru Gothic', sans-serif; letter-spacing: -0.5px; white-space: nowrap">{{m.av}}</span></sc-if>
+<sc-if value="{{m.face}}" hint-placeholder-val="{{ true }}"><img src="{{m.art}}" alt="" style="width: 40px; height: 40px; flex: none; display: block; object-fit: cover; border-radius: 14px"></sc-if>
+<sc-if value="{{m.peer}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 40px; flex: none"></span></sc-if><sc-if value="{{m.agent}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 40px; height: 22px; margin-top: 1px; flex: none; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #ffffff; color: #111111; font: 500 11px 'Zen Maru Gothic', sans-serif; letter-spacing: -0.5px; white-space: nowrap">{{m.av}}</span></sc-if>
 <div style="min-width: 0; display: flex; flex-direction: column; gap: 4px">
 <div style="display: flex; align-items: baseline; gap: 10px"><span style="font-size: 15px; font-weight: 600"><span aria-hidden="true" style="font-family: 'Zen Maru Gothic', sans-serif; font-weight: 500">{{m.kao}}</span><span style="font-family: {{m.authorFont}}"><span style="opacity: {{m.prefixOpacity}}">{{m.prefix}}</span><span style="opacity: 0.55">{{m.marker}}</span>{{m.name}}</span></span><span class="tm" style="font: 400 12px 'DM Mono', monospace; color: #b4b4bc">{{m.time}}<span class="dt"> · {{m.day}}</span></span></div>
-<span style="max-width: 660px; font-size: 15px; line-height: 1.5">{{m.text}}</span>
+<span style="max-width: 660px; font-size: 15px; line-height: 1.5"><sc-for list="{{m.parts}}" as="piece" hint-placeholder-count="1">{{piece.plain}}<sc-if value="{{piece.label}}" hint-placeholder-val="{{ false }}"><span role="link" tabindex="0" class="mention dark" data-mention="{{piece.label}}">{{piece.label}}</span></sc-if></sc-for></span>
 </div>
 </div>
 </sc-for>
@@ -469,11 +469,27 @@ body{margin:0}
 </sc-for>
 </div>
 </div>
-<header style="order: -1; display: {{hdFlex}}; align-items: center; justify-content: space-between; gap: 16px">
+<header style="position: relative; z-index: 10; order: -1; display: {{hdFlex}}; align-items: center; justify-content: space-between; gap: 16px">
 <div style="height: 36px; box-sizing: border-box; border-radius: 18px; padding: 0 16px; display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.08); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), inset 0 0 0 1px rgba(255,255,255,0.07)">
 <span aria-hidden="true" style="display: {{headerSigDisplay}}; font: 500 16px 'DM Mono', monospace; color: #b4b4bc">{{chatSig}}</span>
 <span style="font-size: 16px; font-weight: 600; font-family: {{headerLabel.authorFont}}"><span style="opacity: {{headerLabel.prefixOpacity}}">{{headerLabel.prefix}}</span><span style="opacity: 0.55">{{headerLabel.marker}}</span>{{headerLabel.name}}</span>
-<button type="button" class="mi mq" aria-label="Thread details: 6 here, 3 direct, 1 via relay" style="height: 22px; min-width: 26px; margin-right: -8px; padding: 0 7px; border: 0; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; font: 500 13px 'DM Sans', system-ui, sans-serif"><svg class="dots" aria-hidden="true" width="13" height="3" viewBox="0 0 13 3" fill="currentColor"><circle cx="1.5" cy="1.5" r="1.3"></circle><circle cx="6.5" cy="1.5" r="1.3"></circle><circle cx="11.5" cy="1.5" r="1.3"></circle></svg><span class="info">6 here · 3 direct, 1 via relay</span></button>
+<div class="header-sections" onMouseEnter="{{headerEnter}}" onMouseLeave="{{headerLeave}}">
+<button type="button" class="header-trigger mq" aria-label="Chat section" aria-expanded="{{headerOpen}}" onClick="{{headerToggle}}">
+<span>{{headerSection}}</span><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+<sc-if value="{{headerOpen}}" hint-placeholder-val="{{ false }}">
+<div class="header-options-wrap"><div class="header-options dark" role="group" aria-label="Chat sections">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+<button type="button" aria-label="{{n.label}}" aria-pressed="{{n.selected}}" onClick="{{n.pickHeader}}">
+<span class="header-code" aria-hidden="true">{{n.ab}}</span><span>{{n.title}}</span>
+<sc-if value="{{n.dot}}" hint-placeholder-val="{{ false }}"><span class="header-unread" aria-hidden="true"></span></sc-if>
+<sc-if value="{{n.selected}}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" style="margin-left: auto"><path d="M2.5 7L5.5 10L11.5 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></sc-if>
+</button>
+</sc-for>
+<div class="header-connections">6 here · 3 direct, 1 via relay</div>
+</div></div>
+</sc-if>
+</div>
 </div>
 <div style="display: flex; align-items: center; gap: 8px">
 <button type="button" class="mi" aria-label="End to end encrypted" style="height: 36px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 18px; display: flex; align-items: center; gap: 6px; white-space: nowrap; font: 500 13px 'DM Sans', system-ui, sans-serif; background: rgba(255,255,255,0.08); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), inset 0 0 0 1px rgba(255,255,255,0.07); color: #f5f5f5"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"></rect><path d="M5.5 7V5a2.5 2.5 0 015 0v2"></path></svg><svg class="dots" aria-hidden="true" width="13" height="3" viewBox="0 0 13 3" fill="currentColor"><circle cx="1.5" cy="1.5" r="1.3"></circle><circle cx="6.5" cy="1.5" r="1.3"></circle><circle cx="11.5" cy="1.5" r="1.3"></circle></svg><span class="info">End to end encrypted</span></button><button type="button" aria-label="Search this thread" style="width: 36px; height: 36px; border: 0; border-radius: 18px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.08); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), inset 0 0 0 1px rgba(255,255,255,0.07); color: #f5f5f5"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"></circle><path d="M10.5 10.5L14 14"></path></svg></button>
@@ -485,15 +501,15 @@ body{margin:0}
 
 <sc-for list="{{msgs}}" as="m" hint-placeholder-count="6">
 <div style="display: flex; gap: 14px; align-items: flex-start">
-<sc-if value="{{m.face}}" hint-placeholder-val="{{ true }}"><img src="{{m.art}}" alt="" style="width: 40px; height: 40px; flex: none; display: block; object-fit: cover; border-radius: 14px; box-sizing: border-box; border: {{m.photoBorder}}"></sc-if>
-<sc-if value="{{m.peer}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 40px; flex: none"></span></sc-if><sc-if value="{{m.anon}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 40px; height: 22px; margin-top: 1px; flex: none; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #ffffff; color: #111111; font: 500 11px 'Zen Maru Gothic', sans-serif; letter-spacing: -0.5px; white-space: nowrap">{{m.av}}</span></sc-if>
+<sc-if value="{{m.face}}" hint-placeholder-val="{{ true }}"><img src="{{m.art}}" alt="" style="width: 40px; height: 40px; flex: none; display: block; object-fit: cover; border-radius: 14px"></sc-if>
+<sc-if value="{{m.peer}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 40px; flex: none"></span></sc-if><sc-if value="{{m.agent}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 40px; height: 22px; margin-top: 1px; flex: none; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #ffffff; color: #111111; font: 500 11px 'Zen Maru Gothic', sans-serif; letter-spacing: -0.5px; white-space: nowrap">{{m.av}}</span></sc-if>
 <div style="min-width: 0; display: flex; flex-direction: column; gap: 4px">
 <div style="display: flex; align-items: baseline; gap: 10px"><span style="font-size: 15px; font-weight: 600"><span aria-hidden="true" style="font-family: 'Zen Maru Gothic', sans-serif; font-weight: 500">{{m.kao}}</span><span style="font-family: {{m.authorFont}}"><span style="opacity: {{m.prefixOpacity}}">{{m.prefix}}</span><span style="opacity: 0.55">{{m.marker}}</span>{{m.name}}</span></span><span class="tm" style="font: 400 12px 'DM Mono', monospace; color: #b4b4bc">{{m.time}}<span class="dt"> · {{m.day}}</span></span></div>
-<span style="max-width: 660px; font-size: 15px; line-height: 1.5">{{m.text}}</span>
+<span style="max-width: 660px; font-size: 15px; line-height: 1.5"><sc-for list="{{m.parts}}" as="piece" hint-placeholder-count="1">{{piece.plain}}<sc-if value="{{piece.label}}" hint-placeholder-val="{{ false }}"><span role="link" tabindex="0" class="mention dark" data-mention="{{piece.label}}">{{piece.label}}</span></sc-if></sc-for></span>
 <sc-if value="{{m.note}}" hint-placeholder-val="{{ false }}">
 <button type="button" class="nt" style="align-self: flex-start; margin-top: 4px; height: 28px; padding: 0 12px 0 4px; border: 0; border-radius: 10px; display: flex; align-items: center; gap: 8px; white-space: nowrap; color: #f5f5f5; font: 400 13px 'DM Sans', system-ui, sans-serif; box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), inset 0 0 0 1px rgba(255,255,255,0.08)">
 <span class="nm" aria-hidden="true" style="width: 20px; height: 20px; flex: none; border-radius: 6px; display: flex; align-items: center; justify-content: center; font: 500 11px 'DM Mono', monospace">N</span>
-<span style="font-weight: 600">Kaomoji for anonymous peers</span><span class="nx" style="color: #b4b4bc">· note on the peer list · 2 comments</span>
+<span style="font-weight: 600">Kaomoji for agents</span><span class="nx" style="color: #b4b4bc">· note on the peer list · 2 comments</span>
 </button>
 </sc-if>
 <sc-if value="{{m.file}}" hint-placeholder-val="{{ false }}">
@@ -526,6 +542,8 @@ body{margin:0}
 <script type="text/x-dc" data-dc-script data-props='{"collapsed":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
 componentDidMount() {
+this._stopMentions = window.listenForMentions(this, true);
+this._dismissSections = window.listenForSectionDismissal(this);
 if (window.parent !== window) window.parent.messengerRoutes?.mount(this, "GlassDark");
 let still = false;
 try { still = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
@@ -539,7 +557,7 @@ while (n === cur) n = 1 + Math.floor(Math.random() * 9);
 this.setState({ face: n });
 }, 2400);
 }
-componentWillUnmount() { clearInterval(this._faceTimer); }
+componentWillUnmount() { this._stopMentions?.(); this._dismissSections?.(); clearInterval(this._faceTimer); }
 componentDidUpdate() {
 if (window.parent !== window) window.parent.messengerRoutes?.sync(this);
 const v = this._calShow, refs = this._calRefs || {};
@@ -583,7 +601,7 @@ nav: [
 { id: "boards", ab: "bo", title: "board", label: "board", dot: false },
 { id: "apps", ab: "ap", title: "apps", label: "apps", dot: false },
 { id: "files", ab: "fi", title: "files", label: "files", dot: false }
-].map((n) => { const on = (st.nav || "inbox") === n.id; return Object.assign(n, { cls: on ? "nb on" : "nb", bg: on ? "rgba(255,255,255,0.2)" : "rgba(255,255,255,0)", ink: on ? "#f5f5f5" : "#b4b4bc", pick: () => { this.setState({ nav: n.id, navOpen: false, navShut: true, prof: false }); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } }); }),
+].map((n) => { const on = (st.nav || "inbox") === n.id; return Object.assign(n, { cls: on ? "nb on" : "nb", bg: on ? "rgba(255,255,255,0.2)" : "rgba(255,255,255,0)", ink: on ? "#f5f5f5" : "#b4b4bc", pick: (header) => { this.setState({ nav: n.id, navOpen: false, navShut: header !== true, headerPinned:false, headerHover:false, prof: false }); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } }); }),
 me: F.fatmah,
 pins: [
 { sig: "#", name: "launch-room", meta: "12 new" },
@@ -622,15 +640,15 @@ dms: [
 { name: "Ren Kurosawa", art: F.ren, tint: "#ffffff", state: "away" }
 ],
 peers: [
-{ name: "anon·7f3a", kaoLong: "^・ω・^", tint: "#ffffff", route: "direct" },
-{ name: "anon·c21e", kaoLong: "◎ω◎", tint: "#d6ecfb", route: "relay" }
+{ name: "agent·7f3a", kaoLong: "^・ω・^", tint: "#ffffff", route: "direct" },
+{ name: "agent·c21e", kaoLong: "◎ω◎", tint: "#d6ecfb", route: "relay" }
 ],
 msgs: [
 { face: true, peer: false, name: "Haruto Kanzaki", time: "10:02", art: F.haruto, tint: "#d6ecfb", text: "Direct links have held at three hops since the mailbox change. Is anyone still falling back to the relay on mobile?" },
 { face: true, peer: false, name: "Yuki Amane", time: "10:05", art: F.yuki, tint: "#fbe58a", text: "Only on hotel wifi. The relay mailbox kept two messages for me overnight and delivered them in order this morning.", react: true },
-{ face: true, peer: false, name: "Fatmah AQ", time: "10:09", art: F.fatmah, tint: "#e8ccd5", text: "Good. I left a note on the peer list so we can settle how anonymous peers look.", note: true },
+{ face: true, peer: false, name: "Fatmah AQ", time: "10:09", art: F.fatmah, tint: "#e8ccd5", text: "Good. I left a note on the peer list so we can settle how agents look.", note: true },
 { face: true, peer: false, name: "Ren Kurosawa", time: "10:14", art: F.ren, tint: "#ffffff", text: "Agreed. I will take the key exchange screen, the draft is attached.", file: true },
-{ face: false, peer: true, name: "anon·7f3a", time: "10:20", kao: "・ω・", tint: "#ffffff", text: "Joining from outside the org. Is this room sealed end to end?" },
+{ face: false, peer: true, name: "agent·7f3a", time: "10:20", kao: "・ω・", tint: "#ffffff", text: "Joining from outside the org. Is this room sealed end to end?" },
 { face: true, peer: false, name: "Hinata Mizuno", time: "10:22", art: F.hinata, tint: "#e8ccd5", text: "Yes. Keys stay on your device and the relay only ever holds sealed envelopes." }
 ]
 };
@@ -647,13 +665,16 @@ out.ttl = ttl; out.vis = {}; out.bk = {};
 Object.keys(hc).forEach((k) => { out.bk[k] = hc[k] === "bk"; out.vis[k] = hc[k] !== "hid"; if (out.bk[k]) rot[k] = "scale(0)"; });
 const slug = (s) => s === "Fatmah AQ" ? "fatmah.alqaisi" : s.toLowerCase().split(" ").join(".");
 out.pins.forEach((p) => { if (p.sig === "@") p.name = slug(p.name); });
-const sidebar = window.chatSidebar(this, st, out.pins, true);
+const agentNo = { "7f3a": "n13", "c21e": "n27" }; const MYA = [{ n: "n712", kao: "(⌐■_■)" }, { n: "n204", kao: "(・ω・)" }, { n: "n38", kao: "(＾▽＾)" }, { n: "n561", kao: "(－ω－)" }], agentEv = st.agentEv || { n204: 2 }; const anS = st.an || {}, anOf = (a) => Object.assign({ kao: a.kao, name: "agent_" + a.n, note: "" }, anS[a.n]);
+const identity = window.chatIdentity(st, MYA);
+const sender = identity.sender;
+const sidebar = window.chatSidebar(this, st, out.pins, true, identity);
 out.pins = sidebar.pins;
 out.pins.forEach(p => {
-  const anon = p.sig.endsWith("):");
-  p.sign = anon ? "@>" : p.sig;
-  p.marker = p.key === "@fatmah.alqaisi" ? "(me)" : anon && p.who[1] === "@fatmah.alqaisi" ? "(my)" : "";
-  p.display = anon ? ((st.an || {})[p.name.slice(5)] || {}).name || p.name : p.name;
+  const agent = p.sig.endsWith("):");
+  p.sign = agent ? "@>" : p.sig;
+  p.marker = identity.marker(p.key);
+  p.display = agent ? ((st.an || {})[p.name.slice("agent_".length)] || {}).name || p.name : p.name;
 });
 for (const [section, sig] of Object.entries({projs:"$", threads:"#", sapps:"::"})) {
   out[section] = sidebar.group(out[section], section, r => ({sig, name:r.name}));
@@ -674,24 +695,36 @@ out.peers.forEach((p) => { p.id = p.name.split("·")[1]; p.kao = p.kaoLong.repla
 const pinNav = (n) => n.cls === "nb on";
 out.navSel = out.nav.filter(pinNav);
 out.navRest = out.nav.filter((n) => !pinNav(n));
+window.headerSections(this, st, out);
 out.pins.forEach((p) => { p.ab = p.name.slice(0, 2); });
 out.dms.forEach((d) => { d.unread = d.name === "Yuki Amane" ? 1 : 0; });
-out.peers.forEach((p) => { p.unread = p.name === "anon·c21e" ? 2 : 0; });
+out.peers.forEach((p) => { p.unread = p.name === "agent·c21e" ? 2 : 0; });
 const offTile = out.threads.find((t) => t.bgA === "transparent") || out.sapps[0] || {};
 const mk = (list, sig, nm) => list.filter((x) => x.unread).map((x) => ({ sig: sig, ab: (nm ? nm(x) : x.name).slice(0, 2), unread: x.unread, tileBg: offTile.tileBg, tileInk: offTile.tileInk }));
 const host = "yuki.amane";
-const anonNo = { "7f3a": "n13", "c21e": "n27" }; const MYA = [{ n: "n712", kao: "(⌐■_■)" }, { n: "n204", kao: "(・ω・)" }, { n: "n38", kao: "(＾▽＾)" }, { n: "n561", kao: "(－ω－)" }], anonEv = st.anonEv || { n204: 2 }; const anS = st.an || {}, anOf = (a) => Object.assign({ kao: a.kao, name: "anon_" + a.n, note: "" }, anS[a.n]);
-out.msgs.forEach((m) => { m.kao = m.peer ? "(" + m.kao + ")" : ""; m.name = m.peer ? ":anon_" + anonNo[m.name.split("·")[1]] : "@" + slug(m.name); });
+out.msgs.forEach((m) => { m.kao = m.peer ? "(" + m.kao + ")" : ""; m.name = m.peer ? ":agent_" + agentNo[m.name.split("·")[1]] : "@" + slug(m.name); });
 out.dms.unshift({ name: "Fatmah AQ", self: true, art: F.fatmah, tint: (out.msgs.find((m) => m.art === F.fatmah) || {}).tint || "#fde3ec" });
 const tintOf = (art, dflt) => (out.msgs.find((m) => m.art === art) || {}).tint || dflt;
 out.dms.push({ name: "Hinata Mizuno", art: F.hinata, tint: tintOf(F.hinata, "#fde3ec") }, { name: "Sora Takeda", art: F.sora, tint: tintOf(F.sora, "#d6ecfb") });
+const contacts = [
+  ...out.dms.map(d => ({prefix:"@", name:slug(d.name), marker:identity.marker("@"+slug(d.name)), img:d.self && st.pf?.img || d.art})),
+  ...MYA.map(a => ({prefix:"@>", id:"agent_"+a.n, name:anOf(a).name || "agent_"+a.n, marker:identity.marker(":agent_"+a.n), kao:anOf(a).kao})),
+  ...out.peers.map(p => ({prefix:"@>", name:"agent_"+agentNo[p.id], marker:"", kao:"("+p.kao+")"}))
+];
 out.dms = sidebar.group(out.dms, "dms", d => ({sig:"@", name:slug(d.name), who:["@" + slug(d.name), "@fatmah.alqaisi"]}));
 const dmCards = [], dmRows = [];
 out.dms = out.dms.reduce((acc, d) => {
 const nm = slug(d.name), has = nm === host || !!d.self, shutA = !!fold[nm];
-acc.push(Object.assign(d, { name: "@" + nm, at: "@", me: d.self ? "(me)" : "", nick: nm, real: true, anon: false, has: has, tog: shutA ? ">" : "<", openK: has && !shutA, car: shutA ? "rotate(180deg) translateY(3px)" : "translateY(3px)", carLabel: (shutA ? "Expand " : "Collapse ") + nm + " anons", flip: () => this.setState({ fold: Object.assign({}, fold, { [nm]: !shutA }) }) }));
-const aliases = has ? (d.self ? MYA.map((a) => ({ name: "anon_" + a.n, show: anOf(a).name, colon: "", my: "(my)", kao: a.kao, real: false, anon: true, dot: !!anonEv[a.n] })) : out.peers.map((p) => Object.assign({}, p, { name: "anon_" + anonNo[p.id], show: "anon_" + anonNo[p.id], colon: "", my: "", kao: "(" + p.kao + ")", real: false, anon: true }))) : [];
-const children = sidebar.group(aliases, d.key, r => ({sig:r.kao + ":", name:r.name, who:[r.kao + ":" + r.name, d.key]}));
+acc.push(Object.assign(d, { name: "@" + nm, at: "@", me: identity.marker(d.key), nick: nm, real: true, agent: false, has: has, tog: shutA ? ">" : "<", openK: has && !shutA, car: shutA ? "rotate(180deg) translateY(3px)" : "translateY(3px)", carLabel: (shutA ? "Expand " : "Collapse ") + nm + " agents", flip: () => this.setState({ fold: Object.assign({}, fold, { [nm]: !shutA }) }) }));
+const agents = has ? (d.self ? MYA.map((a) => ({ name: "agent_" + a.n, show: anOf(a).name, colon: "", my: identity.marker(":agent_" + a.n), kao: a.kao, real: false, agent: true, dot: !!agentEv[a.n] })) : out.peers.map((p) => Object.assign({}, p, { name: "agent_" + agentNo[p.id], show: "agent_" + agentNo[p.id], colon: "", my: "", kao: "(" + p.kao + ")", real: false, agent: true }))) : [];
+const children = sidebar.group(agents, d.key, r => ({sig:r.kao + ":", name:r.name, who:[r.kao + ":" + r.name, d.key]}));
+const self = children.find(r => identity.isSelf(r.key));
+if (self) {
+  children.splice(children.indexOf(self), 1);
+  self.dot = false;
+  acc.unshift(self);
+  dmCards.unshift(self.chat);
+}
 d.kids = children;
 dmRows.push(d, ...children);
 dmCards.push(d.chat, ...children.map(r => r.chat));
@@ -701,10 +734,10 @@ return shutA ? acc : acc.concat(children);
 out.unreadAll = [
   ...mk(out.projs, "$"), ...mk(out.threads, "#"),
   ...mk(dmRows.filter(r => r.real), "@", r => r.nick),
-  ...mk(dmRows.filter(r => r.anon), ":", r => r.name.slice(6)),
+  ...mk(dmRows.filter(r => r.agent), ":", r => r.name.slice("agent_n".length)),
   ...mk(out.sapps, "::")
 ];
-const cap = (rows, isTop, sec) => { if (view) return rows; let n = 0, cut = -1; rows.forEach((r, i) => { if (isTop(r)) { n += 1; if (n === 5 && cut < 0) cut = i; } }); return cut < 0 ? rows : rows.slice(0, cut).concat({ dots: true, row: false, real: false, anon: false, open: tg[sec] }); };
+const cap = (rows, isTop, sec) => { if (view) return rows; let n = 0, cut = -1; rows.forEach((r, i) => { if (isTop(r)) { n += 1; if (n === 5 && cut < 0) cut = i; } }); return cut < 0 ? rows : rows.slice(0, cut).concat({ dots: true, row: false, real: false, agent: false, open: tg[sec] }); };
 const top = (r) => r.depth === 0;
 out.pinsShown = cap(out.pins, () => true, "favs");
 out.projs = cap(out.projs, top, "projs"); out.threads = cap(out.threads, top, "threads"); out.sapps = cap(out.sapps, top, "sapps");
@@ -718,34 +751,60 @@ const POOLS = {
 "#": ["Morning all. Anything blocking today?", "Sharing the recording from yesterday's call here.", "Reminder: the retro moves to the afternoon this week.", "Has anyone seen the relay timeout on the staging build?", "Good catch, I can reproduce it on my side too.", "Posting the summary so nobody has to scroll back.", "Let's keep this thread for decisions and move chatter to offtop.", "Thanks everyone, closing this one out."],
 "::": ["Daily digest is ready for your projects.", "The latest run finished without errors.", "Reminder: items are waiting for your approval.", "Synced the records from your last session.", "A new version is available. Restart the app to update.", "The scheduled report was sent to the team thread.", "Connection restored after a short interruption.", "Nothing new since your last visit."],
 "@": ["Do you have five minutes for a quick call?", "Sent you the file, let me know if it opens.", "Sure, I will take a look this afternoon.", "Thanks for covering the review yesterday.", "Running late, start without me.", "That works. See you at the sync.", "Can you double check the wording on the invite?", "Done. I left one comment at the end."],
-":": ["Hi, I got the invite link. Is this the right place to ask?", "Thanks, that answers it.", "Can I share this room with a colleague?", "I will stay anonymous for now if that is fine.", "Got it, keys stay on my device.", "Appreciate the quick reply.", "Is the history visible to people who join later?", "Understood, I will read the pinned note first."]
+":": ["Hi, I got the invite link. Is this the right place to ask?", "Thanks, that answers it.", "Can I share this room with a colleague?", "I’ll use this agent for now if that is fine.", "Got it, keys stay on my device.", "Appreciate the quick reply.", "Is the history visible to people who join later?", "Understood, I will read the pinned note first."]
 };
 const WHO = ["@haruto.kanzaki", "@yuki.amane", "@ren.kurosawa", "@hinata.mizuno"];
 const base = out.msgs;
 const faceOf = (who) => { const k = who.slice(1).split(".")[0]; const src = base.find((m) => m.art === F[k]); return F[k] ? { face: true, peer: false, art: F[k], tint: src ? src.tint : "#ffffff" } : { face: false, peer: true, kao: "", tint: "transparent" }; };
-const hist = (c) => { if (keyOf(c) === "#p2p-core") return base.map((m) => ({ who: m.kao + m.name, time: m.time, text: m.text })); const h = keyOf(c).split("").reduce((a, ch) => a + ch.charCodeAt(0), 0); const pool = POOLS[c.sig] || POOLS[":"]; const who = c.sig === "::" ? ["::" + c.name] : (c.who || WHO); return [0, 1, 2, 3, 4].map((i) => ({ who: who[(h + i) % who.length], time: "09:" + String(5 + i * 11 + h % 9).padStart(2, "0"), text: pool[(h + i * 3) % pool.length] })); };
-const last2 = (c) => hist(c).slice(-2);
+const conversation = c => identity.direct(c)?.id || keyOf(c);
+const draftKey = c => identity.direct(c)?.draft || keyOf(c);
+const titleOf = c => identity.direct(c) ? identity.label(c) : keyOf(c);
+const hist = (c) => {
+  if (keyOf(c) === "#p2p-core") return base.map(m => ({ who:m.kao+m.name, time:m.time, text:m.text }));
+  const dm = identity.direct(c);
+  if (dm?.self) return [];
+  if (dm?.id === ":agent_n204|@fatmah.alqaisi") {
+    const [agent,owner] = dm.pair;
+    return [
+      {who:agent, time:"09:06", text:"Hi, I got the invite link. Is this the right place to ask about the relay?"},
+      {who:owner, time:"09:17", text:"Yes, go ahead. What would you like to know?"},
+      {who:agent, time:"09:28", text:"Can I keep using this agent in the project chat?"},
+      {who:owner, time:"09:39", text:"Yes. You can join with the same agent you’re using here."},
+      {who:agent, time:"09:50", text:"Thanks, I’ll do that."}
+    ];
+  }
+  const h = conversation(c).split("").reduce((a,ch) => a + ch.charCodeAt(0),0);
+  const pool = dm ? POOLS[dm.pair.some(p => p.startsWith(":")) ? ":" : "@"] : POOLS[c.sig] || POOLS[":"];
+  const who = dm ? dm.pair : c.sig === "::" ? ["::"+c.name] : WHO;
+  return [0,1,2,3,4].map(i => ({ who:who[(h+i)%who.length], time:"09:"+String(5+i*11+h%9).padStart(2,"0"), text:pool[(h+i*3)%pool.length] }));
+};
+const additions = c => (sent[conversation(c)] || []).map(o => ({who:o.sender, time:this._clk(o.at), day:this._day(o.at), text:o.t}));
+const last2 = c => hist(c).concat(additions(c)).slice(-2);
 const SIG = { projs: "$", threads: "#", sapps: "::" };
 const lin = (list) => list.reduce((a, t) => a.concat([t], lin(t.kids || [])), []);
+const chatList = [...dmCards, ...Object.values(rawT).flatMap(rows => lin(rows).map(r => r.chat))];
+const richText = window.mentionRenderer(this, contacts, chatList);
 let items = [];
 if (peek) {
 if (view.sec === "favs") items = out.pins.map(p => p.chat);
 else if (view.sec === "dms") items = dmCards;
 else items = lin(rawT[view.sec] || []).map((t) => ({ sig: SIG[view.sec], name: t.name }));
 }
-const activeAnon = MYA.find((a) => a.n === st.who);
-const sender = activeAnon ? ":anon_" + activeAnon.n : "@fatmah.alqaisi";
-const openChat = (c, text) => { const k = keyOf(c); this.setState({ prof: false, peek: false, chat: { sig: c.sig, name: c.name, who: c.who || null }, drafts: text ? Object.assign({}, drafts, { [k]: "" }) : drafts, sent: text ? Object.assign({}, sent, { [k]: (sent[k] || []).concat({ t: text, at: Date.now(), sender }) }) : sent }); };
-out.cards = items.map((c) => { const k = keyOf(c), d = drafts[k] || ""; return { sig: c.sig, name: c.name, msgs: last2(c).map((m) => Object.assign({ name: m.who, kao: "" }, m, faceOf(m.who))), draft: d, hasDraft: !!d, ph: "Message " + k, openLabel: "Open " + k, open: () => openChat(c), type: (e) => this.setState({ drafts: Object.assign({}, drafts, { [k]: e.target.value }) }), send: (e) => { if (e && e.preventDefault) e.preventDefault(); if (d.trim()) openChat(c, d.trim()); } }; });
+const openChat = (c, text) => { const k = conversation(c); this.setState({ prof: false, peek: false, chat: { sig: c.sig, name: c.name, who: c.who || null }, drafts: text ? Object.assign({}, drafts, { [draftKey(c)]: "" }) : drafts, sent: text ? Object.assign({}, sent, { [k]: (sent[k] || []).concat({ t: text, at: Date.now(), sender }) }) : sent }); };
+out.cards = items.map((c) => { const k = draftKey(c), d = drafts[k] || ""; return { sig: c.sig.endsWith("):") ? "@>" : c.sig, marker: identity.marker(keyOf(c)), name: c.name, msgs: last2(c).map((m) => Object.assign({ name: m.who, kao: "" }, m, faceOf(m.who))), draft: d, hasDraft: !!d, ph: "Message " + titleOf(c), openLabel: "Open " + titleOf(c), open: () => openChat(c), type: (e) => this.setState({ drafts: Object.assign({}, drafts, { [k]: e.target.value }) }), send: (e) => { if (e && e.preventDefault) e.preventDefault(); if (d.trim()) openChat(c, d.trim()); } }; });
 out.cardTitle = peek ? ({ favs: "* Pins", projs: "$ Projs", threads: "# Threads", dms: "@ DMs", sapps: ":: Sapps" })[view.sec] : "";
 out.cardCount = out.cards.length + " recent chats";
 out.chatFlex = peek ? "none" : "flex"; out.cardFlex = peek ? "flex" : "none";
 const ck = keyOf(chat);
 out.chatSig = chat.sig; out.chatName = chat.name;
 if (ck !== "#p2p-core") out.msgs = hist(chat).map((m) => Object.assign({ name: m.who, time: m.time, text: m.text, kao: "" }, faceOf(m.who)));
-(sent[ck] || []).forEach((t) => { const o = typeof t === "string" ? { t: t, at: null } : t; out.msgs = out.msgs.concat(Object.assign({ name: o.sender || "@fatmah.alqaisi", time: this._clk(o.at), day: this._day(o.at), text: o.t, kao: "" }, faceOf(o.sender || "@fatmah.alqaisi"))); });
-out.composerText = drafts[ck] || ("Message " + ck);
-out.composerPh = "Message " + ck; out.composerDraft = drafts[ck] || ""; out.composerType = (e) => this.setState({ drafts: Object.assign({}, drafts, { [ck]: e.target.value }) }); out.composerSend = (e) => { if (e && e.preventDefault) e.preventDefault(); const d = (drafts[ck] || "").trim(); if (d) openChat(chat, d); };
+out.msgs = out.msgs.concat(additions(chat).map(m => Object.assign({name:m.who, kao:""},m,faceOf(m.who))));
+const draftId = draftKey(chat);
+out.composerPh = "Message " + titleOf(chat);
+out.composerDraft = drafts[draftId] || "";
+out.composerText = out.composerDraft || out.composerPh;
+out.composerType = e => this.setState({drafts:{...drafts,[draftId]:e.target.value}});
+out.composerSend = e => { if (e && e.preventDefault) e.preventDefault(); const d = out.composerDraft.trim(); if (d) openChat(chat,d); };
 const boardOn = (st.nav || "inbox") === "boards";
 const bKey = peek ? "sec:" + view.sec : ck;
 const RING = "M8 2.5a5.5 5.5 0 1 0 0 11a5.5 5.5 0 0 0 0-11z";
@@ -774,7 +833,7 @@ newText: (st.tbdNew || {})[wk] || "", typeNew: (e) => this.setState({ tbdNew: Ob
 add: (e) => { if (e && e.preventDefault) e.preventDefault(); const v = ((st.tbdNew || {})[wk] || "").trim(); if (!v) return; putTbd(withCol(list.concat({ text: v, s: 0, draft: true })), { tbdNew: Object.assign({}, st.tbdNew, { [wk]: "" }) }); },
 items: list.map((t, i) => { const mk = wk + "|" + i, open = st.tbdMenu === mk, editing = st.tbdEdit === mk, sd = STAT[t.s];
 const act = (label, d, look, pick) => ({ label: label, d: d, tint: look.tint, ink: look.ink, ring: look.ring, weight: 400, pick: pick });
-return { text: t.text || "New tbd", d: sd.d, tint: sd.tint, ink: sd.ink, ring: sd.ring, label: sd.label, statusLabel: "Status: " + sd.label + ". Open actions", menu: open, view: !editing, editing: editing, isDraft: !!t.draft && !editing, deco: t.s === 5 ? "line-through" : "none", fade: t.s === 5 ? 0.55 : 1,
+return { text: t.text || "New tbd", parts:richText(t.text), d: sd.d, tint: sd.tint, ink: sd.ink, ring: sd.ring, label: sd.label, statusLabel: "Status: " + sd.label + ". Open actions", menu: open, view: !editing, editing: editing, isDraft: !!t.draft && !editing, deco: t.s === 5 ? "line-through" : "none", fade: t.s === 5 ? 0.55 : 1,
 editText: editing ? (st.tbdText || "") : "",
 type: (e) => this.setState({ tbdText: e.target.value }),
 save: (e) => { if (e && e.preventDefault) e.preventDefault(); putTbd(setAt(i, { text: (st.tbdText || "").trim() || t.text || "New tbd", draft: true }), { tbdEdit: null, tbdText: "" }); },
@@ -802,7 +861,7 @@ const WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const dow = (d) => (d.getDay() + 6) % 7;
 const hm = (h) => pad2(Math.floor(h)) + ":" + (h % 1 ? "30" : "00");
 const dayLabel = (d) => WD[dow(d)] + " " + d.getDate() + " " + MON[d.getMonth()].slice(0, 3);
-const AW = ["Await review from @haruto.kanzaki", "Await reply on the relay spec", "Await sign-off on the release checklist", "Await build from ::deploy-watch", "Await answer from :anon_n13", "Await feedback from #design-crit"];
+const AW = ["Await review from @haruto.kanzaki", "Await reply on the relay spec", "Await sign-off on the release checklist", "Await build from ::deploy-watch", "Await answer from @>agent_n13", "Await feedback from #design-crit"];
 const allAw = st.awaits || {};
 const seedDay = st.calendarBase ? new Date(st.calendarBase) : today;
 const seedAw = (k) => { const h = k.split("").reduce((a, ch) => a + ch.charCodeAt(0), 0); return [[-3, 10], [0, 14], [2, 9], [9, 16]].map((p, i) => ({ id: "s" + i, title: AW[(h + i * 5) % AW.length], day: ymd(addD(seedDay, p[0])), start: p[1], dur: 1 })); };
@@ -812,7 +871,7 @@ const selAw = myAw.find((a) => a.id === st.calSel) || null;
 const nw = st.calNew || null;
 const popFor = (key, when, right) => nw && nw.key === key ? { pop: true, popBg: POPBG, popL: right ? "auto" : "4px", popR: right ? "4px" : "auto", popWhen: when, popTitle: st.calTitle || "", popType: (e) => this.setState({ calTitle: e.target.value }), popCancel: () => this.setState({ calNew: null, calTitle: "" }), popAdd: (e) => { if (e && e.preventDefault) e.preventDefault(); const v = (st.calTitle || "").trim() || "New await"; this.setState({ calNew: null, calTitle: "", awaits: Object.assign({}, allAw, { [bKey]: myAw.concat({ id: "u" + myAw.length, title: v, day: nw.day, start: nw.start, dur: 1 }) }) }); } } : { pop: false };
 const openNew = (day, start, key) => () => this.setState({ calNew: nw && nw.key === key ? null : { key: key, day: day, start: start }, calTitle: "" });
-const awView = (a) => ({ title: a.title, time: hm(a.start), pick: () => this.setState({ calSel: a.id }) });
+const awView = (a) => ({ title: a.title, parts:richText(a.title), time: hm(a.start), pick: () => this.setState({ calSel: a.id }) });
 const m0 = new Date(at.getFullYear(), at.getMonth(), 1);
 const gridStart = addD(m0, -dow(m0));
 out.calWeeks = [0, 1, 2, 3, 4, 5].map((w) => ({ days: [0, 1, 2, 3, 4, 5, 6].map((i) => { const d = addD(gridStart, w * 7 + i), k = ymd(d), isT = k === tKey, key = "m|" + k; return Object.assign({ n: d.getDate(), op: d.getMonth() === at.getMonth() ? 1 : 0.38, bg: i > 4 ? "rgba(128,128,128,0.07)" : "transparent", nBg: isT ? "#f08fb0" : "transparent", nInk: isT ? "#111111" : "inherit", label: "New await on " + dayLabel(d), pick: openNew(k, 10, key), awaits: (byDay[k] || []).map(awView) }, popFor(key, dayLabel(d) + " · 10:00–11:00", i > 3)); }) }));
@@ -898,7 +957,7 @@ out.calViews = [["day", "Day"], ["week", "Week"], ["month", "Month"], ["year", "
 }
 this._route = {
   chat, fold, previews: new Map(), date: ymd(at), calendarBase: ymd(seedDay), rows:[...out.pinsShown,...out.projs,...out.threads,...out.dms,...out.sapps],
-  chats: [...dmCards, ...Object.values(rawT).flatMap(rows => lin(rows).map(r => r.chat)), ...sidebar.pins.map(p => p.chat)]
+  chats: [...chatList, ...sidebar.pins.map(p => p.chat)]
 };
 {
 this._route.tasks = out.cols;
@@ -942,7 +1001,7 @@ const ovTitle = (n) => { const b = n.replace(/\.[a-z0-9]+$/i, "").replace(/[-_]+
 const ovGrid = (rows) => rows.reduce((acc, r, ri) => acc.concat(r.map((t) => ({ t: t, wt: ri === 0 ? 600 : 400, bg: ri === 0 ? "#f2f2f2" : "transparent" }))), []);
 const ovPg = (o) => Object.assign({ t: "", p: [], s: null, minH: "800px" }, o);
 const OVTINT = { pdf: "#f9bdd0", doc: "#d6ecfb", md: "#d6ecfb", note: "#d6ecfb", sheet: "#c5f773", png: "#fbe58a", deck: "#fbe58a", m4a: "#e6e6e6", zip: "#e6e6e6", canvas: "#fde3ec", sapp: "#d6ecfb" };
-const APPS = { "invoice-bot": "Drafts invoices from a thread and posts them for approval.", "meeting-notes": "Turns a call into notes with decisions and owners.", "standup-digest": "Collects standup replies and posts one summary each morning.", "relay-monitor": "Shows relay mailbox size and delivery delay for this space.", "key-rotator": "Reminds devices to rotate their keys and tracks who has.", "poll-maker": "Posts a quick poll in the chat and counts the answers.", "expense-tracker": "Collects receipts from the thread into one sheet.", "translate": "Translates a message in place for anyone who asks.", "kaomoji-picker": "Picks a kaomoji for anonymous peers.", "release-train": "Tracks what ships in the next release and who signs off.", "time-zones": "Shows the local time of everyone in the chat.", "whiteboard": "A shared board for quick sketches during a call." };
+const APPS = { "invoice-bot": "Drafts invoices from a thread and posts them for approval.", "meeting-notes": "Turns a call into notes with decisions and owners.", "standup-digest": "Collects standup replies and posts one summary each morning.", "relay-monitor": "Shows relay mailbox size and delivery delay for this space.", "key-rotator": "Reminds devices to rotate their keys and tracks who has.", "poll-maker": "Posts a quick poll in the chat and counts the answers.", "expense-tracker": "Collects receipts from the thread into one sheet.", "translate": "Translates a message in place for anyone who asks.", "kaomoji-picker": "Picks a kaomoji for agents.", "release-train": "Tracks what ships in the next release and who signs off.", "time-zones": "Shows the local time of everyone in the chat.", "whiteboard": "A shared board for quick sketches during a call." };
 const ovMB = ((ovH % 38) + 2) / 10 + " MB";
 let ovRaw;
 if (ovHs) {
@@ -950,7 +1009,7 @@ ovRaw = [
 ovPg({ t: "Handshake flow", p: ["How two Sapiens4 devices agree on keys before the first message, and what the relay is allowed to see along the way.", "The flow has four steps. Each one is described on the following pages."], s: ["Device A sends a hello with a one-time key", "The relay stores it as a sealed envelope", "Device B answers with its own key", "Both devices derive the session keys"] }),
 ovPg({ t: "1. Hello", p: ["Device A creates a one-time key pair and sends the public half together with its identity key. Nothing in the hello is readable by the relay.", "If both devices are online, the hello travels over a direct link. Otherwise it is left in the relay mailbox of device B.", "A hello that is not answered within a day is dropped and the one-time key is discarded."] }),
 ovPg({ t: "2. Relay fallback", p: ["The relay only ever holds sealed envelopes. It knows which mailbox an envelope belongs to and when it arrived, and nothing else.", "When device B comes back online it collects its mailbox in order, answers each hello, and the relay deletes the delivered envelopes.", "Direct links are retried in the background; once one holds for three hops the relay is no longer used for that pair."] }),
-ovPg({ t: "3. Open questions", p: ["Should a one-time key expire sooner on mobile, where devices sleep for long periods?", "How is an anonymous peer shown while the handshake is still in progress?", "Who owns the rollback decision if the relay cutover fails halfway?"] })
+ovPg({ t: "3. Open questions", p: ["Should a one-time key expire sooner on mobile, where devices sleep for long periods?", "How is an agent shown while the handshake is still in progress?", "Who owns the rollback decision if the relay cutover fails halfway?"] })
 ];
 out.ovMeta = "2.4 MB · 4 pages";
 } else if (ovK === "tbd") {
@@ -964,7 +1023,7 @@ out.ovMeta = "app";
 ovRaw = [ovPg({ t: ovTitle(ovNm), minH: "0", img: ovNm, imgH: "420px" })];
 out.ovMeta = ovExt === "canvas" ? "canvas" : ovMB;
 } else if (ovExt === "sheet") {
-ovRaw = [ovPg({ t: ovTitle(ovNm), minH: "0", rows: [["Item", "Owner", "Status"], ["Key exchange screen", "@yuki.amane", "progress"], ["Relay fallback", "@haruto.kanzaki", "submitted"], ["Handshake flow", "@ren.kurosawa", "done"], ["Anonymous peers", "@hinata.mizuno", "new"], ["Release notes", "@fatmah.alqaisi", "blocked"]], cols: "1.4fr 1fr 0.8fr" })];
+ovRaw = [ovPg({ t: ovTitle(ovNm), minH: "0", rows: [["Item", "Owner", "Status"], ["Key exchange screen", "@yuki.amane", "progress"], ["Relay fallback", "@haruto.kanzaki", "submitted"], ["Handshake flow", "@ren.kurosawa", "done"], ["Agents", "@hinata.mizuno", "new"], ["Release notes", "@fatmah.alqaisi", "blocked"]], cols: "1.4fr 1fr 0.8fr" })];
 out.ovMeta = ovMB + " · 1 sheet";
 } else if (ovExt === "deck") {
 ovRaw = [ovTitle(ovNm), "Where we are", "Next steps"].map((t, i) => ovPg({ t: t, minH: "0", img: "Slide " + (i + 1), imgH: "300px" }));
@@ -995,7 +1054,7 @@ out.cmtCls = lb === "c" ? "ps on" : "ps";
 out.cmtTap = () => lbSet({ lb: lb === "c" ? null : "c", cmtAsk: null });
 out.faceTap = () => lbSet({ faceHold: true, lb: lb === "q" ? null : "q", cmtAsk: null });
 out.cmtCount = drafts.length; out.cmtBadgeOn = drafts.length > 0;
-out.cmtRows = drafts.map((d, i) => { const t = d.t, asking = st.cmtAsk === i; return { n: i + 1, text: t, asking: asking, idle: !asking, label: "Delete draft: " + t, pink: PINKTXT, ask: () => lbSet({ cmtAsk: i }), keep: () => lbSet({ cmtAsk: null }), del: () => lbSet({ cmtDrafts: drafts.filter((_, j) => j !== i), cmtAsk: null }) }; });
+out.cmtRows = drafts.map((d, i) => { const t = d.t, asking = st.cmtAsk === i; return { n: i + 1, text: t, parts:richText(t), asking: asking, idle: !asking, label: "Delete draft: " + t, pink: PINKTXT, ask: () => lbSet({ cmtAsk: i }), keep: () => lbSet({ cmtAsk: null }), del: () => lbSet({ cmtDrafts: drafts.filter((_, j) => j !== i), cmtAsk: null }) }; });
 out.cmtText = st.cmtText || ""; out.cmtType = (e) => lbSet({ cmtText: e.target.value });
 out.cmtAdd = (e) => { if (e && e.preventDefault) e.preventDefault(); const t = (st.cmtText || "").trim(); if (t) lbSet({ cmtDrafts: drafts.concat([{ t: t }]), cmtText: "" }); };
 out.cmtSend = () => lbSet({ cmtDrafts: [], cmtAsk: null, cmtText: "", cmtPin: null, lb: null });
@@ -1022,7 +1081,7 @@ out.qLeft = Math.max(0, QS.length - qAt); out.qBadgeOn = out.qLeft > 0; out.qHas
 out.qOpts = q ? q.o.concat(["Skip"]).map((l, i) => { const on = qSel === i; return { label: l, key: i === q.o.length ? "" : "ABCD".charAt(i), bg: on ? "rgba(240,143,176,0.25)" : "rgba(128,128,128,0.16)", ring: on ? "inset 0 0 0 1.5px #f08fb0" : "none", pressed: on ? "true" : "false", pick: () => lbSet({ qSel: i }) }; }) : [];
 const notes = st.notes || [];
 out.noteCount = notes.length; out.noteSend = () => lbSet({ notes: [], noteAsk: null, qFree: "", lb: null });
-out.noteRows = notes.map((t, i) => { const asking = st.noteAsk === i; return { text: t, asking: asking, idle: !asking, label: "Delete draft: " + t, pink: PINKTXT, ask: () => lbSet({ noteAsk: i }), keep: () => lbSet({ noteAsk: null }), del: () => lbSet({ notes: notes.filter((_, j) => j !== i), noteAsk: null }) }; });
+out.noteRows = notes.map((t, i) => { const asking = st.noteAsk === i; return { text: t, parts:richText(t), asking: asking, idle: !asking, label: "Delete draft: " + t, pink: PINKTXT, ask: () => lbSet({ noteAsk: i }), keep: () => lbSet({ noteAsk: null }), del: () => lbSet({ notes: notes.filter((_, j) => j !== i), noteAsk: null }) }; });
 if (!q) { out.qLeft = notes.length; out.qBadgeOn = notes.length > 0; }
 out.qFree = st.qFree || ""; out.qFreeType = (e) => lbSet({ qFree: e.target.value });
 out.qText = st.qText || ""; out.qType = (e) => lbSet({ qText: e.target.value });
@@ -1062,37 +1121,32 @@ if (flOn) { out.chatFlex = "none"; out.cardFlex = "none"; out.boardFlex = "none"
 const MEID = "GlassDark", meLb = (st.lb || null) === "m", who = st.who || null, pf = st.pf || {};
 const alone = /\.dc\.html$/.test(location.pathname);
 const profOn = st.prof === undefined ? (alone && location.hash === "#profile") : !!st.prof;
-const COLS = [["#fde3ec", "blush"], ["#f9bdd0", "pink"], ["#d6ecfb", "blue"], ["#c5f773", "green"], ["#fbe58a", "yellow"], ["#e6e6e6", "grey"]];
-const meTint = pf.col || tintOf(F.fatmah, "#fde3ec");
 const u1 = pf.u1 === undefined ? "fatmah" : pf.u1, u2 = pf.u2 === undefined ? "alqaisi" : pf.u2, uname = u1 + "." + u2;
-const meA = MYA.find((a) => a.n === who) || null, anyEv = MYA.some((a) => anonEv[a.n]), anOpen = !!st.meAn;
+const meA = MYA.find((a) => a.n === who) || null, anyEv = MYA.some((a) => agentEv[a.n]), anOpen = !!st.meAn;
 const meP = meA ? anOf(meA) : null;
 const pfSet = (patch) => this.setState({ pf: Object.assign({}, pf, patch) });
 out.lbOpen = out.lbOpen || meLb; out.meOpen = meLb;
 out.meTap = () => this.setState({ lb: meLb ? null : "m", cmtAsk: null });
-out.mePic = !meA; out.meImg = pf.img || F.fatmah; out.meAnon = !!meA; out.meKao = meP ? meP.kao : ""; out.meDot = anyEv;
+out.mePic = !meA; out.meImg = pf.img || F.fatmah; out.meAgent = !!meA; out.meKao = meP ? meP.kao : ""; out.meDot = anyEv;
 out.meLabel = (meP ? meP.name : uname) + ", account menu";
 const SANS = "'DM Sans', system-ui, sans-serif", MONO = "'DM Mono', monospace";
 const row = (o) => Object.assign({ pre: "", my: "", dot: false, tog: "", font: SANS, weight: 400 }, o);
 out.meRows = [row({ name: "profile", pick: () => this.setState({ prof: true, lb: null }) })]
 .concat(meA ? [row({ name: "login as @" + uname, pick: () => this.setState({ who: null, lb: null }) })] : [])
-.concat([row({ name: "login as anon", tog: anOpen ? "<" : ">", dot: !anOpen && anyEv, pick: () => this.setState({ meAn: !anOpen }) })])
-.concat(anOpen ? MYA.map((a) => row({ pre: "@>", my: "(my)", name: anOf(a).name, font: MONO, weight: a.n === who ? 600 : 400, dot: !!anonEv[a.n], pick: () => this.setState({ who: a.n, anonEv: Object.assign({}, anonEv, { [a.n]: 0 }), lb: null }) })) : []);
+.concat([row({ name: "login as agent", tog: anOpen ? "<" : ">", dot: !anOpen && anyEv, pick: () => this.setState({ meAn: !anOpen }) })])
+.concat(anOpen ? MYA.map((a) => row({ pre: "@>", my: identity.marker(":agent_" + a.n), name: anOf(a).name, font: MONO, weight: a.n === who ? 600 : 400, dot: !!agentEv[a.n], pick: () => this.setState({ who: a.n, agentEv: Object.assign({}, agentEv, { [a.n]: 0 }), lb: null }) })) : []);
 out.pfFlex = profOn ? "flex" : "none"; out.hdFlex = profOn ? "none" : "flex";
 if (profOn) { out.chatFlex = "none"; out.cardFlex = "none"; out.boardFlex = "none"; out.calFlex = "none"; out.flFlex = "none"; }
 out.pfBack = () => this.setState({ prof: false });
-out.photoBorder = pf.col ? "2px solid " + meTint : "none";
-out.pfCols = COLS.map((c) => { const on = meTint === c[0]; return { col: c[0], label: "Avatar color " + c[1], pressed: on ? "true" : "false", ring: on ? "0 0 0 2px " + POPBG + ", 0 0 0 4px #f08fb0" : "inset 0 0 0 1px rgba(128,128,128,0.5)", pick: () => pfSet({ col: c[0] }) }; });
 out.pfUpload = (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => this.setState({ pf: Object.assign({}, (this.state || {}).pf, { img: r.result }) }); r.readAsDataURL(f); };
 const thNow = st.theme || MEID;
 out.pfThemes = [["Main", "Mochi light"], ["MainDark", "Mochi dark"], ["Glass", "Glass light"], ["GlassDark", "Glass dark"]].map((v) => { const on = thNow === v[0]; return { label: v[1], bg: on ? "rgba(128,128,128,0.32)" : "transparent", weight: on ? 600 : 400, pressed: on ? "true" : "false", pick: () => { if (alone && v[0] !== MEID) { if (window.parent !== window && window.parent.messengerRoutes) return window.parent.messengerRoutes.switchTheme(v[0]); location.href = v[0] + ".dc.html#profile"; return; } this.setState({ theme: v[0] }); } }; });
-this._route.colors = COLS.map(pair => pair[0]);
-out.pfUser = !meA; out.pfAnon = !!meA;
+out.pfUser = !meA; out.pfAgent = !!meA;
 const AID = { n712: "a_2c9e41f07ab35d18", n204: "a_91b7d3e62f0c4a55", n38: "a_5e08c7a1b9d2463f", n561: "a_d47a20f8e1c6b93a" };
 out.pfIdLabel = meA ? "aid" : "uid"; out.pfCopyLabel = meA ? "Copy aid" : "Copy uid";
 out.pfUid = meA ? AID[meA.n] : "u_7f3a9c21e4b8d056";
 const anSet = (patch) => { if (meA) this.setState({ an: Object.assign({}, anS, { [meA.n]: Object.assign({}, anS[meA.n], patch) }) }); };
-out.pfKaos = ["(⌐■_■)", "(・ω・)", "(＾▽＾)", "(－ω－)", "(・o・)", "(・∀・)", "(；ω；)", "(・へ・)"].map((k, i) => { const on = !!meP && meP.kao === k; return { kao: k, label: "Anon avatar " + (i + 1), pressed: on ? "true" : "false", ring: on ? "0 0 0 2px " + POPBG + ", 0 0 0 4px #f08fb0" : "inset 0 0 0 1px rgba(128,128,128,0.5)", pick: () => anSet({ kao: k }) }; });
+out.pfKaos = ["(⌐■_■)", "(・ω・)", "(＾▽＾)", "(－ω－)", "(・o・)", "(・∀・)", "(；ω；)", "(・へ・)"].map((k, i) => { const on = !!meP && meP.kao === k; return { kao: k, label: "Agent avatar " + (i + 1), pressed: on ? "true" : "false", ring: on ? "0 0 0 2px " + POPBG + ", 0 0 0 4px #f08fb0" : "inset 0 0 0 1px rgba(128,128,128,0.5)", pick: () => anSet({ kao: k }) }; });
 this._route.faces = out.pfKaos.map(item => item.kao);
 out.pfAnName = meP ? meP.name : ""; out.pfAnNameType = (e) => anSet({ name: e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, "") });
 out.pfAnNote = meP ? meP.note : ""; out.pfAnNoteType = (e) => anSet({ note: e.target.value });
@@ -1164,24 +1218,23 @@ for (const r of [...out.projs, ...out.threads, ...out.sapps, ...out.pinsShown, .
 { const td = this._day();
 const fx = (m) => {
   const msg = Object.assign({ prefix: "", marker: "", authorFont: "inherit", prefixOpacity: 1 }, m);
-  msg.photoBorder = "none";
-  if (m.name === "@fatmah.alqaisi") return Object.assign(msg, { art:out.meImg, photoBorder:out.photoBorder, prefix: "@", marker: "(me)", name: out.pfU1 + "." + out.pfU2 });
-  const match = /^(?!@)(.*?):anon_(\w+)$/.exec(m.name || "");
+  if (m.name === "@fatmah.alqaisi") return Object.assign(msg, { art:out.meImg, prefix: "@", marker: identity.marker(m.name), name: out.pfU1 + "." + out.pfU2 });
+  const match = /^(?!@)(.*?):agent_(\w+)$/.exec(m.name || "");
   if (!match) return msg;
   const mine = MYA.find((a) => a.n === match[2]);
   const profile = mine && anOf(mine);
   let av = profile ? profile.kao : m.kao || match[1] || "(・ω・)";
   if (av.charAt(0) !== "(") av = "(" + av + ")";
-  Object.assign(msg, { face: false, peer: false, anon: true, av, kao: "" });
+  Object.assign(msg, { face: false, peer: false, agent: true, av, kao: "" });
   return Object.assign(msg, {
-    prefix: "@>", prefixOpacity: 0.6, marker: profile ? "(my)" : "",
-    name: profile ? profile.name : "anon_" + match[2], authorFont: "'DM Mono', monospace"
+    prefix: "@>", prefixOpacity: 0.6, marker: identity.marker(m.name),
+    name: profile ? profile.name : "agent_" + match[2], authorFont: "'DM Mono', monospace"
   });
 };
-const headerIsDM = out.chatSig === "@" || (out.chatSig.endsWith(":") && /^anon_\w+$/.test(out.chatName));
+const headerIsDM = out.chatSig === "@" || (out.chatSig.endsWith(":") && /^agent_\w+$/.test(out.chatName));
 out.headerSigDisplay = headerIsDM ? "none" : "inline";
 out.headerLabel = fx({ name: headerIsDM ? out.chatSig + out.chatName : out.chatName });
-const dd = (l) => (l || []).map((m) => Object.assign(fx(m), { day: m.day || td }));
+const dd = (l) => (l || []).map((m) => Object.assign(fx(m), { parts: richText(m.text), day: m.day || td }));
 out.msgs = dd(out.msgs); out.ovMsgs = dd(out.ovMsgs); (out.cards || []).forEach((c) => { c.msgs = dd(c.msgs); }); }
 return out;
 }

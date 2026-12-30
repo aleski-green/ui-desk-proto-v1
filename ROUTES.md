@@ -12,13 +12,13 @@ Open the prototype through [the local server](http://127.0.0.1:8765/). Copy the 
 | Confirmation only | [Archive prompt](http://127.0.0.1:8765/#/inbox/sapps/invoice-bot?confirm-archive=sapps%2Finvoice-bot) |
 | Nested project | [iOS UI with both parents expanded](http://127.0.0.1:8765/#/inbox/all/projects/ios-ui?expand=design-system&expand=design-mobile) |
 | Direct message | [Your account](http://127.0.0.1:8765/#/inbox/dms/fatmah.alqaisi) |
-| Anonymous chat | [Alias n13](http://127.0.0.1:8765/#/inbox/dms/anons/anon_n13) |
+| Agent chat | [Agent n13](http://127.0.0.1:8765/#/inbox/dms/agents/agent_n13) |
 | Calendar | [Week view](http://127.0.0.1:8765/#/calendar/all/threads/p2p-core/date/week/2026-12-30) |
 | Board | [First ASAP task in edit mode](http://127.0.0.1:8765/#/board/sapps/invoice-bot?edit=asap-0) |
 | Files | [files](http://127.0.0.1:8765/#/files/all/threads/p2p-core/browse/files) · [notes](http://127.0.0.1:8765/#/files/all/threads/p2p-core/browse/notes) · [my files](http://127.0.0.1:8765/#/files/all/threads/p2p-core/browse/my-files) · [my notes](http://127.0.0.1:8765/#/files/all/threads/p2p-core/browse/my-notes) |
 | Preview | [PDF with discussion closed](http://127.0.0.1:8765/#/files/sapps/invoice-bot/browse/files/specs/open/file/handshake-flow.pdf?discussion=closed) |
 | Apps | [Bots category](http://127.0.0.1:8765/#/apps/sapps/invoice-bot/browse/apps/bots) |
-| Account | [Alias selector](http://127.0.0.1:8765/#/inbox/sapps/invoice-bot/account/aliases) |
+| Account | [Agent selector](http://127.0.0.1:8765/#/inbox/sapps/invoice-bot/account/agents) |
 | Notes | [Second question with first option selected](http://127.0.0.1:8765/#/inbox/sapps/invoice-bot/notes?question=2&choice=0) |
 | Comments | [First comment confirmation](http://127.0.0.1:8765/#/inbox/sapps/invoice-bot/comments?confirm-comment=0) |
 
@@ -27,9 +27,9 @@ Open the prototype through [the local server](http://127.0.0.1:8765/). Copy the 
 1. Start with `#`. Links use the saved theme by default. To override it, put `theme` last, for example [Glass dark](http://127.0.0.1:8765/#/inbox/sapps/invoice-bot?theme=GlassDark) or [Mochi light with a compact sidebar](http://127.0.0.1:8765/#/inbox/sapps/invoice-bot?sidebar=compact&theme=Main). Values are `GlassDark`, `Glass`, `MainDark`, and `Main`.
 2. Append `/inbox`, `/calendar`, `/board`, `/apps`, or `/files`.
 3. Append the sidebar view. Use `/all` for the full sidebar or `/pins`, `/projects`, `/threads`, `/dms`, or `/sapps` for a focused group. Stop here for a focused group overview.
-4. For a chat, append its kind and name. Kinds are `projects`, `threads`, `dms`, `anons`, and `sapps`. Omit the kind when it matches the focused group. Encode spaces and punctuation in names.
+4. For a chat, append its kind and name. Kinds are `projects`, `threads`, `dms`, `agents`, and `sapps`. Omit the kind when it matches the focused group. Encode spaces and punctuation in names.
 5. Append the section detail, if any. Calendar uses `/date/{day|week|month|year}/YYYY-MM-DD`. Files and apps use `/browse/{files|notes|my-files|my-notes|apps}` followed by an optional folder.
-6. Additional views include `/profile`, `/open/file/{name}`, `/open/app/{name}`, `/open/tbd/{column}-{index}`, `/account`, `/account/aliases`, `/notes`, and `/comments`.
+6. Additional views include `/profile`, `/open/file/{name}`, `/open/app/{name}`, `/open/tbd/{column}-{index}`, `/account`, `/account/agents`, `/notes`, and `/comments`.
 
 ## Control state
 
@@ -37,9 +37,9 @@ The query follows the path inside the hash. Copy generated values for identifier
 
 | Area | Query keys |
 |---|---|
-| Sidebar | `sidebar=compact`, `hidden`, repeatable `expand` and `fold`, `sections=open` |
+| Sidebar | `sidebar=compact`, `hidden`, repeatable `expand` and `fold`, `sections=open` (left), `sections=header` (chat header) |
 | Chats | `pins`, `muted`, `archived`, `order.{group}`, `menu`, `confirm-archive` |
-| Profile | `identity`, `seen`, `color`, `avatar.{alias}` |
+| Profile | `identity`, `seen`, `avatar.{agent}` |
 | Calendar | `offset`, `await`, `base`, `slot` |
 | Board | `status`, `edit`, `tasks` for built-in task order, status and draft flags |
 | Item preview | `discussion=closed` |
