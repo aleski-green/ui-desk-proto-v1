@@ -44,7 +44,7 @@ The query follows the path inside the hash. Copy generated values for identifier
 | Calendar | `offset`, `await`, `base`, `slot` |
 | Board | `status`, `edit`, `tasks` for built-in task order, status and draft flags |
 | Item preview | `discussion=closed` |
-| Notes and comments | `question`, `choice`, `confirm-note`, `confirm-comment`, `marker`, `day` (selected chat date) |
+| Notes and comments | `question`, `choice`, `ping` (owned agent ID), `picker=agents`, `confirm-note`, `confirm-comment`, `marker`, `day` (selected chat date) |
 | Command picker | `commands`, `option` |
 
 A confirmation link opens a prompt and never submits it. URLs contain visible identifiers and UI choices. Hover effects, pointer position, animations and text entry are excluded. This prototype has no shared data store. New messages, uploads, typed edits and newly created records are local to the loaded page. A link cannot recreate that content after reload or in another browser.

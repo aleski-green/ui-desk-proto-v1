@@ -58,6 +58,10 @@ function createUIState(board, component) {
       const face = r.faces.indexOf(s.an?.[k]?.kao);
       if (face !== -1) q.set("avatar."+k,face);
     }
+    if (s.lb === "q" && s.qAt === 3) {
+      if (agents.includes(s.pingAgent)) q.set("ping",s.pingAgent);
+      if (s.pingOpen) q.set("picker","agents");
+    }
     if (s.lb === "q" && s.qSel != null) q.set("choice",s.qSel);
     if (s.lb === "q" && s.noteAsk != null) q.set("confirm-note",s.noteAsk);
     if (s.lb === "c" && s.cmtAsk != null) q.set("confirm-comment",s.cmtAsk);
@@ -112,6 +116,8 @@ function createUIState(board, component) {
         else s.an[k].kao = r.faces[i];
       }
     }
+    s.pingAgent = agents.includes(q.get("ping")) ? q.get("ping") : null;
+    s.pingOpen = s.lb==="q" && s.qAt===3 && q.get("picker")==="agents";
     s.qSel = num(q.get("choice"),2);
     s.noteAsk = num(q.get("confirm-note"),999);
     s.cmtAsk = num(q.get("confirm-comment"),999);

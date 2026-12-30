@@ -187,6 +187,10 @@ window.headerSections = function (component, state, out) {
 window.listenForSectionDismissal = function (component) {
   function dismiss(e) {
     const s = component.state || {};
+    if (s.pingOpen && (e.key === "Escape" || (e.type !== "keydown" && !e.target.closest(".ping-trigger,.ping-list")))) {
+      component.setState({pingOpen:false});
+      if (e.key === "Escape") document.querySelector(".ping-trigger")?.focus();
+    }
     if (s.workspaceOpen && (e.key === "Escape" || (e.type !== "keydown" && !e.target.closest(".workspace")))) {
       component.setState({workspaceOpen:false});
       if (e.key === "Escape") document.querySelector(".workspace .lg")?.focus();
@@ -277,3 +281,41 @@ window.accountViewer = function (component, state, out, profile) {
     ovPages:[{settings, profile:!settings, title:out.viewerLabel, minH:"0", paras:[], foot:""}]
   });
 };
+
+// Only the account's own agent profiles can receive a ping.
+window.pingPicker = function(component, state, out, agents, identity) {
+  const selected = agents.find(a => a.n === state.pingAgent);
+  out.pingName = selected?.name || "agent";
+  out.pingOpen = !!state.pingOpen;
+  out.pingToggle = () => component.setState({pingOpen:!out.pingOpen});
+  out.pingAgents = agents.map(a => ({
+    name:a.name, face:a.kao, selected:a === selected,
+    pick:() => component.setState({pingAgent:a.n,pingOpen:false})
+  }));
+  const texts = [...(state.notes || []), (state.qFree || "").trim()].filter(Boolean);
+  out.pingChat = !!selected && !texts.length;
+  out.pingAction = out.pingChat ? "open chat" : "Ping selected agent";
+  out.pingIcon = out.pingChat ? "M14 7.5a6 5.5 0 0 1-6 5.5 7 7 0 0 1-2.6-.5L2 14l1.1-3.4A5.2 5.2 0 0 1 2 7.5 6 5.5 0 0 1 14 7.5Z" : "M3.5 8.5l3 3 6-7";
+  out.pingStroke = out.pingChat ? 1.6 : 2;
+  out.noteSend = () => {
+    if (!selected) return component.setState({pingOpen:true});
+    const chat = {sig:selected.sig,name:"agent_"+selected.n};
+    if (out.pingChat) return component.setState({
+      chat, nav:"inbox", view:null, peek:false, lb:null, pingOpen:false,
+      mobileList:false, mobileSearch:false, mobileQuery:"", prof:false, settings:false, ov:null,
+      sec:{...state.sec,dms:false}, fold:{...state.fold,"fatmah.alqaisi":false}
+    });
+    const target = identity.direct(chat).id;
+    const sent = state.sent || {};
+    const messages = texts.map(t=>({t,at:Date.now(),sender:identity.sender}));
+    component.setState({sent:{...sent,[target]:[...(sent[target]||[]),...messages]},
+      notes:[],noteAsk:null,qFree:"",lb:null,pingOpen:false});
+  };
+};
+
+// Sender IDs stay stable when an agent is renamed or changes its avatar.
+window.agentQuestions = [
+  {from:"n204", t:"When should we switch the relay?", o:["Today","Tomorrow"]},
+  {from:"n712", t:"Who owns the rollback decision?", o:["@haruto.kanzaki","@yuki.amane"]},
+  {from:"n38", t:"Ship the key exchange screen this week?", o:["Yes","No"]}
+];

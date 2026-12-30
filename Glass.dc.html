@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>Messenger concept B: Liquid glass</title>
-<link rel="stylesheet" href="./sidebar.css?v=11">
+<link rel="stylesheet" href="./sidebar.css?v=senders">
 <script src="./files.js?v=workspace"></script>
 <script src="./chat-history.js?v=days"></script>
-<script src="./sidebar.js?v=profile"></script>
+<script src="./sidebar.js?v=senders"></script>
 <script src="./mentions.js?v=5"></script>
 <link rel="stylesheet" href="./responsive.css?v=keyboard">
 <script src="./responsive.js?v=keyboard"></script>
@@ -186,11 +186,16 @@ body{margin:0}
 <form onSubmit="{{cmtAdd}}" style="margin: 0; padding-top: 6px; border-top: 1px solid rgba(128,128,128,0.22); display: flex; align-items: center; gap: 6px"><input data-ui="field-cmtType" type="text" value="{{cmtText}}" onChange="{{cmtType}}" placeholder="Add a draft comment..." aria-label="Add a draft comment" style="flex: 1; min-width: 0; height: 26px; padding: 0 4px; border: 0; outline: none; background: transparent; color: inherit; font: 400 12.5px 'DM Sans', system-ui, sans-serif"><button type="submit" class="mq" aria-label="Add draft comment" style="width: 22px; height: 22px; flex: none; padding: 0; border: 0; border-radius: 6px; cursor: pointer; font: 400 15px/1 'DM Mono', monospace">+</button></form>
 </div></sc-if>
 <sc-if value="{{qOpen}}" hint-placeholder-val="{{ false }}"><form onSubmit="{{qSend}}" role="dialog" aria-label="Questions for you" style="position: absolute; left: calc(100% + 14px); top: -8px; z-index: 2; width: 256px; box-sizing: border-box; margin: 0; padding: 8px 10px; border-radius: 12px; display: flex; flex-direction: column; gap: 5px; background: {{lbBg}}; box-shadow: 0 14px 36px rgba(0,0,0,0.3), inset 0 0 0 1px rgba(128,128,128,0.3); font-size: 12.5px; line-height: 1.35; text-align: left">
-<sc-if value="{{qHas}}" hint-placeholder-val="{{ true }}"><div style="display: flex; align-items: flex-start; gap: 8px; padding-bottom: 2px"><span style="flex: 1; min-width: 0; font-weight: 600">{{qTitle}}</span><button type="submit" aria-label="Submit answer" style="width: 30px; height: 24px; flex: none; padding: 0; border: 0; border-radius: 7px; display: flex; align-items: center; justify-content: center; background: #f08fb0; cursor: pointer"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg></button></div>
+<sc-if value="{{qHas}}" hint-placeholder-val="{{ true }}">
+<div class="question-from"><span>From</span><span class="ping-face" aria-hidden="true">{{qFace}}</span><span class="question-agent"><span>@&gt;{{qMarker}}</span>{{qAgent}}</span></div>
+<div style="display: flex; align-items: flex-start; gap: 8px; padding-bottom: 2px"><span style="flex: 1; min-width: 0; font-weight: 600">{{qTitle}}</span><button type="submit" aria-label="Submit answer" style="width: 30px; height: 24px; flex: none; padding: 0; border: 0; border-radius: 7px; display: flex; align-items: center; justify-content: center; background: #f08fb0; cursor: pointer"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg></button></div>
 <sc-for list="{{qOpts}}" as="o" hint-placeholder-count="3"><button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="height: 28px; padding: 0 8px; border: 0; border-radius: 6px; display: flex; align-items: center; gap: 6px; background: {{o.bg}}; box-shadow: {{o.ring}}; color: inherit; cursor: pointer; text-align: left; font: 400 12.5px 'DM Sans', system-ui, sans-serif"><span aria-hidden="true" style="font: 500 9px/1 'DM Mono', monospace; opacity: 0.6">{{o.key}}</span><span>{{o.label}}</span></button></sc-for>
 <input data-ui="field-qType" type="text" value="{{qText}}" onChange="{{qType}}" placeholder="Comment..." aria-label="Comment on your answer" style="height: 28px; box-sizing: border-box; padding: 0 8px; border: 0; border-radius: 6px; outline: none; background: transparent; box-shadow: inset 0 0 0 1px rgba(128,128,128,0.4); color: inherit; font: 400 12.5px 'DM Sans', system-ui, sans-serif"></sc-if>
 <sc-if value="{{qNone}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column">
-<div style="display: flex; align-items: center; gap: 6px; padding-bottom: 6px"><span style="font-weight: 600">Draft notes</span><span style="min-width: 16px; height: 16px; box-sizing: border-box; padding: 0 4px; border-radius: 5px; display: flex; align-items: center; justify-content: center; background: rgba(128,128,128,0.25); font: 500 10px/1 'DM Mono', monospace">{{noteCount}}</span><span style="flex: 1"></span><button type="button" onClick="{{noteSend}}" aria-label="Submit all draft notes" style="width: 30px; height: 24px; flex: none; padding: 0; border: 0; border-radius: 7px; display: flex; align-items: center; justify-content: center; background: #f08fb0; cursor: pointer"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#111111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"></path></svg></button></div>
+<div style="display: flex; align-items: center; gap: 6px; padding-bottom: 6px"><div class="ping-title">Ping <button type="button" class="ping-trigger" aria-label="Choose my agent" aria-expanded="{{pingOpen}}" onClick="{{pingToggle}}">@&gt;</button> <span>{{pingName}}</span></div><span style="min-width: 16px; height: 16px; box-sizing: border-box; padding: 0 4px; border-radius: 5px; display: flex; align-items: center; justify-content: center; background: rgba(128,128,128,0.25); font: 500 10px/1 'DM Mono', monospace">{{noteCount}}</span><span style="flex: 1"></span><button type="button" onClick="{{noteSend}}" class="ping-action" aria-label="{{pingAction}}" style="width: 30px; height: 24px; flex: none; padding: 0; border: 0; border-radius: 7px; display: flex; align-items: center; justify-content: center; background: #f08fb0; cursor: pointer"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#111111" stroke-width="{{pingStroke}}" stroke-linecap="round" stroke-linejoin="round"><path d="{{pingIcon}}"></path></svg><sc-if value="{{pingChat}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" class="ping-tip header-options">open chat</span></sc-if></button></div>
+<sc-if value="{{pingOpen}}" hint-placeholder-val="{{ false }}"><div class="ping-list" role="group" aria-label="My agents">
+<sc-for list="{{pingAgents}}" as="a" hint-placeholder-count="4"><button type="button" aria-pressed="{{a.selected}}" onClick="{{a.pick}}"><span class="ping-face" aria-hidden="true">{{a.face}}</span><span>{{a.name}}</span></button></sc-for>
+</div></sc-if>
 <sc-for list="{{noteRows}}" as="c" hint-placeholder-count="2"><div style="padding: 7px 0; border-top: 1px solid rgba(128,128,128,0.22); display: flex; flex-direction: column; gap: 6px">
 <div style="display: flex; align-items: flex-start; gap: 8px"><span style="flex: 1; min-width: 0"><sc-for list="{{c.parts}}" as="piece" hint-placeholder-count="1">{{piece.plain}}<sc-if value="{{piece.label}}" hint-placeholder-val="{{ false }}"><span role="link" tabindex="0" class="mention light" data-mention="{{piece.label}}">{{piece.label}}</span></sc-if></sc-for></span><sc-if value="{{c.idle}}" hint-placeholder-val="{{ true }}"><button type="button" class="mq" onClick="{{c.ask}}" aria-label="{{c.label}}" style="width: 22px; height: 20px; flex: none; padding: 0; border: 0; border-radius: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h10 M6.5 4.5v-1.5h3v1.5 M4.5 4.5l.6 8.5h5.8l.6-8.5 M7 7v4 M9 7v4"></path></svg></button></sc-if></div>
 <sc-if value="{{c.asking}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 6px"><span style="flex: 1; font-weight: 600">Delete?</span><button type="button" onClick="{{c.keep}}" style="height: 24px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px rgba(128,128,128,0.6); cursor: pointer; font: 500 12px 'DM Sans', system-ui, sans-serif">Keep</button><button type="button" onClick="{{c.del}}" style="height: 24px; padding: 0 10px; border: 0; border-radius: 7px; background: rgba(240,143,176,0.25); color: {{c.pink}}; cursor: pointer; font: 500 12px 'DM Sans', system-ui, sans-serif">Delete</button></div></sc-if>
@@ -1098,7 +1103,7 @@ out.ovPages = ovRaw.map((p, i, a) => ({ title: p.t, minH: p.minH, paras: p.p.map
 {
 const lb = st.lb || null, lbSet = (p) => this.setState(p);
 const drafts = (st.cmtDrafts || ["Who owns the rollback decision?", "Add a health check before switching the relay.", "Pin the runbook in #launch-room."]).map((d) => typeof d === "string" ? { t: d } : d);
-const QS = [{ t: "When should we switch the relay?", o: ["Today", "Tomorrow"] }, { t: "Who owns the rollback decision?", o: ["@haruto.kanzaki", "@yuki.amane"] }, { t: "Ship the key exchange screen this week?", o: ["Yes", "No"] }];
+const QS = window.agentQuestions;
 const qAt = st.qAt || 0, q = QS[qAt] || null, qSel = st.qSel == null ? -1 : st.qSel;
 out.lbOpen = lb === "q"; out.lbClose = () => lbSet({ lb: null, cmtAsk: null }); out.lbBg = POPBG;
 out.cmtOpen = lb === "c"; out.qOpen = lb === "q";
@@ -1132,10 +1137,17 @@ out.pinOn = !!pin; out.pinFrame = pin?.day ? "none" : "block"; out.pinN = drafts
 out.pinLeft = px(pin ? pin.x : 0); out.pinTop = px(pin ? pin.y - 20 : 0); out.pinFl = px(pin ? pin.fx : 0); out.pinFt = px(pin ? pin.fy : 0); out.pinFw = px(pin ? pin.fw : 0); out.pinFh = px(pin ? pin.fh : 0);
 out.pinText = st.pinText || ""; out.pinType = (e) => lbSet({ pinText: e.target.value });
 out.pinSave = (e) => { if (e && e.preventDefault) e.preventDefault(); if (!pin) return; const t = (st.pinText || "").trim(); if (!t) { lbSet({ cmtPin: null }); return; } lbSet({ cmtDrafts: drafts.concat([Object.assign({ t: t }, pin, {history:out.historyId})]), cmtPin: null, pinText: "", ...(out.phone && {lb:null}) }); };
+if (q) {
+  const agent = anOf(MYA.find(a => a.n === q.from));
+  out.qFace = agent.kao;
+  out.qMarker = identity.marker(":agent_" + q.from);
+  out.qAgent = agent.name;
+}
 out.qLeft = Math.max(0, QS.length - qAt); out.qBadgeOn = out.qLeft > 0; out.qHas = !!q; out.qNone = !q; out.qTitle = q ? q.t : "";
 out.qOpts = q ? q.o.concat(["Skip"]).map((l, i) => { const on = qSel === i; return { label: l, key: i === q.o.length ? "" : "ABCD".charAt(i), bg: on ? "rgba(240,143,176,0.25)" : "rgba(128,128,128,0.16)", ring: on ? "inset 0 0 0 1.5px #f08fb0" : "none", pressed: on ? "true" : "false", pick: () => lbSet({ qSel: i }) }; }) : [];
 const notes = st.notes || [];
-out.noteCount = notes.length; out.noteSend = () => lbSet({ notes: [], noteAsk: null, qFree: "", lb: null });
+out.noteCount = notes.length;
+window.pingPicker(this, st, out, MYA.map(a => ({...a,...anOf(a),sig:a.kao+":"})), identity);
 out.noteRows = notes.map((t, i) => { const asking = st.noteAsk === i; return { text: t, parts:richText(t), asking: asking, idle: !asking, label: "Delete draft: " + t, pink: PINKTXT, ask: () => lbSet({ noteAsk: i }), keep: () => lbSet({ noteAsk: null }), del: () => lbSet({ notes: notes.filter((_, j) => j !== i), noteAsk: null }) }; });
 if (!q) { out.qLeft = notes.length; out.qBadgeOn = notes.length > 0; }
 out.qFree = st.qFree || ""; out.qFreeType = (e) => lbSet({ qFree: e.target.value });

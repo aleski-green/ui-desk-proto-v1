@@ -175,3 +175,25 @@
   border-radius: 10px 10px 10px 2px;
   font: 600 11px/20px 'DM Sans', sans-serif;
 }
+
+.ping-title{display:flex;align-items:center;min-width:0;gap:3px;font-weight:600}
+.ping-title>span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.ping-trigger{color:inherit;border:0;background:transparent;cursor:pointer;border-radius:6px;padding:0 3px;height:24px;font:500 14px 'DM Mono',monospace}
+.ping-trigger:is(:hover,:focus-visible,[aria-expanded=true]){color:#f08fb0;background:#f08fb01a}
+.ping-list{background:#9991;border:1px solid #9993;border-radius:12px;padding:4px;margin-bottom:6px;max-height:35dvh;overflow:auto}
+.ping-list button{cursor:pointer;background:none;border:0;color:inherit;font:500 13px 'DM Sans',sans-serif;width:100%;border-radius:9px;min-height:36px;display:flex;align-items:center;gap:9px;text-align:left}
+.ping-list button:is(:hover,:focus-visible,[aria-pressed=true]){background:#f08fb026}
+.ping-list button[aria-pressed=true]::after{content:"✓";margin-left:auto;color:#f08fb0}
+.ping-face{display:grid;place-items:center;min-width:40px;height:22px;background:white;color:#111;border-radius:8px;font:500 11px 'Zen Maru Gothic',sans-serif}
+.ping-list button>span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.question-from{display:flex;align-items:center;gap:6px;margin-bottom:3px;font-size:12px}
+.question-from>span:first-child,.question-agent>span:first-child{opacity:.65}
+.question-agent{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:500 12px 'DM Mono',monospace}
+
+.ping-action{position:relative}
+.ping-action:has(.ping-tip){background:rgba(135,138,149,.24)!important;color:inherit}
+.ping-action:has(.ping-tip) svg{stroke:currentColor;opacity:.8}
+.ping-action:has(.ping-tip):is(:hover,:focus-visible){background:rgba(135,138,149,.38)!important}
+.ping-action .ping-tip{display:none;position:absolute;right:0;bottom:calc(100% + 6px);width:max-content;padding:5px 9px;font-size:12px;pointer-events:none}
+.ping-action:is(:hover,:focus-visible) .ping-tip{display:block}
