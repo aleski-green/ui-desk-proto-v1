@@ -2,9 +2,20 @@
 window.phoneWidth = window.parent.matchMedia("(max-width: 959px)");
 window.watchPhoneWidth = component => {
   const syncLayout = () => document.documentElement.classList.toggle("phone", phoneWidth.matches);
+  // The outer page owns the device safe area. Iframes may report zero insets.
+  const syncInsets = () => {
+    if (window.parent === window || !phoneWidth.matches) return;
+    const outer = window.parent.getComputedStyle(window.parent.document.body);
+    for (const edge of ["top","right","bottom","left"]) {
+      document.documentElement.style.setProperty("--safe-"+edge,outer.getPropertyValue("padding-"+edge));
+    }
+  };
   syncLayout();
+  syncInsets();
+  window.parent.addEventListener("resize",syncInsets);
   const resize = () => {
     syncLayout();
+    syncInsets();
     component.setState({mobileSearch:false, mobileQuery:"", navOpen:false, navShut:false});
   };
   const dismiss = e => {
@@ -24,6 +35,7 @@ window.watchPhoneWidth = component => {
   document.addEventListener("keydown",dismiss);
   phoneWidth.addEventListener("change", resize);
   return () => {
+    window.parent.removeEventListener("resize",syncInsets);
     phoneWidth.removeEventListener("change", resize);
     document.removeEventListener("scroll",trackColumn,true);
     document.removeEventListener("pointerdown",dismiss);

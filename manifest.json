@@ -1,0 +1,9 @@
+{
+  "name": "Sapiens4 Messenger prototype",
+  "short_name": "Sapiens4",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#28232B",
+  "background_color": "#28232B"
+}
