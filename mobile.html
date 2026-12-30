@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Utana Group · Mobile draft</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 40%,#231d26,transparent 55%),#0c0d12;color:#faf8fa;font:15px 'DM Sans',system-ui,sans-serif;--pink:#ffa5c1;--dim:#bbb9c4;--line:1px solid #ffffff20;--glass:#ffffff0e;color-scheme:dark}
+main{max-width:1220px;margin:auto;padding:clamp(20px,4vw,64px) 3vw}
+h1,h2,p{margin:0}h1{font-size:clamp(26px,3vw,40px);letter-spacing:-.05em;font-weight:600}h2{font-size:22px;letter-spacing:-.04em}
+small,.mono,time,code{font:500 12px 'DM Mono',monospace;color:var(--dim)}
+.intro,.flex,header,.row,.name,.title,.composer,.who{display:flex;align-items:center;gap:10px}
+.intro{justify-content:space-between;padding-bottom:32px}.intro small{letter-spacing:.12em;color:var(--pink);font-size:11px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2vw}
+.title{font-size:16px;margin:0 0 14px;font-weight:600}.title code{color:var(--pink)}
+.phone{container-type:inline-size;position:relative;isolation:isolate;overflow:hidden;border:1px solid #ffffff38;border-radius:36px;height:clamp(685px,77vh,840px);background:radial-gradient(ellipse 85% 50% at 84% -4%,#524526,transparent 88%),radial-gradient(ellipse 75% 36% at 0 30%,#503342,transparent),radial-gradient(ellipse 92% 36% at 90% 95%,#314355,transparent),#14151c;box-shadow:0 22px 44px #0005,0 0 0 4px #212129;display:flex;flex-direction:column}
+button,input,textarea{font:inherit;color:inherit;background:none;border:0;padding:0;min-width:0}
+button{cursor:pointer;flex:none}button:hover{background:#ffffff15}button:active{opacity:.7}svg{width:21px;height:21px;flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.status{flex:none;height:36px;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;padding:14px 24px 4px}.status svg{width:58px;height:15px}
+header{position:absolute;inset:calc(var(--status-height) + var(--top-gap)) 12px auto;z-index:1;height:var(--dock-height);padding:6px;gap:8px;border-radius:21px;border:var(--line)}
+.grow{flex:1;min-width:0}.icon,.user,.org,.send{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;border:var(--line);background:var(--glass)}
+.org{border-radius:12px;font:500 16px 'DM Mono',monospace;background:#ffffff1c}
+.user,img{object-fit:cover;border-radius:13px}
+.scroll{flex:1;overflow:auto;scrollbar-width:none;min-height:0;overscroll-behavior:contain;padding:var(--header-space) 14px 16px;scroll-padding-top:var(--header-space)}
+.search,.composer,.day,.section{background:#ffffff10;border:var(--line);border-radius:30px}
+.phone{--status-height:36px;--top-gap:8px;--header-space:calc(var(--top-gap) + var(--dock-height) + 12px);--dock-bottom:max(14px,env(safe-area-inset-bottom));--dock-height:52px}
+.scroll:not(.chosen-list){padding-bottom:calc(var(--dock-bottom) + var(--dock-height) + 16px);scroll-padding-bottom:calc(var(--dock-bottom) + var(--dock-height))}
+footer,.composer{position:absolute;inset:auto 12px var(--dock-bottom);height:var(--dock-height);z-index:1}
+header,footer nav,.search,.composer,.group.pins{
+ background:linear-gradient(155deg,#ffffff19,#ffffff06 47%,#ffffff10),#24252f70;
+ -webkit-backdrop-filter:blur(20px) saturate(165%);backdrop-filter:blur(20px) saturate(165%);
+ box-shadow:inset 0 1px #ffffff26,inset 0 -1px #ffffff0d,0 4px 16px #0002
+}
+footer{pointer-events:none}footer>*{pointer-events:auto}
+footer nav,.search{border:var(--line);border-radius:30px;height:100%}
+footer nav{display:flex;margin-right:62px;padding:4px;gap:3px;color:var(--dim);font-weight:600}
+footer nav button{flex:1;font:500 15px 'DM Mono',monospace}
+footer nav .icon{height:100%;border:none;background:transparent;border-radius:24px}
+footer nav .icon:not([data-do="more"]) svg{width:24px;height:24px;stroke-width:1.7}
+footer nav .icon:hover{background:#ffffff12}footer nav .icon.active,footer nav .icon[aria-expanded=true]{background:#ffffff22;color:white}
+footer .pop{top:auto;bottom:62px;right:62px}
+.search{position:absolute;right:0;bottom:0;width:52px;display:flex;align-items:center;overflow:hidden;transition:width .2s ease}
+.search .icon{width:50px;height:50px;border:0;background:none}
+.search input::-webkit-search-cancel-button{display:none}.search input{font-size:16px}.search.open{width:100%}
+footer:has(.open) nav,.search:not(.open) :is(input,[data-do="cancel-search"]){visibility:hidden}
+.empty{text-align:center;color:var(--dim);margin:32px 0}
+[hidden]{display:none!important}
+input::placeholder,textarea::placeholder{color:#c8c7cbab}input:focus,textarea:focus{outline:none}
+.group{margin:12px 0 0;padding:0 3px}.pins{position:sticky;top:var(--header-space);margin-top:0;padding:3px;border:var(--line);border-radius:20px;z-index:1}
+.scroll:has(.pins){padding-top:0;scroll-padding-top:calc(var(--header-space) + var(--pins-height,0px))}
+.scroll:has(.pins)::before{content:"";display:block;height:var(--header-space)}
+.row{width:100%;text-align:left;min-height:43px;padding:0 10px;border-radius:12px;gap:9px;font-weight:500;letter-spacing:-.02em}
+.row .sig{width:22px;font:500 16px 'DM Mono',monospace;color:var(--dim);text-align:center}
+.head{color:var(--dim);font-weight:600;font-size:14px}.head svg{width:16px}.head[aria-expanded=false] svg{transform:rotate(-90deg)}.head[aria-expanded=false]+div{display:none}
+.tag{color:var(--dim);font:400 13px 'DM Mono',monospace}.selected,.active{background:#ffffff22}
+.dot{background:var(--pink);width:8px;height:8px;border-radius:50%}
+.assistant{position:relative;background:white;color:#111;width:44px;height:38px;border-radius:11px;font:600 11px system-ui}
+.assistant:hover{background:#ffeaf1}.assistant b{position:absolute;right:-3px;top:-4px;background:var(--pink);border-radius:50%;font:600 10px/15px system-ui;width:15px}
+.assistant i{font-style:normal;color:#f08fb0;font-size:8px}
+.assistant-panel{top:92px;width:calc(100% - 28px);right:14px;padding:16px}
+.assistant-panel p{margin:12px 0}.assistant-panel .row{border-top:var(--line);border-radius:0}
+.name{font-size:clamp(13px,4vw,15px);font-weight:650;gap:0;white-space:nowrap;letter-spacing:-.035em}.section{font:500 13px 'DM Mono',monospace;padding:8px 10px}.section svg{width:14px;height:16px}
+.day{font-size:12px;display:flex;align-items:center;gap:6px;margin:8px auto 20px;padding:6px 12px;color:#e1dfe5;font-weight:600}.day svg{width:14px;height:14px}
+.msg{display:flex;gap:10px;margin:0 0 21px;font-size:14px;line-height:1.45;overflow-wrap:anywhere}.msg img,.kao{width:34px;flex:none}.msg img{height:34px;border-radius:11px}.kao{align-self:flex-start;letter-spacing:-1px;background:#fff;color:#111;border-radius:7px;line-height:20px;font-size:10px;text-align:center;white-space:nowrap}
+.who{font-weight:700;gap:7px;margin-bottom:3px;letter-spacing:-.025em}.who .tag{font-weight:500;font-size:12px}time{font-size:10px;font-weight:400}
+em{font-style:normal;color:var(--pink);font-weight:600}
+.composer{padding:6px;gap:8px}.composer .icon,.send{width:36px;height:36px;background:#ffffff1a;border:0}.send,.pink{background:#f1cdd9;color:#25171e}.send:hover,.pink:hover{background:var(--pink)}
+.chosen{border:1.5px solid var(--pink);background:#f08fb013;border-radius:20px;padding:3px 10px;margin-top:5px}.chosen .day,.on{color:var(--pink);background:#ff91b422;border-color:#ffa3bf66}
+.sheet{position:absolute;bottom:0;left:0;right:0;background:#272631df;backdrop-filter:blur(32px) saturate(160%);border-top:1px solid #ffffff39;box-shadow:0 -12px 50px #0005;border-radius:28px 28px 0 0;padding:10px 18px 20px}
+.handle{width:38px;height:4px;background:#ffffff48;border-radius:4px;margin:0 auto 16px}.sheet h2{font-size:20px}.sheet p{color:var(--dim);font-size:13px;margin:3px 0 14px}.sheet textarea{width:100%;border:var(--line);background:#0002;resize:none;border-radius:15px;padding:12px;display:block;height:86px}.pink{width:100%;border-radius:16px;height:44px;font-weight:650;margin-top:12px}
+.hint{font-size:13px;line-height:1.5;color:var(--dim);margin:18px 4px 0}.pop{position:absolute;top:calc(var(--status-height) + var(--header-space));right:12px;z-index:2;border:var(--line);background:#282831dc;backdrop-filter:blur(26px);padding:6px;border-radius:18px;box-shadow:0 10px 30px #0006;min-width:150px}.toast{position:absolute;bottom:86px;background:#353441;border:var(--line);border-radius:22px;padding:10px 16px;font-size:13px;left:50%;transform:translateX(-50%);white-space:nowrap;z-index:4}
+@media(max-width:980px){.grid{display:block}article:not(.current),.intro,.title,.hint,.status{display:none}main{padding:0;max-width:480px}.phone{--status-height:env(safe-area-inset-top);--top-gap:14px;height:100dvh;border:none;border-radius:0;padding-top:env(safe-area-inset-top)}.sheet{padding-bottom:max(20px,env(safe-area-inset-bottom))}.msg{font-size:15px}}
+@container (max-width:355px){
+ header:has(.name){gap:5px}
+ .name{font-size:14px}.name .tag{font-size:11px}.section{padding:8px 6px}
+}
+header .name{overflow:hidden}.name.self{font-size:13px}.name.self .tag{font-size:11px}
+@container (max-width:355px){header:has(.self) .section svg{display:none}header:has(.self) .section{width:32px}header .name.self{font-size:12px}}
+@container (max-width:365px){.section svg{display:none}.section{width:36px}}
+@container (max-width:334px){.name{font-size:13px}header:has(.name){gap:4px}}
+</style>
+<main><div class="intro"><h1>Utana Group <span style="color:#918f9d">/ Mobile</span></h1><small>GLASS DARK &nbsp; · &nbsp; 01</small></div><div class="grid"></div></main>
+<script src="chat-history.js?v=days"></script>
+<script>
+const paths={
+ in:'M4 13l2.5-8h11L20 13v6H4z M4 13h5l1 2.5h4l1-2.5h5',
+ ca:'M6.5 5h11A2.5 2.5 0 0 1 20 7.5v10a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5v-10A2.5 2.5 0 0 1 6.5 5z M4 10h16 M8.5 3v4 M15.5 3v4',
+ bo:'M5 5h4v14H5z M10 5h4v9h-4z M15 5h4v11h-4z',
+ more:'M4 9h16M4 15h16',
+ back:'M15 5l-7 7 7 7',down:'M6 9l6 6 6-6',plus:'M5 12h14M12 5v14',send:'M12 20V4m-7 7 7-7 7 7',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6',close:'M6 6l12 12M18 6 6 18',hand:'M8 13V3.8a1.8 1.8 0 0 1 3.6 0V10m0-2a1.8 1.8 0 0 1 3.6 0v3m0-2a1.75 1.75 0 0 1 3.5 0v3m0-1.4a1.65 1.65 0 0 1 3.3 0V15c0 3-1.4 4.5-2.6 7H9.5l-6.9-9.1c-1.4-1.9.9-4 2.7-2.5L8 13',mic:'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 11a7 7 0 0 0 14 0M12 18v4',check:'M5 12l5 5L20 7'}
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>'
+const btn=(k,label,act,cls='')=>'<button aria-label="'+label+'" class="icon '+cls+'" data-do="'+act+'">'+icon(k)+'</button>'
+const sections={in:'Inbox',ca:'Calendar',bo:'Board',ap:'Apps',fi:'Files'}
+const status='<div class="status">9:41<svg viewBox="0 0 60 15"><path stroke-width="3" d="M2 12v-1m4 1V8m4 4V5m4 7V2"/><path d="M21 5q7-6 14 0M24 8q4-4 8 0M27 11h2M42 3h15v9H42zM59 6v3"/><path stroke-width="5" d="M46 7.5h7"/></svg></div>'
+const groups=[['*','Pins',['@>|(in)(my)agent_n204','#|(ca)relay-ops','@|(in)hinata.mizuno']],['$','Projs',['onboarding-flow','design-system','relay-cutover','mobile-beta']],['#','Threads',['relay-ops','general','p2p-core','design-crit']],['@','Members',['(me)fatmah.alqaisi','@>|(my)agent_n712','@>|(my)agent_n204','@>|(my)agent_n38','haruto.kanzaki','yuki.amane']],['::','Bots',['invoice-bot','meeting-notes','standup-digest']]]
+const tags=s=>s.replace(/^((?:\([^)]*\))+)/,'<span class="tag">$1</span>')
+const row=(s,n,last='')=>'<span class="sig">'+s+'</span><span class="grow">'+tags(n)+'</span>'+last
+const name='<span class="tag">@>(my)</span>agent_n204'
+const actions=edit=>btn('hand',edit?'Exit day selection':'Select day',edit?'chat':'note',edit?'on':'')+'<button class="assistant" aria-label="AI assistant" aria-expanded="false" data-do="assistant">(•<i>ᴗ</i>•)<b>3</b></button>'
+const dock='<footer><nav>'+['in','ca','bo'].map(k=>btn(k,sections[k],k,k==='in'?'active':'')).join('')+btn('more','More','more')+'</nav><div class="search">'+btn('search','Search chats','search')+'<input class="grow" aria-label="Search chats" placeholder="Search chats" type="search">'+btn('close','Close search','cancel-search')+'</div></footer>'
+const inbox='<header><img alt="Fatmah" class="user" src="avatars/fatmah.jpg"><button class="org" data-do="workspace">UG</button><span class="grow"></span>'+actions(false)+'</header><div class="scroll">'+groups.map(([s,n,list],i)=>'<div class="group '+(!i?'pins':'')+'"><button class="row head" aria-expanded="true">'+row(s,n,icon('down'))+'</button><div>'+list.map(v=>{
+const [sig,label]=v.includes('|')?v.split('|'):[s,v]
+return '<button class="row item '+(v.includes('204')?'selected':'')+'">'+row(sig,label,['relay-cutover','design-crit'].includes(v)?'<i class="dot"></i>':'')+'</button>'
+}).join('')+'</div></div>').join('')+'<p class="empty" hidden role="status">No matching chats</p></div>'+dock
+const week=relayHistory(['A','F'],ms=>new Date(ms).toDateString())
+const selfName='<span class="tag">@(me)</span>fatmah.alqaisi'
+const msg=m=>'<div class="msg">'+(m.who==='A'?'<span class="kao">(・ω・)</span>':'<img alt="" src="avatars/fatmah.jpg">')+'<div class="grow"><div class="who"><span>'+(m.who==='A'?name:selfName)+'</span><time>'+m.time+'</time></div>'+m.text.replace(/(?:@|#|\$|::)[\w.-]+/g,'<em>$&</em>')+'</div></div>'
+const chatHead=edit=>'<header>'+btn('back','Back',edit?'chat':'inbox')+'<div class="grow name">'+name+'</div>'+(edit?'':'<button data-do="sections" class="section">in '+icon('down')+'</button>')+actions(edit)+'</header>'
+const day=i=>'<button class="day" data-date="'+i+'">'+week[i*15].label+'</button>'
+const chat=chatHead(false)+'<div class="scroll" id="history">'+week.map((m,i)=>(i%15===0?day(i/15):'')+msg(m)).join('')+'</div><form class="composer"><button type="button" aria-label="Attach" class="icon">'+icon('plus')+'</button><input aria-label="Message" class="grow" placeholder="Message @>agent_n204">'+icon('mic')+'<button aria-label="Send" class="send">'+icon('send')+'</button></form>'
+const note=chatHead(true)+'<div class="scroll chosen-list"></div><form class="sheet"><div class="handle"></div><div class="flex"><h2 class="grow">Comment on day</h2><button type="button" aria-label="Close" data-do="chat">'+icon('close')+'</button></div><p></p><textarea aria-label="Day comment" placeholder="Add a note for this day…"></textarea><button class="pink">Save draft</button></form>'
+const screens=[['Inbox',inbox,'Search chats or check the assistant’s questions.'],['Chat',chat,'Tap a date to select the day, or use the hand to select the latest day.'],['Day selection',note,'Review the highlighted messages and save a comment in the bottom sheet.']]
+const grid=document.querySelector('.grid')
+grid.innerHTML=screens.map(([label,content,hint],i)=>'<article><div class="title"><code>0'+(i+1)+'</code>'+label+'</div><div class="phone">'+status+content+'</div><p class="hint">'+hint+'</p></article>').join('')
+const historyEl=document.querySelector('#history'),sheet=document.querySelector('.sheet'),chosen=document.querySelector('.chosen-list'),drafts={}
+let date=6,selfChat=false
+const noteHistory=document.createElement('div')
+const input=grid.querySelector('.composer input')
+const unsent=new Map()
+function openChat(self){
+ if(self!==selfChat){
+   unsent.set(selfChat,input.value)
+   input.value=unsent.get(self)||''
+   input.placeholder=self?'Message yourself':'Message @>agent_n204'
+   const previous=[...historyEl.childNodes]
+   historyEl.replaceChildren(...noteHistory.childNodes)
+   noteHistory.replaceChildren(...previous)
+   selfChat=self
+   for(const title of grid.querySelectorAll('header .name')){title.innerHTML=self?selfName:name;title.classList.toggle('self',self)}
+   for(const item of grid.querySelectorAll('.item'))item.classList.toggle('selected',item.textContent.includes(self?'fatmah.alqaisi':'agent_n204'))
+   choose(self?'self':6)
+ }
+ setSection('in')
+ show('chat')
+}
+function renderSelfDay(){
+ const messages=historyEl.querySelectorAll('.msg')
+ chosen.innerHTML='<div class="chosen"><button class="day" data-do="chat">'+icon('check')+'Today</button></div>'
+ for(const message of messages)chosen.firstChild.append(message.cloneNode(true))
+ sheet.querySelector('p').textContent='Today · '+messages.length+(messages.length===1?' message':' messages')
+}
+
+function choose(i){
+ date=i
+ if(i==='self'){
+   renderSelfDay()
+   sheet.querySelector('textarea').value=drafts.self||''
+   chosen.scrollTop=0
+   return
+ }
+ const list=week.slice(i*15,i*15+15)
+ chosen.innerHTML='<div class="chosen"><button class="day" data-do="chat">'+icon('check')+list[0].label+'</button>'+list.map(msg).join('')+'</div>'
+ sheet.querySelector('p').textContent=list[0].label+' · '+list.length+' messages'
+ sheet.querySelector('textarea').value=drafts[i]??(i===6?'Follow up on the notification fix on Monday.':'')
+ chosen.scrollTop=0
+}
+function show(id){
+ const index=['inbox','chat','note'].indexOf(id)
+ Array.from(grid.children).forEach((a,i)=>a.classList.toggle('current',i===index))
+ if(index===1) historyEl.scrollTop=historyEl.scrollHeight
+ if(index===2) chosen.style.paddingBottom=sheet.offsetHeight+12+'px'
+}
+function toast(el,text){
+ const t=document.createElement('div');t.className='toast';t.textContent=text;el.closest('.phone').append(t);setTimeout(()=>t.remove(),1700)
+}
+const questions=[
+ ['When should we switch the relay?','Today','Tomorrow'],
+ ['Who owns the rollback decision?','@haruto.kanzaki','@yuki.amane'],
+ ['Ship the key exchange screen this week?','Yes','No']
+]
+function ask(assistant){
+ const panel=document.createElement('div')
+ panel.className='pop assistant-panel'
+ const [text,...options]=questions[0]||['You’re all caught up.']
+ panel.innerHTML='<div class="flex"><strong class="grow">AI assistant</strong>'+btn('close','Close assistant','dismiss')+'</div><p>'+text+'</p>'+options.map(option=>'<button class="row" data-do="answer">'+option+'</button>').join('')
+ assistant.closest('.phone').append(panel)
+ assistant.ariaExpanded='true'
+}
+const more=grid.querySelector('footer [data-do="more"]')
+more.ariaExpanded='false'
+grid.onclick=e=>{
+ const menuOpen=more.ariaExpanded==='true'
+ more.ariaExpanded='false'
+ const b=e.target.closest('button'),act=b?.dataset.do
+ const assistant=b?.closest('.phone')?.querySelector('.assistant')
+ const wasOpen=assistant?.ariaExpanded==='true'
+ grid.querySelectorAll('.assistant[aria-expanded="true"]').forEach(a=>a.ariaExpanded='false')
+ grid.querySelectorAll('.pop').forEach(p=>p.remove())
+ if(!b)return
+ if(act==='assistant'){if(!wasOpen)ask(assistant);return}
+ if(act==='answer'){
+ questions.shift()
+ grid.querySelectorAll('.assistant b').forEach(badge=>{
+   badge.textContent=questions.length
+   badge.hidden=!questions.length
+ })
+ ask(assistant)
+ return
+ }
+ if(act==='dismiss')return
+ if(act==='search'){setSection('in');searchBox.classList.add('open');search.focus();return}
+ if(act==='cancel-search'){closeSearch();return}
+ if(act==='notes'){openChat(true);return}
+ if(act==='more'){
+   if(menuOpen)return
+   const menu=document.createElement('div')
+   menu.className='pop'
+   menu.innerHTML=['ap','fi','notes'].map(k=>'<button class="row" data-do="'+k+'">'+(sections[k]||'Notes')+'</button>').join('')
+   more.closest('footer').append(menu)
+   more.ariaExpanded='true'
+   return
+ }
+ if(b.classList.contains('head'))b.ariaExpanded=String(b.ariaExpanded!=='true')
+ else if(b.dataset.date!=null){choose(selfChat?'self':+b.dataset.date);show('note')}
+ else if(act==='note'){choose(selfChat?'self':6);show('note')}
+ else if(act==='chat'||act==='inbox')show(act)
+ else if(b.classList.contains('item')){
+ if(b.textContent.includes('fatmah.alqaisi'))openChat(true)
+ else if(b.textContent.includes('agent_n204'))openChat(false)
+ else toast(b,b.textContent.trim()+' · Preview only')
+ }else if(act==='sections'){
+ const pop=document.createElement('div');pop.className='pop'
+ pop.innerHTML=Object.entries(sections).map(([k,v])=>'<button class="row" data-do="'+k+'">'+row(k,v)+'</button>').join('')
+ b.closest('.phone').append(pop)
+ }else if(sections[act]){
+ setSection(act)
+ if(act!=='in')toast(b.closest('.phone')||historyEl,sections[act]+' · Mobile draft')
+ }else if(act==='workspace')toast(b,'Utana Group')
+ else if(b.type==='button')toast(b,'Attachments · Preview only')
+}
+const search=document.querySelector('input[type=search]'),searchBox=search.parentElement
+const chats=document.querySelector('.scroll')
+new ResizeObserver(([entry])=>{
+ chats.style.setProperty('--pins-height',entry.target.offsetHeight+'px')
+}).observe(chats.querySelector('.pins'))
+function setSection(section){
+ const active=['ap','fi'].includes(section)?'more':section
+ for(const button of grid.querySelectorAll('footer nav button'))button.classList.toggle('active',button.dataset.do===active)
+ grid.querySelector('.section').innerHTML=section+' '+icon('down')
+}
+function filterChats(){
+ const query=search.value.trim().toLowerCase()
+ for(const g of chats.querySelectorAll('.group')){
+   const head=g.firstChild
+   if(query&&!head.dataset.before)head.dataset.before=head.ariaExpanded
+   const items=[...g.querySelectorAll('.item')]
+   for(const item of items)item.hidden=!item.textContent.toLowerCase().includes(query)
+   g.hidden=items.every(item=>item.hidden)
+   if(query)head.ariaExpanded='true'
+   else if(head.dataset.before){head.ariaExpanded=head.dataset.before;delete head.dataset.before}
+ }
+ chats.querySelector('.empty').hidden=!!chats.querySelector('.group:not([hidden])')
+ chats.scrollTop=0
+}
+function closeSearch(){
+ search.value=''
+ filterChats()
+ searchBox.classList.remove('open')
+ searchBox.querySelector('button').focus()
+}
+search.oninput=filterChats
+search.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();closeSearch()}}
+sheet.onsubmit=e=>{e.preventDefault();drafts[date]=sheet.querySelector('textarea').value;show('chat');toast(historyEl,'Day draft saved')}
+document.querySelector('.composer').onsubmit=e=>{
+ e.preventDefault()
+ if(!input.value.trim())return
+ if(selfChat&&!historyEl.querySelector('.today'))historyEl.insertAdjacentHTML('beforeend','<button class="day today" data-date="self">Today</button>')
+ if(!historyEl.querySelector('.today'))historyEl.insertAdjacentHTML('beforeend','<div class="day today" style="width:fit-content">Today</div>')
+ const el=document.createElement('div');el.innerHTML=msg({who:'F',time:new Date().toTimeString().slice(0,5),text:''})
+ el.querySelector('.grow').append(input.value);historyEl.append(el);historyEl.scrollTop=historyEl.scrollHeight;input.value=''
+ if(selfChat)renderSelfDay()
+}
+choose(6);show('inbox')
+function size(){historyEl.scrollTop=historyEl.scrollHeight;chosen.style.paddingBottom=sheet.offsetHeight+12+'px'}
+window.onresize=size;document.fonts.ready.then(size);size()
+</script>
+</html>

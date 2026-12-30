@@ -76,6 +76,7 @@
     if (s.headerPinned && !s.prof) q.set("sections","header");
     else if (s.navOpen) q.set("sections","open");
     ui.write(s,r,q);
+    if (s.mobileList) q.set("pane",s.mobileSearch ? "search" : "list");
     if (id) q.set("theme",id);
     return "#/" + path.map(encodeURIComponent).join("/") + (q.size ? "?" + q : "");
   }
@@ -106,6 +107,8 @@
     if (chat) parts.shift();
     const state = {
       ...savedState, workspace, workspaceOpen:q.get("switcher")==="open",
+      mobileList:["list","search"].includes(q.get("pane")) || (!chat && nav==="inbox" && !parts[0] && !!window.matchMedia?.("(max-width:959px)").matches),
+      mobileSearch:q.get("pane")==="search", mobileQuery:"",
       nav:nav === "board" ? "boards" : nav, navOpen:q.get("sections")==="open", navShut:false,
       headerPinned:q.get("sections")==="header", headerHover:false,
       view:sec ? {sec,path:[]} : null, peek:!!sec && !chat, chat:chat || null,

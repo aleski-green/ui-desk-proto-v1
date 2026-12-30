@@ -5,6 +5,9 @@ const board={contentDocument:{querySelector(){return null},querySelectorAll(){re
 global.document={addEventListener(){},querySelector(){return null},getElementById(){return board}}
 global.history={pushState(a,b,h){location.hash=h},replaceState(a,b,h){location.hash=h}}
 global.addEventListener=(k,fn)=>global.navigate=fn
+const phoneMedia={matches:false}
+global.matchMedia=()=>phoneMedia
+require(process.cwd()+'/responsive.js')
 require(process.cwd()+'/chat-history.js')
 require(process.cwd()+'/sidebar.js')
 require(process.cwd()+'/files.js')
@@ -223,5 +226,51 @@ for(const f of fs.readdirSync('.').filter(n=>n.endsWith('dc.html'))){
  const restored=mount();assert.equal(restored.out.cols[0].items[0].label,'blocked')
  restored.out.cols[0].items[0].opts.find(o=>o.label==='move to later').pick()
  assert.equal(mount().out.cols[2].items.length,3)
+ // One board and one message store across the mobile and desktop layouts.
+ phoneMedia.matches=true
+ location.hash='#'+id
+ const mobile=mount()
+ assert.equal(mobile.out.phonePane,'list')
+ assert(location.hash.endsWith('?pane=list'))
+ mobile.setState({mobileSearch:true})
+ assert(location.hash.endsWith('?pane=search'))
+ mobile.out.searchType({target:{value:'N204'}})
+ assert.equal(mobile.out.dms.length,1)
+ assert(!location.hash.includes('N204'))
+ mobile.out.dms[0].go()
+ assert.equal(location.hash,'#/inbox/all/agents/agent_n204')
+ assert.equal(mobile.out.phonePane,'detail')
+ assert.equal(mobile.out.msgs.length,105)
+ mobile.out.composerType({target:{value:'Cross-device layout check'}})
+ mobile.out.composerSend()
+ mobile.out.phoneBack()
+ assert.equal(mobile.out.phonePane,'list')
+ mobile.out.phoneNotes()
+ assert.equal(mobile.out.headerLabel.marker,'(me)')
+ assert.equal(mobile.out.msgs.length,0)
+ mobile.out.phoneBack()
+ mobile.out.dms.find(r=>r.name==='agent_n204').go()
+ phoneMedia.matches=false
+ mobile.setState({})
+ assert.equal(mobile.out.phone,undefined)
+ assert.equal(mobile.out.msgs.at(-1).text,'Cross-device layout check')
+ phoneMedia.matches=true
+ location.hash='#/inbox/all/agents/agent_n712?identity=n204'
+ const agent=mount()
+ assert.equal(agent.out.phonePane,'detail')
+ agent.out.phoneBack()
+ agent.out.phoneNotes()
+ assert.equal(agent.out.headerLabel.name,'agent_n204')
+ assert.equal(agent.out.headerLabel.marker,'(me)')
+ agent.out.phoneBack()
+ agent.out.workspaces.find(w=>w.id==='my').pick()
+ assert.equal(agent.out.phonePane,'list')
+ assert.equal(agent.out.peopleTitle,'Contacts')
+ agent.out.phoneTabs[1].phonePick()
+ assert.equal(agent.out.calFlex,'flex')
+ agent.out.phoneBack()
+ agent.out.phoneTabs[2].phonePick()
+ assert.equal(agent.out.boardFlex,'flex')
+ phoneMedia.matches=false
  console.log(id,count,'routes and board changes passed')
 }

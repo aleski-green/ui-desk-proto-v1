@@ -37,6 +37,7 @@ The query follows the path inside the hash. Copy generated values for identifier
 
 | Area | Query keys |
 |---|---|
+| Mobile (below 960 CSS pixels) | `pane=list` shows conversations, `pane=search` opens search. Search terms stay out of the URL. Direct chat links open the chat. |
 | Sidebar | `sidebar=compact`, `hidden`, repeatable `expand` and `fold`, `sections=open` (left), `sections=header` (chat header) |
 | Chats | `pins`, `muted`, `archived`, `order.{group}`, `menu`, `confirm-archive` |
 | Profile | `identity`, `seen`, `avatar.{agent}` |
