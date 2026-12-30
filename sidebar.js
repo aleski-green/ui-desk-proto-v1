@@ -27,12 +27,15 @@ window.chatIdentity = function (state, agents) {
 };
 
 // Keep conversation identities independent of their sidebar labels and location.
-window.chatSidebar = function (component, state, defaults, dark, identity) {
+window.chatSidebar = function (component, state, defaults, dark, identity, nav) {
   const me = "@fatmah.alqaisi";
   const data = state.sidebar || {};
   const { muted = [], archived = [], order = {} } = data;
   const id = chat => chat.sig + chat.name;
-  const pins = (data.pins || defaults).map(({sig, name, who}) => ({
+  const activeSection = state.nav || "inbox";
+  const tag = section => "(" + nav.find(n => n.id === section).ab + ")";
+  const pins = (data.pins || defaults).map(({sig, name, who, pinSection = "inbox"}) => ({
+    pinSection,
     sig, name, who: who || (sig === "@" ? ["@" + name, me] : null)
   }));
   const originals = new Map();
@@ -59,6 +62,11 @@ window.chatSidebar = function (component, state, defaults, dark, identity) {
       if (section !== "favs") originals.set(row.key, row);
       if (row.kids) row.kids = group(row.kids, row.key, getChat);
       row.actionId = section + "/" + row.chat.name;
+      if (row.pinSection) {
+        row.tag = tag(row.pinSection);
+        row.menuLabel += " " + row.tag;
+        if (row.pinSection !== "inbox") row.actionId += "/" + row.pinSection;
+      }
       row.showActions = (anchor, confirm) => show(anchor, row, visible, i, section, confirm);
       row.actions = event => row.showActions(event.currentTarget, false);
     });
@@ -71,8 +79,10 @@ window.chatSidebar = function (component, state, defaults, dark, identity) {
     };
     const {key, chat} = row;
     const title = label(chat);
-    const pinned = pins.some(p => id(p) === key);
-    const rest = pins.filter(p => id(p) !== key);
+    const pinSection = row.pinSection || activeSection;
+    const matches = pin => id(pin) === key && pin.pinSection === pinSection;
+    const pinned = pins.some(matches);
+    const rest = pins.filter(p => !matches(p));
     const dialog = document.createElement("dialog");
     dialog.dataset.menu = row.actionId;
     dialog.className = "chat-actions" + (dark ? " dark" : "");
@@ -105,11 +115,15 @@ window.chatSidebar = function (component, state, defaults, dark, identity) {
     const first = rows.findIndex(r => !fixed(r.key));
     const last = rows.length - 1;
     const move = destination => {
+      if (section === "favs") {
+        const next = rows.map(r => ({...r.chat, pinSection:r.pinSection}));
+        next.splice(destination, 0, ...next.splice(index, 1));
+        return save({pins:next});
+      }
       const keys = rows.map(r => r.key);
       keys.splice(index, 1);
       keys.splice(destination, 0, key);
-      if (section === "favs") save({pins: keys.map(k => pins.find(p => id(p) === k))});
-      else save({order: {...order, [section]: keys}});
+      save({order: {...order, [section]: keys}});
     };
     const confirmArchive = () => {
       dialog.replaceChildren();
@@ -132,7 +146,7 @@ window.chatSidebar = function (component, state, defaults, dark, identity) {
     };
     action(pinned ? "unpin" : "pin", () => {
       const next = rest;
-      if (!pinned) next.splice(next.length && id(next[0]) === me ? 1 : 0, 0, chat);
+      if (!pinned) next.splice(next.filter(p => fixed(id(p))).length, 0, {...chat, pinSection});
       save({pins:next}, pinned ? {} : {sec:{...state.sec, favs:false}});
     });
     if (!fixed(key)) {

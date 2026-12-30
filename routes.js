@@ -149,6 +149,7 @@
     state.meAn = state.lb==="m" && parts[1]==="agents";
     if (state.lb==="q") state.qAt = Math.max(0,Math.min(3,Number(q.get("question"))-1 || 0));
     ui.read(state,q,context);
+    if (state.prof) Object.assign(state, r.profileSelection(state.who, state.sec));
     c.setState(state);
   }
 

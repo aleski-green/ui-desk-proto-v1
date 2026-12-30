@@ -59,7 +59,7 @@ for(const f of fs.readdirSync('.').filter(n=>n.endsWith('dc.html'))){
  const root='all/threads/p2p-core'
  location.hash="#/inbox/all/threads/p2p-core/profile?color=e6e6e6"
  navigate()
- assert.equal(location.hash,"#/inbox/all/threads/p2p-core/profile")
+ assert.equal(location.hash,"#/inbox/all/dms/fatmah.alqaisi/profile")
  assert.equal(base.out.meImg,"./avatars/fatmah.jpg")
  assert.equal(typeof base.out.pfUpload,"function")
  assert(!s.includes('aria-label="Avatar color"'))
@@ -91,6 +91,33 @@ for(const f of fs.readdirSync('.').filter(n=>n.endsWith('dc.html'))){
  assert.equal(base.out.msgs.at(-1).marker,'(my)')
  location.hash='#/inbox/all/threads/p2p-core'
  navigate()
+ const currentRows=o=>[...o.threads,...o.dms,...o.pinsShown,...o.sapps,...o.projs].filter(r=>r.current==='true')
+ test('inbox/all/dms/yuki.amane',o=>currentRows(o).length===1 && currentRows(o)[0].nick==='yuki.amane')
+ test('inbox/all/sapps/invoice-bot',o=>currentRows(o).length===2 && currentRows(o).every(r=>r.name==='invoice-bot'))
+ test('inbox/threads',o=>!currentRows(o).length)
+ for(const [suffix,target] of [['','dms/fatmah.alqaisi'],['?identity=n204','agents/agent_n204']]){
+  location.hash='#/inbox/all/dms/yuki.amane'+suffix
+  const profile=mount()
+  profile.out.meRows.find(row=>row.name==='profile').pick()
+  assert.equal(location.hash,'#/inbox/all/'+target+'/profile'+suffix)
+  assert.equal(currentRows(profile.out)[0].chat.name,target.split('/')[1])
+  profile.out.pfBack()
+  assert.equal(location.hash,'#/inbox/all/'+target+suffix)
+  assert.equal(profile.out.headerLabel.marker,'(me)')
+ }
+ for(const [code,nav] of Object.entries({ca:'calendar',bo:'boards',ap:'apps',fi:'files'})){
+  const pins=encodeURIComponent(code+':$relay-cutover,$relay-cutover')
+  location.hash='#/inbox/all/projects/relay-cutover?pins='+pins
+  const c=mount()
+  const tags=()=>c.out.pinsShown.map(p=>[p.tag,p.current])
+  assert.deepEqual(tags(),[['('+code+')','false'],['(in)','true']])
+  c.out.pinsShown[0].go()
+  assert.equal(c.state.nav,nav)
+  assert.deepEqual(tags(),[['('+code+')','true'],['(in)','false']])
+  assert(location.hash.includes('pins='+pins))
+  c.out.pinsShown[1].go()
+  assert.equal(c.state.nav,'inbox')
+ }
  for(const c of base._route.chats) {
   const k={'#':'threads','@':'dms','$':'projects','::':'sapps'}[c.sig]||'agents'
   test('inbox/all/'+k+'/'+encodeURIComponent(c.name),(o,s)=>s.chat.name===c.name)
@@ -104,7 +131,7 @@ for(const f of fs.readdirSync('.').filter(n=>n.endsWith('dc.html'))){
  test('inbox/'+root+'/account/agents',(o,s)=>s.meAn&&o.meOpen)
  test('inbox/'+root+'/notes?question=2&choice=1',(o,s)=>o.qOpen&&s.qSel===1)
  test('inbox/'+root+'/comments?confirm-comment=0',(o,s)=>o.cmtRows[0].asking)
- test('inbox/'+root+'/profile?identity=n712&avatar.n712=3',(o,s)=>o.pfAgent&&o.pfKaos[3].pressed==="true")
+ test('inbox/all/agents/agent_n712/profile?identity=n712&avatar.n712=3',(o,s)=>o.pfAgent&&o.pfKaos[3].pressed==="true")
  test('inbox/'+root+'?pins=%40fatmah.alqaisi&muted=%23general&archived=%23relay-ops',(o,s)=>o.pinsShown[0].marker==='(me)'&&o.threads[0].muted)
  for(const view of ['day','month','year','week'])test('calendar/'+root+'/date/'+view+'/2026-12-30',(o,s)=>s.calView===view)
  test('calendar/'+root+'/date/day/2026-12-30?slot=t%7C2026-12-30%7C12',(o,s)=>s.calNew.start===12)

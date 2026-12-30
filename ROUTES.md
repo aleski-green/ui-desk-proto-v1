@@ -29,7 +29,7 @@ Open the prototype through [the local server](http://127.0.0.1:8765/). Copy the 
 3. Append the sidebar view. Use `/all` for the full sidebar or `/pins`, `/projects`, `/threads`, `/dms`, or `/sapps` for a focused group. Stop here for a focused group overview.
 4. For a chat, append its kind and name. Kinds are `projects`, `threads`, `dms`, `agents`, and `sapps`. Omit the kind when it matches the focused group. Encode spaces and punctuation in names.
 5. Append the section detail, if any. Calendar uses `/date/{day|week|month|year}/YYYY-MM-DD`. Files and apps use `/browse/{files|notes|my-files|my-notes|apps}` followed by an optional folder.
-6. Additional views include `/profile`, `/open/file/{name}`, `/open/app/{name}`, `/open/tbd/{column}-{index}`, `/account`, `/account/agents`, `/notes`, and `/comments`.
+6. Profile opens on the active identity’s own inbox chat. Older profile links normalize to that chat. Additional views include `/profile`, `/open/file/{name}`, `/open/app/{name}`, `/open/tbd/{column}-{index}`, `/account`, `/account/agents`, `/notes`, and `/comments`.
 
 ## Control state
 
@@ -47,3 +47,7 @@ The query follows the path inside the hash. Copy generated values for identifier
 | Command picker | `commands`, `option` |
 
 A confirmation link opens a prompt and never submits it. URLs contain visible identifiers and UI choices. Hover effects, pointer position, animations and text entry are excluded. This prototype has no shared data store. New messages, uploads, typed edits and newly created records are local to the loaded page. A link cannot recreate that content after reload or in another browser.
+
+### Section pins
+
+Each entry in `pins` saves a chat and section. Inbox uses the original chat ID. Prefix other chat IDs with `ca:`, `bo:`, `ap:`, or `fi:` for Calendar, Board, Apps, or Files. For example, the decoded value `bo:$relay-cutover,$relay-cutover` pins both Board and Inbox for the same project. Pinning and unpinning affect only the chosen section.

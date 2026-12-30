@@ -2,6 +2,7 @@
 function createUIState(board, component) {
   const doc = board.contentDocument;
   const catalog = new Map(component._route.chats.map(chat => [chat.sig + chat.name, chat]));
+  const sections = component._route.sections;
   const agents = ["n712","n204","n38","n561"];
   const getId = chat => chat.sig + chat.name;
   const account = "@fatmah.alqaisi";
@@ -42,7 +43,10 @@ function createUIState(board, component) {
   let restoring;
   function write(s,r,q) {
     const side = s.sidebar || {};
-    if (side.pins) q.set("pins",side.pins.map(getId).join(","));
+    if (side.pins) q.set("pins",side.pins.map(pin => {
+      const section = sections.find(n => n.id === pin.pinSection);
+      return (section && section.id !== "inbox" ? section.ab + ":" : "") + getId(pin);
+    }).join(","));
     setList(q,"muted",side.muted || []);
     setList(q,"archived",side.archived || []);
     for (const [name,keys] of Object.entries(side.order || {})) setList(q,"order."+name,keys);
@@ -77,9 +81,16 @@ function createUIState(board, component) {
     const archived = ids(q.get("archived")).filter(k=>k!==account);
     const side = {archived,muted:ids(q.get("muted")).filter(k=>k!==account),order:{}};
     if (q.has("pins")) {
-      const keys = ids(q.get("pins")).filter(k=>!archived.includes(k));
-      if (keys.includes(account)) keys.unshift(keys.splice(keys.indexOf(account),1)[0]);
-      side.pins = keys.map(k=>catalog.get(k));
+      // Unprefixed entries are original inbox pins.
+      const pins = new Map();
+      for (const entry of q.get("pins").split(",")) {
+        const section = sections.find(n => entry.startsWith(n.ab + ":"));
+        const key = section ? entry.slice(section.ab.length + 1) : entry;
+        if (!catalog.has(key) || archived.includes(key)) continue;
+        const pinSection = section?.id || "inbox";
+        pins.set(pinSection + "/" + key, {...catalog.get(key), pinSection});
+      }
+      side.pins = [...pins.values()].sort((a,b) => Number(getId(b)===account) - Number(getId(a)===account));
     }
     for (const [name,val] of q) {
       if (!name.startsWith("order.")) continue;
