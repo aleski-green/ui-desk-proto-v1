@@ -5,6 +5,7 @@
 <title>Messenger concept A: Mochi</title>
 <link rel="stylesheet" href="./sidebar.css?v=10">
 <script src="./files.js?v=workspace"></script>
+<script src="./chat-history.js"></script>
 <script src="./sidebar.js?v=profile"></script>
 <script src="./mentions.js?v=5"></script>
 <script src="./support.js"></script>
@@ -493,10 +494,10 @@ body{margin:0}
 </div>
 </header>
 
-<div style="flex: 1; min-height: 0; padding: 0 8px; display: {{chatFlex}}; flex-direction: column; justify-content: flex-end; gap: 20px">
-<span style="align-self: center; height: 28px; padding: 0 14px; border-radius: 14px; display: flex; align-items: center; font-size: 12px; font-weight: 500; color: #6b6b6b; background: #f2f2f2">Today</span>
-
+<div ref="{{historyRef}}" role="log" aria-label="Chat history" style="flex: 1; min-height: 0; padding: 0 8px; display: {{chatFlex}}; flex-direction: column-reverse; overflow-y: auto; scrollbar-width: thin">
+<div style="flex: none; display: flex; flex-direction: column; gap: 20px">
 <sc-for list="{{msgs}}" as="m" hint-placeholder-count="6">
+<sc-if value="{{m.divider}}" hint-placeholder-val="{{ false }}"><span style="align-self: center; height: 28px; padding: 0 14px; border-radius: 14px; display: flex; align-items: center; font-size: 12px; font-weight: 500; color: #6b6b6b; background: #f2f2f2">{{m.divider}}</span></sc-if>
 <div style="display: flex; gap: 14px; align-items: flex-start">
 <sc-if value="{{m.face}}" hint-placeholder-val="{{ true }}"><img src="{{m.art}}" alt="" style="width: 40px; height: 40px; flex: none; display: block; object-fit: cover; border-radius: 14px"></sc-if>
 <sc-if value="{{m.peer}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 40px; flex: none"></span></sc-if><sc-if value="{{m.agent}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 40px; height: 22px; margin-top: 1px; flex: none; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #ffffff; color: #111111; font: 500 11px 'Zen Maru Gothic', sans-serif; letter-spacing: -0.5px; white-space: nowrap">{{m.av}}</span></sc-if>
@@ -524,6 +525,7 @@ body{margin:0}
 </div>
 </div>
 </sc-for>
+</div>
 </div>
 
 <div style="height: 56px; flex: none; box-sizing: border-box; border-radius: 28px; padding: 0 8px; display: {{chatFlex}}; align-items: center; gap: 12px; background: #f2f2f2">
@@ -556,6 +558,10 @@ this.setState({ face: n });
 }
 componentWillUnmount() { this._stopMentions?.(); this._dismissSections?.(); clearInterval(this._faceTimer); }
 componentDidUpdate() {
+if (this._historyEl && this._historyKey !== this._lastHistoryKey) {
+  this._historyEl.scrollTop = 0;
+  this._lastHistoryKey = this._historyKey;
+}
 if (window.parent !== window) window.parent.messengerRoutes?.sync(this);
 const v = this._calShow, refs = this._calRefs || {};
 if (v !== this._calWas) { this._calWas = v; if (v) this._calPosd = Object.assign(this._calPosd || {}, { [v]: false }); }
@@ -761,16 +767,7 @@ const hist = (c) => {
   if (keyOf(c) === "#p2p-core") return base.map(m => ({ who:m.kao+m.name, time:m.time, text:m.text }));
   const dm = identity.direct(c);
   if (dm?.self) return [];
-  if (dm?.id === ":agent_n204|@fatmah.alqaisi") {
-    const [agent,owner] = dm.pair;
-    return [
-      {who:agent, time:"09:06", text:"Hi, I got the invite link. Is this the right place to ask about the relay?"},
-      {who:owner, time:"09:17", text:"Yes, go ahead. What would you like to know?"},
-      {who:agent, time:"09:28", text:"Can I keep using this agent in the project chat?"},
-      {who:owner, time:"09:39", text:"Yes. You can join with the same agent you’re using here."},
-      {who:agent, time:"09:50", text:"Thanks, I’ll do that."}
-    ];
-  }
+  if (dm?.id === ":agent_n204|@fatmah.alqaisi") return window.relayHistory(dm.pair, this._day);
   const h = conversation(c).split("").reduce((a,ch) => a + ch.charCodeAt(0),0);
   const pool = dm ? POOLS[dm.pair.some(p => p.startsWith(":")) ? ":" : "@"] : POOLS[c.sig] || POOLS[":"];
   const who = dm ? dm.pair : c.sig === "::" ? ["::"+c.name] : WHO;
@@ -795,8 +792,10 @@ out.cardCount = out.cards.length + " recent chats";
 out.chatFlex = peek ? "none" : "flex"; out.cardFlex = peek ? "flex" : "none";
 const ck = keyOf(chat);
 out.chatSig = chat.sig; out.chatName = chat.name;
-if (ck !== "#p2p-core") out.msgs = hist(chat).map((m) => Object.assign({ name: m.who, time: m.time, text: m.text, kao: "" }, faceOf(m.who)));
+if (ck !== "#p2p-core") out.msgs = hist(chat).map((m) => Object.assign({ name: m.who, day: m.day, label: m.label, time: m.time, text: m.text, kao: "" }, faceOf(m.who)));
 out.msgs = out.msgs.concat(additions(chat).map(m => Object.assign({name:m.who, kao:""},m,faceOf(m.who))));
+this._historyKey = draftKey(chat) + "/" + out.msgs.length;
+out.historyRef = el => { this._historyEl = el; };
 const draftId = draftKey(chat);
 out.composerPh = "Message " + titleOf(chat);
 out.composerDraft = drafts[draftId] || "";
@@ -1234,7 +1233,10 @@ const headerIsDM = out.chatSig === "@" || (out.chatSig.endsWith(":") && /^agent_
 out.headerSigDisplay = headerIsDM ? "none" : "inline";
 out.headerLabel = fx({ name: headerIsDM ? out.chatSig + out.chatName : out.chatName });
 const dd = (l) => (l || []).map((m) => Object.assign(fx(m), { parts: richText(m.text), day: m.day || td }));
-out.msgs = dd(out.msgs); out.ovMsgs = dd(out.ovMsgs); (out.cards || []).forEach((c) => { c.msgs = dd(c.msgs); }); }
+out.msgs = dd(out.msgs);
+out.msgs.forEach((m,i,list) => {
+  m.divider = list[i-1]?.day === m.day ? "" : m.day === td ? "Today" : m.label || m.day;
+}); out.ovMsgs = dd(out.ovMsgs); (out.cards || []).forEach((c) => { c.msgs = dd(c.msgs); }); }
 return out;
 }
 }

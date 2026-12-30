@@ -5,6 +5,7 @@ const board={contentDocument:{querySelector(){return null},querySelectorAll(){re
 global.document={addEventListener(){},querySelector(){return null},getElementById(){return board}}
 global.history={pushState(a,b,h){location.hash=h},replaceState(a,b,h){location.hash=h}}
 global.addEventListener=(k,fn)=>global.navigate=fn
+require(process.cwd()+'/chat-history.js')
 require(process.cwd()+'/sidebar.js')
 require(process.cwd()+'/files.js')
 require(process.cwd()+'/mentions.js')
@@ -73,7 +74,12 @@ for(const f of fs.readdirSync('.').filter(n=>n.endsWith('dc.html'))){
  assert.equal(base.out.dms[2].my,'(peer)')
  assert.deepEqual([...new Set(base.out.msgs.map(m=>m.marker))],['(me)','(my)'])
  const send=text=>{base.out.composerType({target:{value:text}});base.out.composerSend()}
+ assert.equal(base.out.msgs.length,105)
+ assert.equal(new Set(base.out.msgs.map(m=>m.day)).size,7)
+ const dates=base.out.msgs.filter(m=>m.divider).map(m=>m.divider.split(',')[0])
+ assert.deepEqual(dates,['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'])
  send('hello from n204')
+ assert.equal(base.out.msgs.at(-1).divider,'Today')
  base.out.dms[0].go()
  assert.equal(base.out.headerLabel.marker,'(me)')
  assert.equal(base.out.msgs.length,0)
