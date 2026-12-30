@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Messenger concept B: Liquid glass</title>
-<link rel="stylesheet" href="./sidebar.css?v=10">
+<link rel="stylesheet" href="./sidebar.css?v=11">
 <script src="./files.js?v=workspace"></script>
-<script src="./chat-history.js"></script>
+<script src="./chat-history.js?v=days"></script>
 <script src="./sidebar.js?v=profile"></script>
 <script src="./mentions.js?v=5"></script>
 <script src="./support.js"></script>
@@ -154,7 +154,7 @@ body{margin:0}
 <sc-if value="{{cmdOn}}" hint-placeholder-val="{{ false }}"><div class="cu" role="listbox" aria-label="Commands" style="position: absolute; left: {{cmdX}}; top: {{cmdTop}}; bottom: {{cmdBot}}; z-index: 46; width: 240px; box-sizing: border-box; padding: 4px; border-radius: 12px; display: flex; flex-direction: column; gap: 2px; background: {{lbBg}}; box-shadow: 0 8px 24px rgba(0,0,0,0.22), inset 0 0 0 1px rgba(128,128,128,0.25); font: 400 13px 'DM Sans', system-ui, sans-serif"><sc-for list="{{cmdRows}}" as="c" hint-placeholder-count="6"><sc-if value="{{c.item}}" hint-placeholder-val="{{ true }}"><button type="button" class="lr" role="option" aria-selected="{{c.on}}" tabindex="-1" onMouseDown="{{c.pick}}" style="height: 30px; padding: 0 10px; border: 0; border-radius: 8px; display: flex; align-items: center; background: {{c.bg}}; color: inherit; text-align: left; cursor: pointer; font: 500 13px 'DM Mono', monospace">{{c.name}}</button></sc-if><sc-if value="{{c.note}}" hint-placeholder-val="{{ false }}"><div style="padding: 6px 10px; font-size: 12px; opacity: 0.75">{{c.text}}</div></sc-if></sc-for></div></sc-if>
 <sc-if value="{{cmdToastOn}}" hint-placeholder-val="{{ false }}"><div class="cu" role="status" style="position: absolute; left: {{cmdTX}}; top: {{cmdTTop}}; bottom: {{cmdTBot}}; z-index: 46; height: 30px; box-sizing: border-box; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; background: {{lbBg}}; box-shadow: 0 8px 24px rgba(0,0,0,0.22), inset 0 0 0 1px rgba(128,128,128,0.25); font: 500 13px 'DM Mono', monospace; pointer-events: none">{{cmdToast}}</div></sc-if>
 <sc-for list="{{commentPins}}" as="p" hint-placeholder-count="0"><div class="cu" aria-hidden="true" style="position: absolute; left: {{p.fl}}; top: {{p.ft}}; width: {{p.fw}}; height: {{p.fh}}; z-index: 43; display: {{p.frame}}; box-sizing: border-box; border-radius: 6px; pointer-events: none; box-shadow: inset 0 0 0 1.5px rgba(240,143,176,0.75)"></div><span class="cu" role="img" aria-label="{{p.label}}" style="position: absolute; left: {{p.left}}; top: {{p.top}}; z-index: 46; min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 5px; border-radius: 10px 10px 10px 2px; display: flex; align-items: center; justify-content: center; background: #f08fb0; color: #111111; font: 600 11px/1 'DM Sans', system-ui, sans-serif; box-shadow: 0 2px 8px rgba(0,0,0,0.3)">{{p.n}}</span></sc-for>
-<sc-if value="{{pinOn}}" hint-placeholder-val="{{ false }}"><div class="cu" aria-hidden="true" style="position: absolute; left: {{pinFl}}; top: {{pinFt}}; width: {{pinFw}}; height: {{pinFh}}; z-index: 43; box-sizing: border-box; border-radius: 6px; pointer-events: none; box-shadow: inset 0 0 0 2px #f08fb0"></div><form class="cu" onSubmit="{{pinSave}}" style="position: absolute; left: {{pinLeft}}; top: {{pinTop}}; z-index: 47; margin: 0; display: flex; align-items: flex-start; gap: 6px"><span aria-hidden="true" style="min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 5px; border-radius: 10px 10px 10px 2px; display: flex; align-items: center; justify-content: center; background: #f08fb0; color: #111111; font: 600 11px/1 'DM Sans', system-ui, sans-serif; box-shadow: 0 2px 8px rgba(0,0,0,0.3)">{{pinN}}</span><input data-ui="field-pinType" ref="{{pinRef}}" type="text" value="{{pinText}}" onChange="{{pinType}}" placeholder="Comment..." aria-label="Comment on the selected element" style="width: 210px; height: 30px; box-sizing: border-box; padding: 0 10px; border: 0; border-radius: 9px; outline: none; background: {{lbBg}}; box-shadow: 0 10px 28px rgba(0,0,0,0.3), inset 0 0 0 1.5px #f08fb0; color: inherit; font: 400 12.5px 'DM Sans', system-ui, sans-serif"></form></sc-if>
+<sc-if value="{{pinOn}}" hint-placeholder-val="{{ false }}"><div class="cu" aria-hidden="true" style="position: absolute; display: {{pinFrame}}; left: {{pinFl}}; top: {{pinFt}}; width: {{pinFw}}; height: {{pinFh}}; z-index: 43; box-sizing: border-box; border-radius: 6px; pointer-events: none; box-shadow: inset 0 0 0 2px #f08fb0"></div><form class="cu" onSubmit="{{pinSave}}" style="position: absolute; left: {{pinLeft}}; top: {{pinTop}}; z-index: 47; margin: 0; display: flex; align-items: flex-start; gap: 6px"><span aria-hidden="true" style="min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 5px; border-radius: 10px 10px 10px 2px; display: flex; align-items: center; justify-content: center; background: #f08fb0; color: #111111; font: 600 11px/1 'DM Sans', system-ui, sans-serif; box-shadow: 0 2px 8px rgba(0,0,0,0.3)">{{pinN}}</span><input data-ui="field-pinType" ref="{{pinRef}}" type="text" value="{{pinText}}" onChange="{{pinType}}" placeholder="Comment..." aria-label="Comment on the selected element" style="width: 210px; height: 30px; box-sizing: border-box; padding: 0 10px; border: 0; border-radius: 9px; outline: none; background: {{lbBg}}; box-shadow: 0 10px 28px rgba(0,0,0,0.3), inset 0 0 0 1.5px #f08fb0; color: inherit; font: 400 12.5px 'DM Sans', system-ui, sans-serif"></form></sc-if>
 <sc-if value="{{lbOpen}}" hint-placeholder-val="{{ false }}"><div onClick="{{lbClose}}" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 40"></div></sc-if>
 <nav aria-label="Sections" style="position: relative; z-index: 50;width: 64px; flex: none; box-sizing: border-box; border-radius: 16px; padding: 12px 8px; display: flex; flex-direction: column; justify-content: space-between; align-items: center">
 <div aria-hidden="true" style="position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background: rgba(255,255,255,0.36); backdrop-filter: blur(26px) saturate(180%); -webkit-backdrop-filter: blur(26px) saturate(180%); box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), inset 0 0 0 1px rgba(255,255,255,0.5), 0 14px 40px rgba(70,80,130,0.16)"></div>
@@ -197,7 +197,7 @@ body{margin:0}
 </div></sc-if>
 </form></sc-if>
 <button type="button" class="pn" onMouseEnter="{{faceIn}}" onMouseLeave="{{faceOut}}" onClick="{{faceTap}}" aria-label="Notes, pins and stickers" style="position: relative; width: 48px; height: 44px; border: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; font: 500 18px 'DM Mono', monospace"><span aria-hidden="true" style="display: inline-flex; align-items: center; color: #111111; font: 500 9px/1 'Zen Maru Gothic', sans-serif; white-space: nowrap"><span>{{facePre}}</span><span style="position: relative"><span style="position: absolute; width: 0.6em; height: 0.6em; border-radius: 50%; background: #f8c0d6; left: calc(50% - 1.35em); top: 0.42em"></span><span style="position: absolute; width: 0.6em; height: 0.6em; border-radius: 50%; background: #f8c0d6; left: calc(50% + 0.75em); top: 0.42em"></span><span style="position: relative">{{faceCore}}</span></span><span>{{facePost}}</span></span><sc-if value="{{qBadgeOn}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="position: absolute; right: 2px; top: 2px; min-width: 15px; height: 15px; box-sizing: border-box; padding: 0 3px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #f08fb0; color: #111111; font: 600 10px/1 'DM Sans', system-ui, sans-serif">{{qLeft}}</span></sc-if></button>
-<button type="button" class="{{cmtCls}}" onClick="{{cmtTap}}" aria-label="Comments" style="position: relative; width: 48px; height: 44px; border: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; font: 500 18px 'DM Mono', monospace"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path></svg><sc-if value="{{cmtBadgeOn}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="position: absolute; right: 2px; top: 2px; min-width: 15px; height: 15px; box-sizing: border-box; padding: 0 3px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #f08fb0; color: #111111; font: 600 10px/1 'DM Sans', system-ui, sans-serif">{{cmtCount}}</span></sc-if></button>
+<button type="button" class="{{cmtCls}}" onClick="{{cmtTap}}" aria-label="Comments" style="cursor: pointer; position: relative; width: 48px; height: 44px; border: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; font: 500 18px 'DM Mono', monospace"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3.8a1.8 1.8 0 0 1 3.6 0V10m0-2a1.8 1.8 0 0 1 3.6 0v3m0-2a1.75 1.75 0 0 1 3.5 0v3m0-1.4a1.65 1.65 0 0 1 3.3 0V15c0 3-1.4 4.5-2.6 7H9.5l-6.9-9.1c-1.4-1.9.9-4 2.7-2.5L8 13"></path></svg><sc-if value="{{cmtBadgeOn}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="position: absolute; right: 2px; top: 2px; min-width: 15px; height: 15px; box-sizing: border-box; padding: 0 3px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #f08fb0; color: #111111; font: 600 10px/1 'DM Sans', system-ui, sans-serif">{{cmtCount}}</span></sc-if></button>
 </div>
 
 <div class="nf" onMouseLeave="{{navOut}}" style="position: relative; display: flex; flex-direction: column; gap: 4px">
@@ -508,11 +508,14 @@ body{margin:0}
 </div>
 </header>
 
-<div ref="{{historyRef}}" role="log" aria-label="Chat history" style="flex: 1; min-height: 0; padding: 0 8px; display: {{chatFlex}}; flex-direction: column-reverse; overflow-y: auto; scrollbar-width: thin">
-<div style="flex: none; display: flex; flex-direction: column; gap: 20px">
-<sc-for list="{{msgs}}" as="m" hint-placeholder-count="6">
-<sc-if value="{{m.divider}}" hint-placeholder-val="{{ false }}"><span style="align-self: center; height: 28px; padding: 0 14px; border-radius: 14px; display: flex; align-items: center; font-size: 12px; font-weight: 500; color: #505050; background: rgba(255,255,255,0.46); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), inset 0 0 0 1px rgba(255,255,255,0.35)">{{m.divider}}</span></sc-if>
-<div style="display: flex; gap: 14px; align-items: flex-start">
+<div ref="{{historyRef}}" role="log" data-select-days="{{selectDays}}" aria-label="Chat history" style="flex: 1; min-height: 0; padding: 0 2px; display: {{chatFlex}}; flex-direction: column-reverse; overflow-y: auto; scrollbar-width: thin">
+<div style="flex: none">
+<sc-for list="{{chatDays}}" as="day" hint-placeholder-count="1">
+<section class="chat-day" data-day="{{day.date}}" data-marked="{{day.marked}}" aria-label="{{day.label}}">
+<span style="align-self: center; height: 28px; padding: 0 14px; border-radius: 14px; display: flex; align-items: center; font-size: 12px; font-weight: 500; color: #505050; background: rgba(255,255,255,0.46); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), inset 0 0 0 1px rgba(255,255,255,0.35)">{{day.label}}</span>
+<div class="day-pins cu"><sc-for list="{{day.pins}}" as="badge" hint-placeholder-count="0"><span role="img" aria-label="{{badge.label}}">{{badge.n}}</span></sc-for></div>
+<sc-for list="{{day.messages}}" as="m" hint-placeholder-count="6">
+<div class="chat-message" style="display: flex; gap: 14px; align-items: flex-start">
 <sc-if value="{{m.face}}" hint-placeholder-val="{{ true }}"><img src="{{m.art}}" alt="" style="width: 40px; height: 40px; flex: none; display: block; object-fit: cover; border-radius: 14px"></sc-if>
 <sc-if value="{{m.peer}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 40px; flex: none"></span></sc-if><sc-if value="{{m.agent}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 40px; height: 22px; margin-top: 1px; flex: none; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #ffffff; color: #111111; font: 500 11px 'Zen Maru Gothic', sans-serif; letter-spacing: -0.5px; white-space: nowrap">{{m.av}}</span></sc-if>
 <div style="min-width: 0; display: flex; flex-direction: column; gap: 4px">
@@ -538,6 +541,8 @@ body{margin:0}
 </sc-if>
 </div>
 </div>
+</sc-for>
+</section>
 </sc-for>
 </div>
 </div>
@@ -577,6 +582,12 @@ if (this._historyEl && this._historyKey !== this._lastHistoryKey) {
   this._lastHistoryKey = this._historyKey;
 }
 if (window.parent !== window) window.parent.messengerRoutes?.sync(this);
+const marker = this.state.lb === "c" && this.state.cmtPin;
+if (marker?.day && marker !== this._lastDayMarker && !marker.history && this._historyEl) {
+  const target = Array.from(this._historyEl.querySelectorAll("[data-day]")).find(el => el.dataset.day === marker.day);
+  if (target) this._historyEl.scrollTop += target.getBoundingClientRect().top - this._selEl.parentElement.getBoundingClientRect().top - marker.fy;
+}
+this._lastDayMarker = marker;
 const v = this._calShow, refs = this._calRefs || {};
 if (v !== this._calWas) { this._calWas = v; if (v) this._calPosd = Object.assign(this._calPosd || {}, { [v]: false }); }
 if (v && refs[v] && !(this._calPosd || {})[v]) { this._calPosd = Object.assign(this._calPosd || {}, { [v]: true }); refs[v].scrollTop = (this._calGeo || {})[v] || 0; }
@@ -808,7 +819,8 @@ const ck = keyOf(chat);
 out.chatSig = chat.sig; out.chatName = chat.name;
 if (ck !== "#p2p-core") out.msgs = hist(chat).map((m) => Object.assign({ name: m.who, day: m.day, label: m.label, time: m.time, text: m.text, kao: "" }, faceOf(m.who)));
 out.msgs = out.msgs.concat(additions(chat).map(m => Object.assign({name:m.who, kao:""},m,faceOf(m.who))));
-this._historyKey = draftKey(chat) + "/" + out.msgs.length;
+out.historyId = draftKey(chat);
+this._historyKey = out.historyId + "/" + out.msgs.length;
 out.historyRef = el => { this._historyEl = el; };
 const draftId = draftKey(chat);
 out.composerPh = "Message " + titleOf(chat);
@@ -1071,29 +1083,32 @@ out.cmtCls = lb === "c" ? "ps on" : "ps";
 out.cmtTap = () => lbSet({ lb: lb === "c" ? null : "c", cmtAsk: null });
 out.faceTap = () => lbSet({ faceHold: true, lb: lb === "q" ? null : "q", cmtAsk: null });
 out.cmtCount = drafts.length; out.cmtBadgeOn = drafts.length > 0;
-out.cmtRows = drafts.map((d, i) => { const t = d.t, asking = st.cmtAsk === i; return { n: i + 1, text: t, parts:richText(t), asking: asking, idle: !asking, label: "Delete draft: " + t, pink: PINKTXT, ask: () => lbSet({ cmtAsk: i }), keep: () => lbSet({ cmtAsk: null }), del: () => lbSet({ cmtDrafts: drafts.filter((_, j) => j !== i), cmtAsk: null }) }; });
+out.cmtRows = drafts.map((d, i) => { const t = d.t, asking = st.cmtAsk === i; return { day:d.day, history:d.history, n: i + 1, text: t, parts:richText(t), asking: asking, idle: !asking, label: "Delete draft: " + t, pink: PINKTXT, ask: () => lbSet({ cmtAsk: i }), keep: () => lbSet({ cmtAsk: null }), del: () => lbSet({ cmtDrafts: drafts.filter((_, j) => j !== i), cmtAsk: null }) }; });
 out.cmtText = st.cmtText || ""; out.cmtType = (e) => lbSet({ cmtText: e.target.value });
 out.cmtAdd = (e) => { if (e && e.preventDefault) e.preventDefault(); const t = (st.cmtText || "").trim(); if (t) lbSet({ cmtDrafts: drafts.concat([{ t: t }]), cmtText: "" }); };
 out.cmtSend = () => lbSet({ cmtDrafts: [], cmtAsk: null, cmtText: "", cmtPin: null, lb: null });
 const selOn = lb === "c", pin = selOn ? (st.cmtPin || null) : null;
 this._selOn = selOn;
+this._selectionHistory = out.historyId;
+out.selectDays = selOn ? "yes" : "no";
 out.selRef = this._selRefFn || (this._selRefFn = (el) => { if (el) this._selEl = el; });
 if (!selOn && this._selEl) this._selEl.style.display = "none";
 out.pinRef = this._pinRefFn || (this._pinRefFn = (el) => { if (el && this._pinFocus) { this._pinFocus = false; el.focus(); } });
 if (!this._selInit) {
 this._selInit = true;
 const skip = (el) => !el || !el.closest || !!el.closest("nav[aria-label='Sections'], .cu");
+const dayTarget = t => !t.closest(".chat-message") && t.closest(".chat-day");
 const pickEl = (t) => { const sv = t.closest("svg"); return t.closest("button, article, input, textarea") || (sv ? sv.parentElement : t); };
-document.addEventListener("mousemove", (e) => { const f = this._selEl, root = f && f.parentElement; if (!f) return; if (!this._selOn || skip(e.target) || !root.contains(e.target) || e.target === root) { f.style.display = "none"; return; } const r = pickEl(e.target).getBoundingClientRect(), b = root.getBoundingClientRect(); f.style.display = "block"; f.style.left = (r.left - b.left) + "px"; f.style.top = (r.top - b.top) + "px"; f.style.width = r.width + "px"; f.style.height = r.height + "px"; }, true);
-document.addEventListener("click", (e) => { const f = this._selEl, root = f && f.parentElement; if (!this._selOn || !root || skip(e.target) || !root.contains(e.target) || e.target === root) return; e.preventDefault(); e.stopPropagation(); const r = pickEl(e.target).getBoundingClientRect(), b = root.getBoundingClientRect(); this._pinFocus = true; this.setState({ pinText: "", cmtPin: { x: Math.round(Math.min(e.clientX - b.left, b.width - 250)), y: Math.round(Math.max(e.clientY - b.top, 24)), fx: Math.round(r.left - b.left), fy: Math.round(r.top - b.top), fw: Math.round(r.width), fh: Math.round(r.height) } }); }, true);
+document.addEventListener("mousemove", (e) => { const f = this._selEl, root = f && f.parentElement; if (!f) return; if (!this._selOn || skip(e.target) || dayTarget(e.target) || !root.contains(e.target) || e.target === root) { f.style.display = "none"; return; } const r = pickEl(e.target).getBoundingClientRect(), b = root.getBoundingClientRect(); f.style.display = "block"; f.style.left = (r.left - b.left) + "px"; f.style.top = (r.top - b.top) + "px"; f.style.width = r.width + "px"; f.style.height = r.height + "px"; }, true);
+document.addEventListener("click", (e) => { const f = this._selEl, root = f && f.parentElement; if (!this._selOn || !root || skip(e.target) || !root.contains(e.target) || e.target === root) return; e.preventDefault(); e.stopPropagation(); const day = dayTarget(e.target); const r = (day || pickEl(e.target)).getBoundingClientRect(), b = root.getBoundingClientRect(); this._pinFocus = true; this.setState({ pinText: "", cmtPin: { ...(day && {day:day.dataset.day, history:this._selectionHistory}), x: Math.round(Math.min(e.clientX - b.left, b.width - 250)), y: Math.round(Math.max(e.clientY - b.top, 24)), fx: Math.round(r.left - b.left), fy: Math.round(r.top - b.top), fw: Math.round(r.width), fh: Math.round(r.height) } }); }, true);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && this._selOn) this.setState(this.state.cmtPin ? { cmtPin: null } : { lb: null }); });
 }
 const px = (v) => v + "px";
-out.commentPins = drafts.map((d, i) => ({ d: d, n: i + 1 })).filter((p) => p.d.x != null).map((p) => ({ n: p.n, label: "Comment " + p.n + ": " + p.d.t, left: px(p.d.x), top: px(p.d.y - 20), fl: px(p.d.fx), ft: px(p.d.fy), fw: px(p.d.fw), fh: px(p.d.fh), frame: selOn ? "block" : "none" }));
-out.pinOn = !!pin; out.pinN = drafts.length + 1;
+out.commentPins = drafts.map((d, i) => ({ d: d, n: i + 1 })).filter((p) => p.d.x != null && !p.d.day).map((p) => ({ n: p.n, label: "Comment " + p.n + ": " + p.d.t, left: px(p.d.x), top: px(p.d.y - 20), fl: px(p.d.fx), ft: px(p.d.fy), fw: px(p.d.fw), fh: px(p.d.fh), frame: selOn ? "block" : "none" }));
+out.pinOn = !!pin; out.pinFrame = pin?.day ? "none" : "block"; out.pinN = drafts.length + 1;
 out.pinLeft = px(pin ? pin.x : 0); out.pinTop = px(pin ? pin.y - 20 : 0); out.pinFl = px(pin ? pin.fx : 0); out.pinFt = px(pin ? pin.fy : 0); out.pinFw = px(pin ? pin.fw : 0); out.pinFh = px(pin ? pin.fh : 0);
 out.pinText = st.pinText || ""; out.pinType = (e) => lbSet({ pinText: e.target.value });
-out.pinSave = (e) => { if (e && e.preventDefault) e.preventDefault(); if (!pin) return; const t = (st.pinText || "").trim(); if (!t) { lbSet({ cmtPin: null }); return; } lbSet({ cmtDrafts: drafts.concat([Object.assign({ t: t }, pin)]), cmtPin: null, pinText: "" }); };
+out.pinSave = (e) => { if (e && e.preventDefault) e.preventDefault(); if (!pin) return; const t = (st.pinText || "").trim(); if (!t) { lbSet({ cmtPin: null }); return; } lbSet({ cmtDrafts: drafts.concat([Object.assign({ t: t }, pin, {history:out.historyId})]), cmtPin: null, pinText: "" }); };
 out.qLeft = Math.max(0, QS.length - qAt); out.qBadgeOn = out.qLeft > 0; out.qHas = !!q; out.qNone = !q; out.qTitle = q ? q.t : "";
 out.qOpts = q ? q.o.concat(["Skip"]).map((l, i) => { const on = qSel === i; return { label: l, key: i === q.o.length ? "" : "ABCD".charAt(i), bg: on ? "rgba(240,143,176,0.25)" : "rgba(128,128,128,0.16)", ring: on ? "inset 0 0 0 1.5px #f08fb0" : "none", pressed: on ? "true" : "false", pick: () => lbSet({ qSel: i }) }; }) : [];
 const notes = st.notes || [];
@@ -1250,7 +1265,9 @@ const dd = (l) => (l || []).map((m) => Object.assign(fx(m), { parts: richText(m.
 out.msgs = dd(out.msgs);
 out.msgs.forEach((m,i,list) => {
   m.divider = list[i-1]?.day === m.day ? "" : m.day === td ? "Today" : m.label || m.day;
-}); out.ovMsgs = dd(out.ovMsgs); (out.cards || []).forEach((c) => { c.msgs = dd(c.msgs); }); }
+});
+out.chatDays = window.groupChatDays(out, st);
+out.ovMsgs = dd(out.ovMsgs); (out.cards || []).forEach((c) => { c.msgs = dd(c.msgs); }); }
 return out;
 }
 }

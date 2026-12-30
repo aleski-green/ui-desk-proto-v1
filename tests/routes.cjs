@@ -78,6 +78,20 @@ for(const f of fs.readdirSync('.').filter(n=>n.endsWith('dc.html'))){
  assert.equal(new Set(base.out.msgs.map(m=>m.day)).size,7)
  const dates=base.out.msgs.filter(m=>m.divider).map(m=>m.divider.split(',')[0])
  assert.deepEqual(dates,['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'])
+ assert.ok(base.out.chatDays.every(d=>d.messages.length===15))
+ const selectedDay=base.out.chatDays[2].date
+ location.hash=dmPath.replace('?','/comments?')+'&marker=510,310,420,290,600,1000&day='+selectedDay
+ navigate()
+ assert.equal(base.out.chatDays[2].marked,'yes')
+ assert.ok(location.hash.includes('day='+selectedDay))
+ base.out.pinType({target:{value:'Review Wednesday'}})
+ base.out.pinSave()
+ assert.equal(base.out.chatDays[2].pins.at(-1).text,'Review Wednesday')
+ assert.equal(base.out.chatDays[1].pins.length,0)
+ assert.equal(base.out.commentPins.length,0)
+ base.out.chatDays[2].pins.at(-1).del()
+ location.hash=dmPath
+ navigate()
  send('hello from n204')
  assert.equal(base.out.msgs.at(-1).divider,'Today')
  base.out.dms[0].go()

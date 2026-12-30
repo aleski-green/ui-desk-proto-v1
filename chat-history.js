@@ -119,3 +119,20 @@ window.relayHistory = ([agent, owner], formatDay, today = new Date()) => {
     }));
   });
 };
+
+// Keep the selection and its draft badges inside the scrolling history.
+window.groupChatDays = (out, state) => {
+  const days = [];
+  const pin = out.cmtOpen && state.cmtPin;
+  for (const message of out.msgs) {
+    if (message.divider) {
+      const date = message.day;
+      const pins = out.cmtRows.filter(row => row.day === date && row.history === out.historyId);
+      const selected = pin && pin.day === date && (!pin.history || pin.history === out.historyId);
+      days.push({date, label:message.divider, messages:[], pins,
+        active: !!selected, marked: out.cmtOpen && (selected || pins.length > 0) ? "yes" : "no"});
+    }
+    days.at(-1).messages.push(message);
+  }
+  return days;
+};

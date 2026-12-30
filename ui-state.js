@@ -61,7 +61,10 @@ function createUIState(board, component) {
     if (s.lb === "q" && s.qSel != null) q.set("choice",s.qSel);
     if (s.lb === "q" && s.noteAsk != null) q.set("confirm-note",s.noteAsk);
     if (s.lb === "c" && s.cmtAsk != null) q.set("confirm-comment",s.cmtAsk);
-    if (s.lb === "c" && s.cmtPin) q.set("marker",pinFields.map(k=>s.cmtPin[k]).join(","));
+    if (s.lb === "c" && s.cmtPin) {
+      q.set("marker",pinFields.map(k=>s.cmtPin[k]).join(","));
+      if (s.cmtPin.day) q.set("day",s.cmtPin.day);
+    }
     if (s.nav === "boards" && s.tbd?.[r.context]) {
       const layout = taskLayout(s.tbd[r.context]);
       if (layout !== taskLayout(r.seedTasks(r.context))) q.set("tasks",layout);
@@ -117,6 +120,7 @@ function createUIState(board, component) {
       const values = q.get("marker").split(",").map(Number);
       if (values.length===6 && values.every(v=>Number.isInteger(v) && Math.abs(v)<50000)) {
         s.cmtPin=Object.fromEntries(pinFields.map((k,i)=>[k,values[i]]));
+        if (/^[0-9]{2}-[A-Z][a-z]{2}-[0-9]{4}$/.test(q.get("day"))) s.cmtPin.day=q.get("day");
       }
     }
     if (s.nav === "boards") {
