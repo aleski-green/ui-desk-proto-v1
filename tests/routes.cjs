@@ -301,6 +301,7 @@ for(const f of fs.readdirSync('.').filter(n=>n.endsWith('dc.html'))){
  assert.equal(agent.out.boardFlex,'flex')
  assert.equal(agent.out.phoneDock,true)
  assert.equal(agent.out.phoneTabs.length,3)
+ assert.deepEqual(agent.out.phoneMore.map(n=>n.id),["files","apps"])
  assert.equal(agent.out.cols.length,3)
  assert.equal(agent.out.ttl.projs,'Projects')
  phoneMedia.matches=false

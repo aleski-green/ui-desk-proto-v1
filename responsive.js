@@ -51,7 +51,7 @@ window.phoneLayout = (component, state, out, self, allRows) => {
   out.phoneBack = () => set({...close, mobileList:true});
   out.phoneNotes = () => set({...close, ...self, mobileList:false, mobileSearch:false, mobileQuery:""});
   out.phoneTabs = out.nav.slice(0,3);
-  out.phoneMore = out.nav.slice(3);
+  out.phoneMore = ["files","apps"].map(id => out.nav.find(n => n.id === id));
   out.phoneMoreActive = out.phoneMore.some(n => n.selected);
   const select = n => set({...close, nav:n.id, mobileList:n.id==="inbox", mobileSearch:false, mobileQuery:""});
   out.nav.forEach(n => {
@@ -65,8 +65,6 @@ window.phoneLayout = (component, state, out, self, allRows) => {
   out.workspaces.forEach(w => {
     w.pick = () => set({...component._route.workspacePatch(w.id), ...close, mobileList:true, mobileQuery:"", mobileSearch:false});
   });
-  out.phoneSettings = () => set({...close, settings:true});
-  out.phoneDrafts = () => set({...close,lb:"c"});
   out.phoneMenu = () => set({...close, navOpen:!state.navOpen});
   out.phoneSearch = !!state.mobileSearch;
   out.phoneQuery = state.mobileQuery || "";

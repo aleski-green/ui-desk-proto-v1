@@ -9,7 +9,7 @@
 <script src="./sidebar.js?v=senders"></script>
 <script src="./mentions.js?v=5"></script>
 <link rel="stylesheet" href="./responsive.css?v=mobile2">
-<script src="./responsive.js?v=mobile2"></script>
+<script src="./responsive.js?v=menu3"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -234,10 +234,8 @@ body{margin:0}
 </div>
 <div class="phone-dock" data-visible="{{phoneDock}}">
 <sc-if value="{{navOpen}}" hint-placeholder-val="{{ false }}"><div class="phone-menu">
-<sc-for list="{{phoneMore}}" as="n" hint-placeholder-count="2"><button onClick="{{n.phonePick}}">{{n.title}}</button></sc-for>
 <button onClick="{{phoneNotes}}">Notes</button>
-<button onClick="{{phoneDrafts}}">Draft comments</button>
-<button onClick="{{phoneSettings}}">Account settings</button>
+<sc-for list="{{phoneMore}}" as="n" hint-placeholder-count="2"><button onClick="{{n.phonePick}}">{{n.title}}</button></sc-for>
 </div></sc-if>
 <sc-if value="{{phoneSearch}}" hint-placeholder-val="{{ false }}"><div class="phone-search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input type="search" placeholder="Search chats" aria-label="Search chats" value="{{phoneQuery}}" onChange="{{searchType}}"><button aria-label="Close search" onClick="{{searchEnd}}">×</button></div></sc-if>
 <button class="phone-more" aria-label="More sections" aria-expanded="{{navOpen}}" aria-pressed="{{phoneMoreActive}}" onClick="{{phoneMenu}}"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
