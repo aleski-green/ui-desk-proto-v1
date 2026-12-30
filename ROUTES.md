@@ -54,7 +54,7 @@ The top-left avatar opens the workspace switcher. Use `switcher=open` to link to
 
 ### Account settings
 
-The ellipsis below UG or MY opens Account settings with a locally saved account name and a read-only sample organization ID. Theme previews are on Profile. Append `/settings` after the current view, including any calendar date or folder path. [Open settings from Files](http://127.0.0.1:8765/#/files/all/threads/p2p-core/browse/files/specs/settings). Closing the pane returns to the underlying view.
+The ellipsis below UG or MY opens Account settings in the document viewer with a locally saved account name and a read-only sample organization ID. Profile uses the same viewer for the active identity. Closing it returns to self-chat. Theme previews are on the user profile. Append `/settings` after the current view, including any calendar date or folder path. [Open settings from Files](http://127.0.0.1:8765/#/files/all/threads/p2p-core/browse/files/specs/settings). Closing the pane returns to the underlying view.
 
 ### Section pins
 

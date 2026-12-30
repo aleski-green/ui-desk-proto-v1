@@ -242,6 +242,7 @@ window.workspacePicker = function (component, state, out) {
   const active = workspaces.find(w => w.id === current);
   out.workspaceLabel = active.name + ", switch workspace";
   out.workspaceCode = active.code;
+  out.workspaceName = active.name;
   out.workspaceOid = active.oid;
   out.accountName = state.accountNameDraft ?? active.name;
   out.renameAccount = event => component.setState({accountNameDraft:event.target.value});
@@ -256,12 +257,23 @@ window.workspacePicker = function (component, state, out) {
   return workspacePatch;
 };
 
-window.accountSettings = function (component, state, out) {
+window.accountViewer = function (component, state, out, profile) {
   out.settingsOn = !!state.settings;
   out.toggleSettings = () => component.setState({
-    settings:!state.settings, workspaceOpen:false, lb:null, ov:null,
+    settings:!state.settings, workspaceOpen:false, lb:null,
     headerPinned:false, headerHover:false, navOpen:false
   });
-  if (!out.settingsOn) return;
-  for (const pane of ["pfFlex","hdFlex","chatFlex","cardFlex","boardFlex","calFlex","flFlex"]) out[pane] = "none";
+  const settings = out.settingsOn;
+  out.fileViewer = !settings && !profile;
+  out.viewerLabel = settings ? "Account settings" : profile ? "Profile" : "Open item";
+  out.viewerCloseLabel = settings ? "Close account settings" : profile ? "Close profile" : "Close";
+  if (out.fileViewer) return;
+  // Settings can temporarily cover the profile without losing the selected identity.
+  Object.assign(out, {
+    ovOn:true, ovClose:settings ? out.toggleSettings : out.pfBack, ovChatFlex:"none",
+    ovSig:out.workspaceCode, ovCtx:out.workspaceName, ovName:out.viewerLabel, ovMeta:"",
+    ovIco:settings ? "M2 4h3m3 0h6M2 12h6m3 0h3M5 2v4h3V2zM8 10v4h3v-4z"
+      : "M5 5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M2 14a6 5 0 0 1 12 0z",
+    ovPages:[{settings, profile:!settings, title:out.viewerLabel, minH:"0", paras:[], foot:""}]
+  });
 };

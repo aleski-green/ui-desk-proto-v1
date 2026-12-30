@@ -101,7 +101,14 @@ for(const f of fs.readdirSync('.').filter(n=>n.endsWith('dc.html'))){
   profile.out.meRows.find(row=>row.name==='profile').pick()
   assert.equal(location.hash,'#/inbox/all/'+target+'/profile'+suffix)
   assert.equal(currentRows(profile.out)[0].chat.name,target.split('/')[1])
-  profile.out.pfBack()
+  assert.equal(profile.out.viewerLabel,'Profile')
+  assert(profile.out.ovOn && profile.out.ovPages[0].profile && !profile.out.fileViewer)
+  profile.out.toggleSettings()
+  assert.equal(profile.out.viewerLabel,'Account settings')
+  profile.out.ovClose()
+  assert.equal(profile.out.viewerLabel,'Profile')
+  profile.out.ovClose()
+  assert.equal(profile.out.ovOn,false)
   assert.equal(location.hash,'#/inbox/all/'+target+suffix)
   assert.equal(profile.out.headerLabel.marker,'(me)')
  }
@@ -144,11 +151,13 @@ for(const f of fs.readdirSync('.').filter(n=>n.endsWith('dc.html'))){
  test('inbox/members',o=>o.cardTitle==='@ Members')
  test('inbox/bots',o=>o.cardTitle===':: Bots')
  test('inbox/all/contacts/fatmah.alqaisi/settings?workspace=my',o=>o.settingsOn && o.peopleTitle==='Contacts')
- test('apps/bots/invoice-bot/browse/apps/settings',o=>o.settingsOn && o.flFlex==='none')
+ test('apps/bots/invoice-bot/browse/apps/settings',o=>o.settingsOn && o.ovOn && !o.fileViewer && o.ovChatFlex==='none')
  location.hash='#/files/all/threads/p2p-core/browse/files/specs'
  const settings=mount(), folder=location.hash
  settings.out.toggleSettings()
  assert.equal(location.hash,folder+'/settings')
+ assert.equal(settings.out.ovPages[0].settings,true)
+ assert.equal(settings.out.ovCtx,'Utana Group')
  assert.equal(settings.out.accountName,'Utana Group')
  const oid=settings.out.workspaceOid
  settings.out.finishRename({target:{value:'Test Group'}})
@@ -158,7 +167,8 @@ for(const f of fs.readdirSync('.').filter(n=>n.endsWith('dc.html'))){
  assert.equal(settings.out.workspaces[1].name,'Personal Corpora')
  assert.notEqual(settings.out.workspaces[1].oid,oid)
  assert.equal(settings.out.pfThemes.length,4)
- settings.out.toggleSettings()
+ settings.out.ovClose()
+ assert.equal(settings.out.ovOn,false)
  assert.equal(location.hash,folder)
  assert.equal(settings.out.flFlex,'flex')
  for(const c of base._route.chats) {
