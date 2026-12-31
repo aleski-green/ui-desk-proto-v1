@@ -28,7 +28,11 @@ window.chatIdentity = function (state, agents, component) {
     titles.set(key,value);
     try { localStorage.setItem(key,value); return true; } catch { return false; }
   }
-  const name = chat => alias(chat) || state.an?.[agent(chat.sig + chat.name)?.n]?.name || chat.name;
+  function handle(chat) {
+    const a = agent(chat.sig + chat.name);
+    return a ? state.an?.[a.n]?.name || a.name : chat.name;
+  }
+  const name = chat => alias(chat) || handle(chat);
   const label = chat => (chat.sig.endsWith("):") ? "@>" : chat.sig) + marker(chat.sig + chat.name) + name(chat);
   function direct(chat) {
     const target = chat.sig + chat.name;
@@ -37,7 +41,7 @@ window.chatIdentity = function (state, agents, component) {
     const pair = [sender,peer].sort();
     return { self: peer === sender, pair, id: pair.join("|"), draft: sender+"|"+peer };
   }
-  return {sender,marker,isSelf,label,direct,name,alias,rename};
+  return {sender,marker,isSelf,label,direct,name,handle,alias,rename,agent};
 };
 
 // Keep conversation identities independent of their sidebar labels and location.
@@ -297,7 +301,7 @@ window.chatSettings = function (component, state, out, chat, identity, contacts,
   out.memberHeading = dm ? "Participants" : "Members";
   out.memberCount = out.chatMembers.length;
   out.chatPrefix = chat.sig.endsWith("):") ? "@>" : chat.sig;
-  out.chatHandle = out.chatPrefix + chat.name;
+  out.chatHandle = out.chatPrefix + identity.handle(chat);
   const current = identity.name(chat);
   out.chatNameValue = state.chatNameDraft ?? current;
   out.chatSaveStatus = state.chatSaveStatus || "";
@@ -363,10 +367,3 @@ window.pingPicker = function(component, state, out, agents, identity) {
       notes:[],noteAsk:null,qFree:"",lb:null,pingOpen:false});
   };
 };
-
-// Sender IDs stay stable when an agent is renamed or changes its avatar.
-window.agentQuestions = [
-  {from:"n204", t:"When should we switch the relay?", o:["Today","Tomorrow"]},
-  {from:"n712", t:"Who owns the rollback decision?", o:["@haruto.kanzaki","@yuki.amane"]},
-  {from:"n38", t:"Ship the key exchange screen this week?", o:["Yes","No"]}
-];

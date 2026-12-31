@@ -80,7 +80,7 @@ header .name{overflow:hidden}.name.self{font-size:13px}.name.self .tag{font-size
 @container (max-width:334px){.name{font-size:13px}header:has(.name){gap:4px}}
 </style>
 <main><div class="intro"><h1>Utana Group <span style="color:#918f9d">/ Mobile</span></h1><small>GLASS DARK &nbsp; · &nbsp; 01</small></div><div class="grid"></div></main>
-<script src="chat-history.js?v=days"></script>
+<script src="chat-history.js?v=agents"></script>
 <script>
 const paths={
  in:'M4 13l2.5-8h11L20 13v6H4z M4 13h5l1 2.5h4l1-2.5h5',
@@ -92,22 +92,22 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'
 const btn=(k,label,act,cls='')=>'<button aria-label="'+label+'" class="icon '+cls+'" data-do="'+act+'">'+icon(k)+'</button>'
 const sections={in:'Inbox',ca:'Calendar',bo:'Board',ap:'Apps',fi:'Files'}
 const status='<div class="status">9:41<svg viewBox="0 0 60 15"><path stroke-width="3" d="M2 12v-1m4 1V8m4 4V5m4 7V2"/><path d="M21 5q7-6 14 0M24 8q4-4 8 0M27 11h2M42 3h15v9H42zM59 6v3"/><path stroke-width="5" d="M46 7.5h7"/></svg></div>'
-const groups=[['*','Pins',['@>|(in)(my)agent_n204','#|(ca)relay-ops','@|(in)hinata.mizuno']],['$','Projs',['onboarding-flow','design-system','relay-cutover','mobile-beta']],['#','Threads',['relay-ops','general','p2p-core','design-crit']],['@','Members',['(me)fatmah.alqaisi','@>|(my)agent_n712','@>|(my)agent_n204','@>|(my)agent_n38','haruto.kanzaki','yuki.amane']],['::','Bots',['invoice-bot','meeting-notes','standup-digest']]]
+const groups=[['*','Pins',['@>|(in)(my)agent_bildly','#|(ca)relay-ops','@|(in)hinata.mizuno']],['$','Projs',['onboarding-flow','design-system','relay-cutover','mobile-beta']],['#','Threads',['relay-ops','general','p2p-core','design-crit']],['@','Members',['(me)fatmah.alqaisi','@>|(my)agent_chifio','@>|(my)agent_bildly','@>|(my)agent_este','@>|(my)agent_curio','haruto.kanzaki','yuki.amane']],['::','Bots',['invoice-bot','meeting-notes','standup-digest']]]
 const tags=s=>s.replace(/^((?:\([^)]*\))+)/,'<span class="tag">$1</span>')
 const row=(s,n,last='')=>'<span class="sig">'+s+'</span><span class="grow">'+tags(n)+'</span>'+last
-const name='<span class="tag">@>(my)</span>agent_n204'
+const name='<span class="tag">@>(my)</span>agent_bildly'
 const actions=edit=>btn('hand',edit?'Exit day selection':'Select day',edit?'chat':'note',edit?'on':'')+'<button class="assistant" aria-label="AI assistant" aria-expanded="false" data-do="assistant">(•<i>ᴗ</i>•)<b>3</b></button>'
 const dock='<footer><nav>'+['in','ca','bo'].map(k=>btn(k,sections[k],k,k==='in'?'active':'')).join('')+btn('more','More','more')+'</nav><div class="search">'+btn('search','Search chats','search')+'<input class="grow" aria-label="Search chats" placeholder="Search chats" type="search">'+btn('close','Close search','cancel-search')+'</div></footer>'
 const inbox='<header><img alt="Fatmah" class="user" src="avatars/fatmah.jpg"><button class="org" data-do="workspace">UG</button><span class="grow"></span>'+actions(false)+'</header><div class="scroll">'+groups.map(([s,n,list],i)=>'<div class="group '+(!i?'pins':'')+'"><button class="row head" aria-expanded="true">'+row(s,n,icon('down'))+'</button><div>'+list.map(v=>{
 const [sig,label]=v.includes('|')?v.split('|'):[s,v]
-return '<button class="row item '+(v.includes('204')?'selected':'')+'">'+row(sig,label,['relay-cutover','design-crit'].includes(v)?'<i class="dot"></i>':'')+'</button>'
+return '<button class="row item '+(v.includes('agent_bildly')?'selected':'')+'">'+row(sig,label,['relay-cutover','design-crit'].includes(v)?'<i class="dot"></i>':'')+'</button>'
 }).join('')+'</div></div>').join('')+'<p class="empty" hidden role="status">No matching chats</p></div>'+dock
 const week=relayHistory(['A','F'],ms=>new Date(ms).toDateString())
 const selfName='<span class="tag">@(me)</span>fatmah.alqaisi'
 const msg=m=>'<div class="msg">'+(m.who==='A'?'<span class="kao">(・ω・)</span>':'<img alt="" src="avatars/fatmah.jpg">')+'<div class="grow"><div class="who"><span>'+(m.who==='A'?name:selfName)+'</span><time>'+m.time+'</time></div>'+m.text.replace(/(?:@|#|\$|::)[\w.-]+/g,'<em>$&</em>')+'</div></div>'
 const chatHead=edit=>'<header>'+btn('back','Back',edit?'chat':'inbox')+'<div class="grow name">'+name+'</div>'+(edit?'':'<button data-do="sections" class="section">in '+icon('down')+'</button>')+actions(edit)+'</header>'
 const day=i=>'<button class="day" data-date="'+i+'">'+week[i*15].label+'</button>'
-const chat=chatHead(false)+'<div class="scroll" id="history">'+week.map((m,i)=>(i%15===0?day(i/15):'')+msg(m)).join('')+'</div><form class="composer"><button type="button" aria-label="Attach" class="icon">'+icon('plus')+'</button><input aria-label="Message" class="grow" placeholder="Message @>agent_n204">'+icon('mic')+'<button aria-label="Send" class="send">'+icon('send')+'</button></form>'
+const chat=chatHead(false)+'<div class="scroll" id="history">'+week.map((m,i)=>(i%15===0?day(i/15):'')+msg(m)).join('')+'</div><form class="composer"><button type="button" aria-label="Attach" class="icon">'+icon('plus')+'</button><input aria-label="Message" class="grow" placeholder="Message @>agent_bildly">'+icon('mic')+'<button aria-label="Send" class="send">'+icon('send')+'</button></form>'
 const note=chatHead(true)+'<div class="scroll chosen-list"></div><form class="sheet"><div class="handle"></div><div class="flex"><h2 class="grow">Comment on day</h2><button type="button" aria-label="Close" data-do="chat">'+icon('close')+'</button></div><p></p><textarea aria-label="Day comment" placeholder="Add a note for this day…"></textarea><button class="pink">Save draft</button></form>'
 const screens=[['Inbox',inbox,'Search chats or check the assistant’s questions.'],['Chat',chat,'Tap a date to select the day, or use the hand to select the latest day.'],['Day selection',note,'Review the highlighted messages and save a comment in the bottom sheet.']]
 const grid=document.querySelector('.grid')
@@ -121,13 +121,13 @@ function openChat(self){
  if(self!==selfChat){
    unsent.set(selfChat,input.value)
    input.value=unsent.get(self)||''
-   input.placeholder=self?'Message yourself':'Message @>agent_n204'
+   input.placeholder=self?'Message yourself':'Message @>agent_bildly'
    const previous=[...historyEl.childNodes]
    historyEl.replaceChildren(...noteHistory.childNodes)
    noteHistory.replaceChildren(...previous)
    selfChat=self
    for(const title of grid.querySelectorAll('header .name')){title.innerHTML=self?selfName:name;title.classList.toggle('self',self)}
-   for(const item of grid.querySelectorAll('.item'))item.classList.toggle('selected',item.textContent.includes(self?'fatmah.alqaisi':'agent_n204'))
+   for(const item of grid.querySelectorAll('.item'))item.classList.toggle('selected',item.textContent.includes(self?'fatmah.alqaisi':'agent_bildly'))
    choose(self?'self':6)
  }
  setSection('in')
@@ -163,11 +163,7 @@ function show(id){
 function toast(el,text){
  const t=document.createElement('div');t.className='toast';t.textContent=text;el.closest('.phone').append(t);setTimeout(()=>t.remove(),1700)
 }
-const questions=[
- ['When should we switch the relay?','Today','Tomorrow'],
- ['Who owns the rollback decision?','@haruto.kanzaki','@yuki.amane'],
- ['Ship the key exchange screen this week?','Yes','No']
-]
+const questions=agentQuestions.map(q=>[q.t,...q.o])
 function ask(assistant){
  const panel=document.createElement('div')
  panel.className='pop assistant-panel'
@@ -216,7 +212,7 @@ grid.onclick=e=>{
  else if(act==='chat'||act==='inbox')show(act)
  else if(b.classList.contains('item')){
  if(b.textContent.includes('fatmah.alqaisi'))openChat(true)
- else if(b.textContent.includes('agent_n204'))openChat(false)
+ else if(b.textContent.includes('agent_bildly'))openChat(false)
  else toast(b,b.textContent.trim()+' · Preview only')
  }else if(act==='sections'){
  const pop=document.createElement('div');pop.className='pop'

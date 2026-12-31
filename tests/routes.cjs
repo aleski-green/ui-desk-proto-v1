@@ -53,8 +53,8 @@ for(const id of ['GlassDark','Glass','MainDark','Main']){
  assert.equal(location.hash,'#/inbox/all/threads/p2p-core')
  location.hash='#/inbox/all/anons/anon_n712?identity=n204&seen=n204'
  navigate()
- assert.equal(location.hash,'#/inbox/all/agents/agent_n712?identity=n204&seen=n204')
- assert.equal(base.out.headerLabel.name,'agent_n712')
+ assert.equal(location.hash,'#/inbox/all/agents/agent_chifio?identity=n204&seen=n204')
+ assert.equal(base.out.headerLabel.name,'agent_chifio')
  assert.equal(base.out.headerLabel.marker,'(peer)')
  location.hash='#'+id+'/files/all/threads/p2p-core/browse/attachments'
  navigate()
@@ -85,7 +85,7 @@ for(const id of ['GlassDark','Glass','MainDark','Main']){
  navigate()
  assert.equal(base.out.headerLabel.marker,'(my)')
  assert.equal(base.out.dms[0].my,'(me)')
- assert.equal(base.out.dms[0].name,'agent_n204')
+ assert.equal(base.out.dms[0].display,'agent_bildly')
  assert.equal(base.out.dms[1].me,'(my)')
  assert.equal(base.out.dms[2].my,'(peer)')
  assert.deepEqual([...new Set(base.out.msgs.map(m=>m.marker))],['(me)','(my)'])
@@ -117,6 +117,7 @@ for(const id of ['GlassDark','Glass','MainDark','Main']){
  assert.deepEqual(base.out.msgs.map(m=>m.text),['private reminder'])
  location.hash='#/inbox/all/agents/agent_n204'
  navigate()
+ assert.equal(location.hash,'#/inbox/all/agents/agent_bildly')
  assert.equal(base.out.msgs.at(-1).text,'hello from n204')
  assert.equal(base.out.msgs.at(-1).marker,'(my)')
  assert(!base.out.msgs.some(m=>m.text==='private reminder'))
@@ -127,11 +128,32 @@ for(const id of ['GlassDark','Glass','MainDark','Main']){
  assert.equal(base.out.msgs.at(-1).marker,'(my)')
  location.hash='#/inbox/all/threads/p2p-core'
  navigate()
+ const names={agent_n712:'agent_chifio',agent_n204:'agent_bildly',agent_n38:'agent_este',agent_n561:'agent_curio'}
+ const topics=['handoff','message ID','duplicate','interviews']
+ for(const [i,[key,name]] of Object.entries(names).entries()){
+  assert.deepEqual(suggestions('@>'+name.slice(6)),['@>'+name])
+  const path='all/agents/'+name
+  test('inbox/'+path,o=>o.headerLabel.name===name && o.composerPh.endsWith(name) &&
+    o.msgs.some(m=>m.name===name && m.text.includes(topics[i])))
+  test('board/'+path,o=>o.boardName===name && o.cols[0].items[0].text===myAgents[i].tasks[0])
+  test('inbox/'+path+'/profile?identity='+key.slice(6),o=>o.pfAnName===name && o.pfAnNote.length>30)
+  test('inbox/'+path+'/chat-settings',o=>o.chatHandle==='@>'+name && o.chatMembers.some(p=>p.name===name))
+ }
  const currentRows=o=>[...o.threads,...o.dms,...o.pinsShown,...o.sapps,...o.projs].filter(r=>r.current==='true')
+ for(const a of myAgents) for(const b of myAgents.filter(b=>b.n>a.n)){
+  const exchange = (from,to) => {
+   location.hash='#/inbox/all/agents/'+to.name+'?identity='+from.n
+   const msgs=mount().out.msgs
+   assert.equal(msgs.length,3)
+   assert.deepEqual([...new Set(msgs.map(m=>m.name))],[a.name,b.name])
+   return msgs.map(m=>m.text)
+  }
+  assert.deepEqual(exchange(a,b),exchange(b,a))
+ }
  test('inbox/all/members/yuki.amane',o=>currentRows(o).length===1 && currentRows(o)[0].nick==='yuki.amane')
  test('inbox/all/bots/invoice-bot',o=>currentRows(o).length===2 && currentRows(o).every(r=>r.name==='invoice-bot'))
  test('inbox/threads',o=>!currentRows(o).length)
- for(const [suffix,target] of [['','members/fatmah.alqaisi'],['?identity=n204','agents/agent_n204']]){
+ for(const [suffix,target] of [['','members/fatmah.alqaisi'],['?identity=n204','agents/agent_bildly']]){
   location.hash='#/inbox/all/members/yuki.amane'+suffix
   let profile=mount()
   assert.equal(refreshes.length,0)
@@ -145,7 +167,7 @@ for(const id of ['GlassDark','Glass','MainDark','Main']){
   assert.equal(location.search,'')
   assert.equal(transfers.size,0)
   assert.equal(refreshes.length,0)
-  assert.equal(currentRows(profile.out)[0].chat.name,target.split('/')[1])
+  assert.equal(currentRows(profile.out)[0].display,target.split('/')[1])
   assert.equal(profile.out.viewerLabel,'Profile')
   assert(profile.out.ovOn && profile.out.ovPages[0].profile && !profile.out.fileViewer)
   profile.out.toggleSettings()
@@ -219,7 +241,7 @@ for(const id of ['GlassDark','Glass','MainDark','Main']){
  assert.equal(settings.out.flFlex,'flex')
  test('inbox/all/threads/p2p-core/chat-settings',o=>o.memberHeading==='Members' && o.memberCount===6 && o.chatMembers.some(m=>m.name==='agent_n13'))
  test('inbox/all/members/yuki.amane/chat-settings',o=>o.memberHeading==='Participants' && o.memberCount===2 && o.chatMembers.every(m=>['You','Member'].includes(m.role)))
- test('inbox/all/agents/agent_n204/chat-settings?identity=n204',o=>o.memberCount===1 && o.chatMembers[0].role==='You')
+ test('inbox/all/agents/agent_bildly/chat-settings?identity=n204',o=>o.memberCount===1 && o.chatMembers[0].role==='You')
  const botURL='#/inbox/all/bots/release-notes'
  location.hash=botURL+'?workspace=my'
  const bot=mount()
@@ -246,7 +268,7 @@ for(const id of ['GlassDark','Glass','MainDark','Main']){
  assert.equal(bot.out.sapps.find(t=>t.name==='release-notes').display,'release-notes')
  for(const c of base._route.chats) {
   const k={'#':'threads','@':'members','$':'projects','::':'bots'}[c.sig]||'agents'
-  test('inbox/all/'+k+'/'+encodeURIComponent(c.name),(o,s)=>s.chat.name===c.name)
+  test('inbox/all/'+k+'/'+encodeURIComponent(names[c.name]||c.name),(o,s)=>s.chat.name===c.name)
  }
  for(const section of ['projects','bots','pins','threads','members']) test('inbox/'+section,(o,s)=>s.peek)
  test('inbox/bots/invoice-bot',(o,s)=>!o.controls.sapps&&s.chat.sig==='::')
@@ -259,16 +281,16 @@ for(const id of ['GlassDark','Glass','MainDark','Main']){
  location.hash='#/inbox/'+root+'/notes?question=4&ping=n13'
  const ping=mount()
  assert.equal(ping.out.pingName,'agent')
- assert.deepEqual(ping.out.pingAgents.map(a=>a.name),['agent_n712','agent_n204','agent_n38','agent_n561'])
+ assert.deepEqual(ping.out.pingAgents.map(a=>a.name),['agent_chifio','agent_bildly','agent_este','agent_curio'])
  ping.out.pingToggle()
  ping.out.pingAgents[1].pick()
  assert.equal(ping.out.pingOpen,false)
- assert.equal(ping.out.pingName,'agent_n204')
+ assert.equal(ping.out.pingName,'agent_bildly')
  assert(location.hash.endsWith('question=4&ping=n204'))
  const emptyPing=mount()
  assert.equal(emptyPing.out.pingAction,'open chat')
  emptyPing.out.noteSend()
- assert.equal(location.hash,'#/inbox/all/agents/agent_n204')
+ assert.equal(location.hash,'#/inbox/all/agents/agent_bildly')
  assert.equal(emptyPing.state.lb,null)
  assert.equal(emptyPing.state.sent,undefined)
  location.hash='#/inbox/'+root+'/notes?question=4&ping=n204'
@@ -278,13 +300,13 @@ for(const id of ['GlassDark','Glass','MainDark','Main']){
  queued.out.qSend()
  assert.equal(queued.out.pingChat,false)
  queued.out.noteSend()
- queued.out.dms.find(r=>r.name==='agent_n204').go()
+ queued.out.dms.find(r=>r.display==='agent_bildly').go()
  assert.equal(queued.out.msgs.at(-1).text,'Test ping')
- test('inbox/'+root+'/notes',o=>o.qAgent==='agent_n204'&&o.qMarker==='(my)')
- test('inbox/'+root+'/notes?question=3&choice=2',o=>o.qAgent==='agent_n38'&&o.qFace==='(＾▽＾)'&&o.qOpts[2].pressed==='true')
- test('inbox/'+root+'/notes?question=2&choice=1',(o,s)=>o.qOpen&&s.qSel===1&&o.qAgent==="agent_n712")
+ test('inbox/'+root+'/notes',o=>o.qAgent==='agent_bildly'&&o.qMarker==='(my)')
+ test('inbox/'+root+'/notes?question=3&choice=2',o=>o.qAgent==='agent_este'&&o.qFace==='(＾▽＾)'&&o.qOpts[2].pressed==='true')
+ test('inbox/'+root+'/notes?question=2&choice=1',(o,s)=>o.qOpen&&s.qSel===1&&o.qAgent==="agent_chifio")
  test('inbox/'+root+'/comments?confirm-comment=0',(o,s)=>o.cmtRows[0].asking)
- test('inbox/all/agents/agent_n712/profile?identity=n712&avatar.n712=3',(o,s)=>o.pfAgent&&o.pfKaos[3].pressed==="true")
+ test('inbox/all/agents/agent_chifio/profile?identity=n712&avatar.n712=3',(o,s)=>o.pfAgent&&o.pfKaos[3].pressed==="true")
  test('inbox/'+root+'?pins=%40fatmah.alqaisi&muted=%23general&archived=%23relay-ops',(o,s)=>o.pinsShown[0].marker==='(me)'&&o.threads[0].muted)
  for(const view of ['day','month','year','week'])test('calendar/'+root+'/date/'+view+'/2026-12-30',(o,s)=>s.calView===view)
  test('calendar/'+root+'/date/day/2026-12-30?slot=t%7C2026-12-30%7C12',(o,s)=>s.calNew.start===12)
@@ -311,14 +333,14 @@ for(const id of ['GlassDark','Glass','MainDark','Main']){
  assert(location.hash.endsWith('?pane=list'))
  mobile.setState({mobileSearch:true})
  assert(location.hash.endsWith('?pane=search'))
- mobile.out.searchType({target:{value:'N204'}})
+ mobile.out.searchType({target:{value:'BILDLY'}})
  assert.equal(mobile.out.dms.length,1)
  const visible=mobile.out.groups.filter(g=>g.visible)
  assert.deepEqual(visible.map(g=>g.title),['Members'])
  assert.equal(visible[0].rows,mobile.out.dms)
- assert(!location.hash.includes('N204'))
+ assert(!location.hash.includes('BILDLY'))
  mobile.out.dms[0].go()
- assert.equal(location.hash,'#/inbox/all/agents/agent_n204')
+ assert.equal(location.hash,'#/inbox/all/agents/agent_bildly')
  assert.equal(mobile.out.phonePane,'detail')
  assert.equal(mobile.out.phoneDock,false)
  assert.equal(mobile.out.msgs.length,105)
@@ -330,18 +352,18 @@ for(const id of ['GlassDark','Glass','MainDark','Main']){
  assert.equal(mobile.out.headerLabel.marker,'(me)')
  assert.equal(mobile.out.msgs.length,0)
  mobile.out.phoneBack()
- mobile.out.dms.find(r=>r.name==='agent_n204').go()
+ mobile.out.dms.find(r=>r.display==='agent_bildly').go()
  phoneMedia.matches=false
  mobile.setState({})
  assert.equal(mobile.out.phone,undefined)
  assert.equal(mobile.out.msgs.at(-1).text,'Cross-device layout check')
  phoneMedia.matches=true
- location.hash='#/inbox/all/agents/agent_n712?identity=n204'
+ location.hash='#/inbox/all/agents/agent_chifio?identity=n204'
  const agent=mount()
  assert.equal(agent.out.phonePane,'detail')
  agent.out.phoneBack()
  agent.out.phoneNotes()
- assert.equal(agent.out.headerLabel.name,'agent_n204')
+ assert.equal(agent.out.headerLabel.name,'agent_bildly')
  assert.equal(agent.out.headerLabel.marker,'(me)')
  agent.out.phoneBack()
  agent.out.workspaces.find(w=>w.id==='my').pick()

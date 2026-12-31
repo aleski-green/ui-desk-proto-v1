@@ -5,13 +5,13 @@
 <title>Sapiens4 Messenger</title>
 <link rel="stylesheet" href="./sidebar.css?v=chat-settings">
 <script src="./files.js?v=workspace"></script>
-<script src="./chat-history.js?v=days"></script>
-<script src="./sidebar.js?v=chat-settings"></script>
+<script src="./chat-history.js?v=agents"></script>
+<script src="./sidebar.js?v=agents"></script>
 <script src="./mentions.js?v=5"></script>
 <link rel="stylesheet" href="./responsive.css?v=gradient">
 <script src="./responsive.js?v=gradient"></script>
 <link rel="stylesheet" href="./board.css">
-<script src="./board.js?v=chat-settings"></script>
+<script src="./board.js?v=agents"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -528,7 +528,7 @@
 
 <div style="height: 56px; flex: none; box-sizing: border-box; border-radius: 28px; padding: 0 8px; display: {{chatFlex}}; align-items: center; gap: 12px; background: var(--control); box-shadow: var(--control-shadow)">
 <button type="button" aria-label="Attach" style="width: 40px; height: 40px; flex: none; border: 0; border-radius: 20px; display: flex; align-items: center; justify-content: center; background: var(--action); color: var(--ink)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 3v10M3 8h10"></path></svg></button>
-<form onSubmit="{{composerSend}}" style="flex: 1; min-width: 0; height: 100%; margin: 0; display: flex"><input data-ui="field-composerType" type="text" value="{{composerDraft}}" onChange="{{composerType}}" placeholder="{{composerPh}}" aria-label="{{composerPh}}" style="flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: none; background: transparent; color: inherit; font: 400 15px 'DM Sans', system-ui, sans-serif"></form>
+<form onSubmit="{{composerSend}}" style="flex: 1; min-width: 0; height: 100%; margin: 0; display: flex"><input data-ui="field-composerType" type="text" value="{{composerDraft}}" onChange="{{composerType}}" placeholder="{{composerPh}}" aria-label="{{composerLabel}}" style="flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: none; background: transparent; color: inherit; font: 400 15px 'DM Sans', system-ui, sans-serif"></form>
 <button type="button" aria-label="Record a voice message" style="width: 40px; height: 40px; flex: none; margin-right: -4px; border: 0; border-radius: 20px; display: flex; align-items: center; justify-content: center; background: var(--action); color: var(--ink)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3z M6 11.5a6 6 0 0 0 12 0 M12 17.5V21"></path></svg></button>
 <button type="button" class="pk" onClick="{{composerSend}}" aria-label="Send" style="width: 40px; height: 40px; flex: none; border: 0; border-radius: 20px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"></path></svg></button>
 </div>

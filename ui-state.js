@@ -3,7 +3,7 @@ function createUIState(board, component) {
   const doc = board.contentDocument;
   const catalog = new Map(component._route.chats.map(chat => [chat.sig + chat.name, chat]));
   const sections = component._route.sections;
-  const agents = ["n712","n204","n38","n561"];
+  const agents = component._route.agents.map(a => a.n);
   const getId = chat => chat.sig + chat.name;
   const account = "@fatmah.alqaisi";
   const ids = text => [...new Set((text || "").split(",").filter(id => catalog.has(id)))];

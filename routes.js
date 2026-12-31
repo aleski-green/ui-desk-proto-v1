@@ -39,7 +39,8 @@
     const q = new URLSearchParams();
     if (!group || s.peek === false) {
       if (kind(r.chat) !== group) path.push(kind(r.chat));
-      path.push(r.chat.name);
+      const agent = kind(r.chat) === "agents" && r.agents.find(a => "agent_"+a.n === r.chat.name);
+      path.push(agent?.name || r.chat.name);
     }
     const groupLabel = name => name === "dms" ? (s.workspace === "my" ? "contacts" : "members") : name === "sapps" ? "bots" : name;
     path[1] = groupLabel(path[1]);
@@ -103,7 +104,9 @@
     if (sec || parts[0] === "all") parts.shift();
     parts[0] = groupKey(parts[0]);
     const category = [...Object.values(kinds),"agents"].includes(parts[0]) ? parts.shift() : groups[sec];
-    const chat = Array.from(ui.catalog.values()).find(x => kind(x) === category && x.name === parts[0]);
+    const agent = category === "agents" && r.agents.find(a => a.name === parts[0]);
+    const chatName = agent ? "agent_"+agent.n : parts[0];
+    const chat = Array.from(ui.catalog.values()).find(x => kind(x) === category && x.name === chatName);
     if (chat) parts.shift();
     const state = {
       ...savedState, workspace, workspaceOpen:q.get("switcher")==="open",
@@ -245,7 +248,7 @@
     if (id !== active) {
       component = null;
       active = id;
-      board.contentWindow.location.replace("Board.dc.html?theme="+id+"&v=chat-settings" + (refreshId ? "&_refresh="+encodeURIComponent(refreshId) : ""));
+      board.contentWindow.location.replace("Board.dc.html?theme="+id+"&v=agents" + (refreshId ? "&_refresh="+encodeURIComponent(refreshId) : ""));
     } else if (component) {
       ui.close();
       replacing = true;

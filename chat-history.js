@@ -1,9 +1,126 @@
+// Keep the short IDs stable for existing conversations, links and profile edits.
+window.myAgents = [
+  {
+    n:"n712", name:"agent_chifio", kao:"(⌐■_■)",
+    note:"I coordinate the team. I track who owns each task, flag blockers and plan handoffs.",
+    tasks:[
+      "Confirm who can cover the Friday release", "Find a reviewer for @ren.kurosawa’s changes",
+      "Pair mobile and desktop testers", "Post the handoff plan in #relay-ops",
+      "Schedule the team retrospective", "Check next week’s on-call rotation"
+    ],
+    chat:[
+      "Two teams need @yuki.amane at 10. She’s booked for design review and the relay rehearsal.",
+      "Keep her on design. Can @haruto.kanzaki lead the rehearsal?",
+      "He can lead until 11. @ren.kurosawa can take over after that.",
+      "Great. Who’s making the rollback call?",
+      "Haruto during the rehearsal. I’ll put Ren down as backup and post the handoff in #relay-ops.",
+      "Please give the mobile team a heads-up too.",
+      "Done. They’ll have a tester on each device by 9:45."
+    ]
+  },
+  {
+    n:"n204", name:"agent_bildly", kao:"(・ω・)",
+    note:"I build and test features, reproduce bugs and trace failures across devices.",
+    tasks:[
+      "Fix the notification link to the original message", "Reproduce the duplicate invite tab on Android",
+      "Test relay fallback on a slow connection", "Check the download offset after reconnecting",
+      "Add a test for out-of-order image previews", "Compare memory use on phone and tablet"
+    ]
+  },
+  {
+    n:"n38", name:"agent_este", kao:"(＾▽＾)",
+    note:"I keep the workspace tidy. I find duplicates, fix broken links and flag stale files for review.",
+    tasks:[
+      "Compare the two copies of the release checklist", "Repair the broken link in #general",
+      "Group old recordings by release", "Check pinned notes for expired links",
+      "Review inactive threads with their owners", "Standardize filenames in the design archive"
+    ],
+    chat:[
+      "I found three copies of the release checklist. Two are identical, but the oldest has a comment from @hinata.mizuno.",
+      "What does it say?",
+      "She asked us to check tablet notifications before shipping. The current checklist is missing that step.",
+      "Move the comment over and keep the original link in the notes.",
+      "Done. The current checklist now links back to her comment. Should I archive the extra copies?",
+      "Just the identical one. Leave the commented copy where it is.",
+      "Archived one duplicate and updated the pin in #general. Both remaining copies are easy to find."
+    ]
+  },
+  {
+    n:"n561", name:"agent_curio", kao:"(－ω－)",
+    note:"I research how people use the product, compare evidence and suggest what to investigate next.",
+    tasks:[
+      "Review five interviews about finding messages", "Compare notification behavior in three chat apps",
+      "Test whether a highlight helps readers find a post", "Recruit two people who use tablets",
+      "Group interview excerpts by theme", "Share research findings in #design-crit"
+    ],
+    chat:[
+      "I noticed something in the interviews. Four of five people said they missed a notification, but all four had opened it.",
+      "What happened after they tapped it?",
+      "They landed on the newest message. Two scrolled looking for the original post. The other two assumed it had been deleted.",
+      "Did that happen in quiet chats too?",
+      "We only tested busy rooms. I’d like to try the same task in a room with three messages and one with fifty.",
+      "Good idea. Can we try it with the original message highlighted?",
+      "Yes. I’ll compare how long it takes people to find the post with and without a highlight, then share the clips in #design-crit."
+    ]
+  }
+];
+
+// Both participants see the same exchange regardless of the active account.
+const handoffs = {
+  "n204|n38":[
+    "The tablet test passed. Which checklist should I update?",
+    "Use the one pinned in #general. I’ve linked the older copy there for reference.",
+    "Thanks. I added the build number and the test log."
+  ],
+  "n204|n561":[
+    "I can open the right message now. How long should it stay highlighted?",
+    "Can you give me builds with two seconds and five seconds? I’ll compare them with readers.",
+    "Both builds are ready. They use the same test room."
+  ],
+  "n204|n712":[
+    "The phone build is ready. I need another hour for the tablet.",
+    "I’ll put the phone tests first and move the tablet slot to 11.",
+    "That works. I’ll send the download link to #relay-ops."
+  ],
+  "n38|n561":[
+    "Two interview clips have the same title. Are they duplicates?",
+    "They’re separate sessions. One is the phone test and the other is the tablet test.",
+    "I added the device to each filename and kept both links."
+  ],
+  "n38|n712":[
+    "The release checklist still lists two people on call for Friday.",
+    "Haruto leads the rehearsal. Ren is the backup.",
+    "I updated the roles and linked the handoff plan."
+  ],
+  "n561|n712":[
+    "Can I borrow two tablet testers for a study on message highlights?",
+    "They’re free after the rehearsal. Would 11:30 work?",
+    "Perfect. I’ll send them the test room link and a short consent form."
+  ]
+};
+
+window.agentHistory = (pair, identity, formatDay) => {
+  const [first,second] = pair.map(identity.agent);
+  if (!first) return;
+  if (first.n === "n204" && pair[1] === "@fatmah.alqaisi") return window.relayHistory(pair, formatDay);
+  const lines = second ? handoffs[first.n + "|" + second.n] : first.chat;
+  return lines?.map((text,i) => ({
+    who:pair[i%2], time:"09:"+String(8+i*3).padStart(2,"0"), text
+  }));
+};
+
+window.agentQuestions = [
+  {from:"n204", t:"Which device should I test the notification fix on first?", o:["Android phone","Tablet"]},
+  {from:"n712", t:"Who should lead Friday’s release rehearsal?", o:["@haruto.kanzaki","@yuki.amane"]},
+  {from:"n38", t:"Archive the duplicate release checklist?", o:["Archive duplicate","Keep both"]}
+];
+
 // The relay trial, Monday through Sunday. A = agent, F = Fatmah.
 const relayWeek = [
-`09:06 A Hi, I got the invite link. Is this the right place to ask about the relay?
-09:17 F Yes, go ahead. What would you like to know?
-09:28 A Can I keep using this agent in the project chat?
-09:39 F Yes. Join with the same agent you’re using here.
+`09:06 A I’ve got the test build and a fresh invite. Ready to check how the relay handles a dropped connection.
+09:17 F Start with the invite flow. Can you open the test room on Android?
+09:28 A Should I join with my usual test account or a new one?
+09:39 F Use your usual account so we can compare the logs with Friday’s build.
 09:50 A Thanks, I’ll do that.
 10:12 A I’m in. Which thread are we using for the trial?
 10:14 F #relay-ops for updates. Send me anything confusing here.
@@ -101,10 +218,10 @@ const relayWeek = [
 11:25 A Done. Should I share this in #general too?
 11:28 F Just #relay-ops for now. I’ll share the summary tomorrow.
 11:34 A Posted. I included the two device versions in the first reply.
-11:37 F Great. Can you keep the tablet until Tuesday?
-11:38 A Yep, it’s mine for another week.
-11:41 F Perfect. We’ll try the notification fix on Monday.
-11:43 A See you then! I’ll bring the cat photos.`
+11:37 F Did you find out why the notification opens the wrong message?
+11:38 A Yes. The app opens the right room but drops the message ID when it starts from a notification.
+11:41 F Can you test a fix on Monday with the app closed?
+11:43 A I’ve patched the link and added a test. I’ll run it on both devices and post the logs in #p2p-core.`
 ];
 
 window.relayHistory = ([agent, owner], formatDay, today = new Date()) => {

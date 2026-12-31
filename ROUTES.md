@@ -12,7 +12,7 @@ Open the prototype through [the local server](http://127.0.0.1:8765/). Copy the 
 | Confirmation only | [Archive prompt](http://127.0.0.1:8765/#/inbox/bots/invoice-bot?confirm-archive=sapps%2Finvoice-bot) |
 | Nested project | [iOS UI with both parents expanded](http://127.0.0.1:8765/#/inbox/all/projects/ios-ui?expand=design-system&expand=design-mobile) |
 | Member chat | [Your account](http://127.0.0.1:8765/#/inbox/members/fatmah.alqaisi) |
-| Agent chat | [Agent n13](http://127.0.0.1:8765/#/inbox/members/agents/agent_n13) |
+| Agent chat | [agent_bildly](http://127.0.0.1:8765/#/inbox/all/agents/agent_bildly) |
 | Calendar | [Week view](http://127.0.0.1:8765/#/calendar/all/threads/p2p-core/date/week/2026-12-30) |
 | Board | [First ASAP task in edit mode](http://127.0.0.1:8765/#/board/bots/invoice-bot?edit=asap-0) |
 | Files | [files](http://127.0.0.1:8765/#/files/all/threads/p2p-core/browse/files) · [notes](http://127.0.0.1:8765/#/files/all/threads/p2p-core/browse/notes) · [my files](http://127.0.0.1:8765/#/files/all/threads/p2p-core/browse/my-files) · [my notes](http://127.0.0.1:8765/#/files/all/threads/p2p-core/browse/my-notes) |
@@ -48,6 +48,17 @@ The query follows the path inside the hash. Copy generated values for identifier
 | Command picker | `commands`, `option` |
 
 A confirmation link opens a prompt and never submits it. URLs contain visible identifiers and UI choices. Hover effects, pointer position, animations and text entry are excluded. This prototype has no shared data store. New messages, uploads, typed edits and newly created records are local to the loaded page. A link cannot recreate that content after reload or in another browser.
+
+### Personal agents
+
+| Chat | Role | Stable ID |
+| --- | --- | --- |
+| [agent_chifio](http://127.0.0.1:8765/#/inbox/all/agents/agent_chifio) | Team coordination | `n712` |
+| [agent_bildly](http://127.0.0.1:8765/#/inbox/all/agents/agent_bildly) | Engineering and testing | `n204` |
+| [agent_este](http://127.0.0.1:8765/#/inbox/all/agents/agent_este) | Workspace cleanup | `n38` |
+| [agent_curio](http://127.0.0.1:8765/#/inbox/all/agents/agent_curio) | Research | `n561` |
+
+Older paths such as `/agents/agent_n204` still open the same conversation. Query parameters such as `identity`, `ping` and `seen` keep the stable IDs.
 
 ### Workspaces
 

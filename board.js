@@ -148,7 +148,10 @@ for (const k of ["favs", "projs", "threads", "dms", "sapps"]) {
 }
 const slug = (s) => s === "Fatmah AQ" ? "fatmah.alqaisi" : s.toLowerCase().split(" ").join(".");
 out.pins.forEach((p) => { if (p.sig === "@") p.name = slug(p.name); });
-const agentNo = { "7f3a": "n13", "c21e": "n27" }; const MYA = [{ n: "n712", kao: "(⌐■_■)" }, { n: "n204", kao: "(・ω・)" }, { n: "n38", kao: "(＾▽＾)" }, { n: "n561", kao: "(－ω－)" }], agentEv = st.agentEv || { n204: 2 }; const anS = st.an || {}, anOf = (a) => Object.assign({ kao: a.kao, name: "agent_" + a.n, note: "" }, anS[a.n]);
+const agentNo = { "7f3a": "n13", "c21e": "n27" };
+const MYA = window.myAgents;
+const agentEv = st.agentEv || { n204: 2 }, anS = st.an || {};
+const anOf = a => ({...a, ...anS[a.n]});
 const identity = window.chatIdentity(st, MYA, this);
 const sender = identity.sender;
 const sidebar = window.chatSidebar(this, st, out.pins, dark, identity, out.nav);
@@ -212,7 +215,7 @@ return shutA ? acc : acc.concat(children);
 out.unreadAll = [
   ...mk(out.projs, "$"), ...mk(out.threads, "#"),
   ...mk(dmRows.filter(r => r.real), "@", r => r.nick),
-  ...mk(dmRows.filter(r => r.agent), ":", r => r.name.slice("agent_n".length)),
+  ...mk(dmRows.filter(r => r.agent), ":", r => r.display.replace(/^agent_/, "").replace(/^n(?=\d)/, "")),
   ...mk(out.sapps, "::")
 ];
 const cap = (rows, isTop, sec) => { if (view) return rows; let n = 0, cut = -1; rows.forEach((r, i) => { if (isTop(r)) { n += 1; if (n === 5 && cut < 0) cut = i; } }); return cut < 0 ? rows : rows.slice(0, cut).concat({ dots: true, row: false, real: false, agent: false, open: tg[sec] }); };
@@ -241,7 +244,8 @@ const hist = (c) => {
   if (keyOf(c) === "#p2p-core") return base.map(m => ({ who:m.kao+m.name, time:m.time, text:m.text }));
   const dm = identity.direct(c);
   if (dm?.self) return [];
-  if (dm?.id === ":agent_n204|@fatmah.alqaisi") return window.relayHistory(dm.pair, this._day);
+  const history = dm && window.agentHistory(dm.pair, identity, this._day);
+  if (history) return history;
   const h = conversation(c).split("").reduce((a,ch) => a + ch.charCodeAt(0),0);
   const pool = dm ? POOLS[dm.pair.some(p => p.startsWith(":")) ? ":" : "@"] : POOLS[c.sig] || POOLS[":"];
   const who = dm ? dm.pair : c.sig === "::" ? ["::"+c.name] : WHO;
@@ -273,7 +277,8 @@ out.historyId = draftKey(chat);
 this._historyKey = out.historyId + "/" + out.msgs.length;
 out.historyRef = el => { this._historyEl = el; };
 const draftId = draftKey(chat);
-out.composerPh = "Message " + titleOf(chat);
+out.composerLabel = "Message " + titleOf(chat);
+out.composerPh = window.phoneWidth?.matches && identity.agent(ck) ? titleOf(chat) : out.composerLabel;
 out.composerDraft = drafts[draftId] || "";
 out.composerText = out.composerDraft || out.composerPh;
 out.composerType = e => this.setState({drafts:{...drafts,[draftId]:e.target.value}});
@@ -288,7 +293,14 @@ STAT.push({ label: "cancelled", d: RING + " M5.6 5.6l4.8 4.8 M10.4 5.6l-4.8 4.8"
 const TODO = ["Review the handshake flow draft", "Reply to the open questions", "Update the spec with the new states", "Check the relay fallback on mobile", "Collect feedback from the last call", "Clean up stale items", "Prepare notes for the sync", "Confirm the release checklist", "Write the summary for the team", "Test the empty state", "Sort out naming for the new section", "Archive what is finished"];
 const COLS = ["asap", "sooner", "later"];
 const allTbd = st.tbd || {};
-const seedTbd = (k) => { const h = k.split("").reduce((a, ch) => a + ch.charCodeAt(0), 0); const o = {}; COLS.forEach((cn, i) => { o[cn] = [0, 1].map((j) => ({ routeIndex: i * 2 + j, text: TODO[(h + i * 4 + j) % TODO.length], s: (h + i + j * 2) % 5 })); }); return o; };
+const seedTbd = k => {
+  const h = k.split("").reduce((a, ch) => a + ch.charCodeAt(0), 0);
+  const tasks = identity.agent(k)?.tasks;
+  return Object.fromEntries(COLS.map((cn, i) => [cn, [0,1].map(j => {
+    const routeIndex = i * 2 + j;
+    return {routeIndex, text:tasks?.[routeIndex] ?? TODO[(h + i * 4 + j) % TODO.length], s:(h + i + j * 2) % 5};
+  })]));
+};
 const myTbd = allTbd[bKey] || seedTbd(bKey);
 const ICON = { edit: "M3 13l.7-3 6.8-6.8 2.3 2.3L6 12.3z M9.4 4.3l2.3 2.3", move: "M3 8h10 M9 4l4 4-4 4" };
 const waitAll = st.tbdWait || {};
@@ -335,7 +347,7 @@ const dayLabel = (d) => WD[dow(d)] + " " + d.getDate() + " " + MON[d.getMonth()]
 const AW = ["Await review from @haruto.kanzaki", "Await reply on the relay spec", "Await sign-off on the release checklist", "Await build from ::deploy-watch", "Await answer from @>agent_n13", "Await feedback from #design-crit"];
 const allAw = st.awaits || {};
 const seedDay = st.calendarBase ? new Date(st.calendarBase) : today;
-const seedAw = (k) => { const h = k.split("").reduce((a, ch) => a + ch.charCodeAt(0), 0); return [[-3, 10], [0, 14], [2, 9], [9, 16]].map((p, i) => ({ id: "s" + i, title: AW[(h + i * 5) % AW.length], day: ymd(addD(seedDay, p[0])), start: p[1], dur: 1 })); };
+const seedAw = (k) => { const tasks = identity.agent(k)?.tasks; const h = k.split("").reduce((a, ch) => a + ch.charCodeAt(0), 0); return [[-3, 10], [0, 14], [2, 9], [9, 16]].map((p, i) => ({ id: "s" + i, title: tasks?.[i] ?? AW[(h + i * 5) % AW.length], day: ymd(addD(seedDay, p[0])), start: p[1], dur: 1 })); };
 const myAw = allAw[bKey] || seedAw(bKey);
 const byDay = {}; myAw.forEach((a) => { (byDay[a.day] = byDay[a.day] || []).push(a); });
 const selAw = myAw.find((a) => a.id === st.calSel) || null;
@@ -392,7 +404,7 @@ const profileSelection = (who, sections) => {
   return {mobileList:false, mobileSearch:false, mobileQuery:"", chat:self, nav:"inbox", view:null, peek:false, sec:{...sections, dms:false}};
 };
 this._route = {
-  profileSelection, workspacePatch, sections:out.nav,
+  profileSelection, workspacePatch, sections:out.nav, agents:MYA,
   chat, fold, previews: new Map(), date: ymd(at), calendarBase: ymd(seedDay), rows:[...out.pinsShown,...out.projs,...out.threads,...out.dms,...out.sapps],
   chats: [...chatList, ...sidebar.pins.map(p => p.chat)]
 };
@@ -671,7 +683,7 @@ const fx = (m) => {
   if (m.name === "@fatmah.alqaisi") return Object.assign(msg, { art:out.meImg, prefix: "@", marker: identity.marker(m.name), name: out.pfU1 + "." + out.pfU2 });
   const match = /^(?!@)(.*?):agent_(\w+)$/.exec(m.name || "");
   if (!match) return msg;
-  const mine = MYA.find((a) => a.n === match[2]);
+  const mine = identity.agent(m.name);
   const profile = mine && anOf(mine);
   let av = profile ? profile.kao : m.kao || match[1] || "(・ω・)";
   if (av.charAt(0) !== "(") av = "(" + av + ")";
