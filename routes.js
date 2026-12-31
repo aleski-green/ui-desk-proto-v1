@@ -63,7 +63,7 @@
     if (nav === "files" || nav === "apps") path.push("browse",r.files.tab,...r.files.path);
     if (nav === "board" && s.tbdMenu?.startsWith(r.context+"|")) q.set("status",s.tbdMenu.split("|").slice(-2).join("-"));
     if (s.prof) path.push("profile");
-    if (s.settings) path.push("settings");
+    if (s.settings) path.push(s.settings === "chat" ? "chat-settings" : "settings");
     if (s.ov) {
       path.push("open",s.ov.kind,s.ov.routeId);
       if (s.ovChat === false) q.set("discussion","closed");
@@ -157,7 +157,9 @@
       state.fl = {...previous.fl, [context+(nav==="apps" ? "|ap" : "")]:{tab,path:folder}};
     }
     if (parts[0] === "profile") { state.prof=true; parts.shift(); }
-    state.settings = parts[0] === "settings";
+    state.settings = parts[0] === "chat-settings" && chat && !state.prof ? "chat" : parts[0] === "settings";
+    state.chatNameDraft = null;
+    state.chatSaveStatus = "";
     if (state.settings) parts.shift();
     if (parts[0] === "open") {
       const [,type,name] = parts.splice(0,3);
@@ -243,7 +245,7 @@
     if (id !== active) {
       component = null;
       active = id;
-      board.contentWindow.location.replace("Board.dc.html?theme="+id + (refreshId ? "&_refresh="+encodeURIComponent(refreshId) : ""));
+      board.contentWindow.location.replace("Board.dc.html?theme="+id+"&v=chat-settings" + (refreshId ? "&_refresh="+encodeURIComponent(refreshId) : ""));
     } else if (component) {
       ui.close();
       replacing = true;

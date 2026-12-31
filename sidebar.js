@@ -1,5 +1,5 @@
 // Resolve display roles separately from stable chat IDs, including after URL restoration.
-window.chatIdentity = function (state, agents) {
+window.chatIdentity = function (state, agents, component) {
   const owner = "@fatmah.alqaisi";
   const current = agents.find(a => a.n === state.who);
   const sender = current ? ":agent_" + current.n : owner;
@@ -10,12 +10,26 @@ window.chatIdentity = function (state, agents) {
     return !a ? "" : !current ? "(my)" : a === current ? "(me)" : "(peer)";
   };
   const isSelf = key => marker(key) === "(me)";
-  const label = chat => {
-    const key = chat.sig + chat.name;
-    const a = agent(key);
-    const display = a && state.an?.[a.n]?.name || chat.name;
-    return (chat.sig.endsWith("):") ? "@>" : chat.sig) + marker(key) + display;
-  };
+  // Display names never replace the stable IDs used for routes, history or mentions.
+  const titles = component ? (component._chatTitles ||= new Map()) : new Map();
+  const storageKey = chat => "corpora-chat-name-" + (state.workspace || "ug") + "-" +
+    (direct(chat)?.id || chat.sig + chat.name);
+  function alias(chat) {
+    const key = storageKey(chat);
+    if (!titles.has(key)) {
+      let value = "";
+      try { value = localStorage.getItem(key) || ""; } catch {}
+      titles.set(key,value);
+    }
+    return titles.get(key);
+  }
+  function rename(chat, value) {
+    const key = storageKey(chat);
+    titles.set(key,value);
+    try { localStorage.setItem(key,value); return true; } catch { return false; }
+  }
+  const name = chat => alias(chat) || state.an?.[agent(chat.sig + chat.name)?.n]?.name || chat.name;
+  const label = chat => (chat.sig.endsWith("):") ? "@>" : chat.sig) + marker(chat.sig + chat.name) + name(chat);
   function direct(chat) {
     const target = chat.sig + chat.name;
     if (chat.sig !== "@" && !chat.sig.endsWith("):")) return null;
@@ -23,7 +37,7 @@ window.chatIdentity = function (state, agents) {
     const pair = [sender,peer].sort();
     return { self: peer === sender, pair, id: pair.join("|"), draft: sender+"|"+peer };
   }
-  return {sender,marker,isSelf,label,direct};
+  return {sender,marker,isSelf,label,direct,name,alias,rename};
 };
 
 // Keep conversation identities independent of their sidebar labels and location.
@@ -56,7 +70,7 @@ window.chatSidebar = function (component, state, defaults, dark, identity, nav) 
       const chat = getChat(row), key = id(chat);
       const mutedHere = muted.includes(key);
       if (mutedHere) { row.unread = 0; row.dot = false; }
-      return Object.assign(row, {chat, key, muted: mutedHere, menuLabel: "Actions for " + label(chat)});
+      return Object.assign(row, {chat, key, display:identity.name(chat), muted: mutedHere, menuLabel: "Actions for " + label(chat)});
     }).filter(row => fixed(row.key) || !archived.includes(row.key)).sort((a,b) => rank(a) - rank(b));
     visible.forEach((row,i) => {
       if (section !== "favs") originals.set(row.key, row);
@@ -260,24 +274,62 @@ window.workspacePicker = function (component, state, out) {
   return workspacePatch;
 };
 
+// Group roles are sample data. Direct conversations only have participants.
+window.chatSettings = function (component, state, out, chat, identity, contacts, speakers) {
+  out.toggleChatSettings = () => component.setState({
+    settings:state.settings === "chat" ? false : "chat", chatNameDraft:null, chatSaveStatus:"",
+    lb:null, workspaceOpen:false, navOpen:false, headerPinned:false, headerHover:false
+  });
+  if (state.settings !== "chat") return;
+  const dm = identity.direct(chat);
+  const owner = "@fatmah.alqaisi", admin = "@yuki.amane";
+  const ids = new Set(dm ? dm.pair : [owner, admin, ...speakers(), identity.sender]);
+  const directory = new Map(contacts.map(c => [
+    (c.prefix === "@>" ? ":" : "@") + (c.id || c.name), c
+  ]));
+  out.chatMembers = Array.from(ids, id => {
+    const person = directory.get(id);
+    if (!person) return null;
+    const role = dm ? (id === identity.sender ? "You" : person.kao ? "Agent" : "Member")
+      : id === owner ? "Owner" : id === admin ? "Admin" : "Member";
+    return {...person, role, name:id === owner ? out.pfU1 + "." + out.pfU2 : person.name};
+  }).filter(Boolean);
+  out.memberHeading = dm ? "Participants" : "Members";
+  out.memberCount = out.chatMembers.length;
+  out.chatPrefix = chat.sig.endsWith("):") ? "@>" : chat.sig;
+  out.chatHandle = out.chatPrefix + chat.name;
+  const current = identity.name(chat);
+  out.chatNameValue = state.chatNameDraft ?? current;
+  out.chatSaveStatus = state.chatSaveStatus || "";
+  out.editChatName = e => component.setState({chatNameDraft:e.target.value, chatSaveStatus:""});
+  out.saveChatName = e => {
+    e.preventDefault();
+    const name = out.chatNameValue.trim();
+    if (!name) return component.setState({chatSaveStatus:"Enter a chat name."});
+    const saved = identity.rename(chat,name);
+    component.setState({chatNameDraft:null, chatSaveStatus:saved ? "Saved" : "Saved for this session"});
+  };
+};
+
 window.accountViewer = function (component, state, out, profile) {
-  out.settingsOn = !!state.settings;
+  out.settingsOn = state.settings === true;
   out.toggleSettings = () => component.setState({
-    settings:!state.settings, workspaceOpen:false, lb:null,
+    settings:!out.settingsOn, workspaceOpen:false, lb:null,
     headerPinned:false, headerHover:false, navOpen:false
   });
-  const settings = out.settingsOn;
-  out.fileViewer = !settings && !profile;
-  out.viewerLabel = settings ? "Account settings" : profile ? "Profile" : "Open item";
-  out.viewerCloseLabel = settings ? "Close account settings" : profile ? "Close profile" : "Close";
+  const settings = out.settingsOn, chatSettings = state.settings === "chat";
+  out.fileViewer = !settings && !chatSettings && !profile;
+  out.viewerLabel = chatSettings ? "Chat settings" : settings ? "Account settings" : profile ? "Profile" : "Open item";
+  out.viewerCloseLabel = chatSettings ? "Close chat settings" : settings ? "Close account settings" : profile ? "Close profile" : "Close";
   if (out.fileViewer) return;
   // Settings can temporarily cover the profile without losing the selected identity.
   Object.assign(out, {
-    ovOn:true, ovClose:settings ? out.toggleSettings : out.pfBack, ovChatFlex:"none",
-    ovSig:out.workspaceCode, ovCtx:out.workspaceName, ovName:out.viewerLabel, ovMeta:"",
-    ovIco:settings ? "M2 4h3m3 0h6M2 12h6m3 0h3M5 2v4h3V2zM8 10v4h3v-4z"
+    ovOn:true, ovClose:chatSettings ? out.toggleChatSettings : settings ? out.toggleSettings : out.pfBack, ovChatFlex:"none",
+    ovSig:chatSettings ? out.chatPrefix : out.workspaceCode,
+    ovCtx:chatSettings ? out.chatName : out.workspaceName, ovName:out.viewerLabel, ovMeta:"",
+    ovIco:settings || chatSettings ? "M2 4h3m3 0h6M2 12h6m3 0h3M5 2v4h3V2zM8 10v4h3v-4z"
       : "M5 5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M2 14a6 5 0 0 1 12 0z",
-    ovPages:[{settings, profile:!settings, title:out.viewerLabel, minH:"0", paras:[], foot:""}]
+    ovPages:[{settings, chatSettings, profile:!settings && !chatSettings, title:out.viewerLabel, minH:"0", paras:[], foot:""}]
   });
 };
 

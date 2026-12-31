@@ -57,6 +57,10 @@ The top-left avatar opens the workspace switcher. Use `switcher=open` to link to
 
 The ellipsis below UG or MY opens Account settings in the document viewer with a locally saved account name and a read-only sample organization ID. Profile uses the same viewer for the active identity. Closing it returns to self-chat. Theme previews are on the user profile. Append `/settings` after the current view, including any calendar date or folder path. [Open settings from Files](http://127.0.0.1:8765/#/files/all/threads/p2p-core/browse/files/specs/settings). Closing the pane returns to the underlying view.
 
+### Chat settings
+
+Append `/chat-settings` to a chat view, including any calendar date or folder path. [Open settings for release-notes](http://127.0.0.1:8765/#/inbox/all/bots/release-notes/chat-settings?workspace=my). Use the ellipsis in the chat header on desktop or the section picker on mobile. Display names are saved locally per workspace. Chat links and mentions keep their original handles. Group and bot chats use sample owner, admin and member roles. Direct chats list participants.
+
 ### Section pins
 
 Each entry in `pins` saves a chat and section. Inbox uses the original chat ID. Prefix other chat IDs with `ca:`, `bo:`, `ap:`, or `fi:` for Calendar, Board, Apps, or Files. For example, the decoded value `bo:$relay-cutover,$relay-cutover` pins both Board and Inbox for the same project. Pinning and unpinning affect only the chosen section.

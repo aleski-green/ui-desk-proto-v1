@@ -149,7 +149,7 @@ for (const k of ["favs", "projs", "threads", "dms", "sapps"]) {
 const slug = (s) => s === "Fatmah AQ" ? "fatmah.alqaisi" : s.toLowerCase().split(" ").join(".");
 out.pins.forEach((p) => { if (p.sig === "@") p.name = slug(p.name); });
 const agentNo = { "7f3a": "n13", "c21e": "n27" }; const MYA = [{ n: "n712", kao: "(⌐■_■)" }, { n: "n204", kao: "(・ω・)" }, { n: "n38", kao: "(＾▽＾)" }, { n: "n561", kao: "(－ω－)" }], agentEv = st.agentEv || { n204: 2 }; const anS = st.an || {}, anOf = (a) => Object.assign({ kao: a.kao, name: "agent_" + a.n, note: "" }, anS[a.n]);
-const identity = window.chatIdentity(st, MYA);
+const identity = window.chatIdentity(st, MYA, this);
 const sender = identity.sender;
 const sidebar = window.chatSidebar(this, st, out.pins, dark, identity, out.nav);
 out.pins = sidebar.pins;
@@ -157,7 +157,6 @@ out.pins.forEach(p => {
   const agent = p.sig.endsWith("):");
   p.sign = agent ? "@>" : p.sig;
   p.marker = identity.marker(p.key);
-  p.display = agent ? ((st.an || {})[p.name.slice("agent_".length)] || {}).name || p.name : p.name;
 });
 for (const [section, sig] of Object.entries({projs:"$", threads:"#", sapps:"::"})) {
   out[section] = sidebar.group(out[section], section, r => ({sig, name:r.name}));
@@ -237,7 +236,7 @@ const base = out.msgs;
 const faceOf = (who) => { const k = who.slice(1).split(".")[0]; const src = base.find((m) => m.art === F[k]); return F[k] ? { face: true, peer: false, art: F[k], tint: src ? src.tint : "#ffffff" } : { face: false, peer: true, kao: "", tint: "transparent" }; };
 const conversation = c => identity.direct(c)?.id || keyOf(c);
 const draftKey = c => identity.direct(c)?.draft || keyOf(c);
-const titleOf = c => identity.direct(c) ? identity.label(c) : keyOf(c);
+const titleOf = identity.label;
 const hist = (c) => {
   if (keyOf(c) === "#p2p-core") return base.map(m => ({ who:m.kao+m.name, time:m.time, text:m.text }));
   const dm = identity.direct(c);
@@ -261,12 +260,13 @@ else if (view.sec === "dms") items = dmCards;
 else items = lin(rawT[view.sec] || []).map((t) => ({ sig: SIG[view.sec], name: t.name }));
 }
 const openChat = (c, text, destination = c.pinSection) => { const k = conversation(c); this.setState({ mobileList:false, mobileQuery:"", mobileSearch:false, prof: false, settings:false, peek: false, nav: destination || st.nav || "inbox", chat: { sig: c.sig, name: c.name, who: c.who || null }, drafts: text ? Object.assign({}, drafts, { [draftKey(c)]: "" }) : drafts, sent: text ? Object.assign({}, sent, { [k]: (sent[k] || []).concat({ t: text, at: Date.now(), sender }) }) : sent }); };
-out.cards = items.map((c) => { const k = draftKey(c), d = drafts[k] || ""; return { sig: c.sig.endsWith("):") ? "@>" : c.sig, marker: (c.tag || "") + identity.marker(keyOf(c)), name: c.name, msgs: last2(c).map((m) => Object.assign({ name: m.who, kao: "" }, m, faceOf(m.who))), draft: d, hasDraft: !!d, ph: "Message " + titleOf(c), openLabel: "Open " + (c.tag || "") + titleOf(c), open: () => openChat(c), type: (e) => this.setState({ drafts: Object.assign({}, drafts, { [k]: e.target.value }) }), send: (e) => { if (e && e.preventDefault) e.preventDefault(); if (d.trim()) openChat(c, d.trim()); } }; });
+out.cards = items.map((c) => { const k = draftKey(c), d = drafts[k] || ""; return { sig: c.sig.endsWith("):") ? "@>" : c.sig, marker: (c.tag || "") + identity.marker(keyOf(c)), name: identity.name(c), msgs: last2(c).map((m) => Object.assign({ name: m.who, kao: "" }, m, faceOf(m.who))), draft: d, hasDraft: !!d, ph: "Message " + titleOf(c), openLabel: "Open " + (c.tag || "") + titleOf(c), open: () => openChat(c), type: (e) => this.setState({ drafts: Object.assign({}, drafts, { [k]: e.target.value }) }), send: (e) => { if (e && e.preventDefault) e.preventDefault(); if (d.trim()) openChat(c, d.trim()); } }; });
 out.cardTitle = peek ? ({ favs: "* Pins", projs: "$ Projs", threads: "# Threads", dms: "@ " + out.peopleTitle, sapps: ":: Bots" })[view.sec] : "";
 out.cardCount = out.cards.length + " recent chats";
 out.chatFlex = peek ? "none" : "flex"; out.cardFlex = peek ? "flex" : "none";
 const ck = keyOf(chat);
-out.chatSig = chat.sig; out.chatName = chat.name;
+out.hasChat = !peek;
+out.chatSig = chat.sig; out.chatName = identity.name(chat);
 if (ck !== "#p2p-core") out.msgs = hist(chat).map((m) => Object.assign({ name: m.who, day: m.day, label: m.label, time: m.time, text: m.text, kao: "" }, faceOf(m.who)));
 out.msgs = out.msgs.concat(additions(chat).map(m => Object.assign({name:m.who, kao:""},m,faceOf(m.who))));
 out.historyId = draftKey(chat);
@@ -315,7 +315,7 @@ act("mark as done", STAT[4].d, STAT[4], () => putTbd(setAt(i, { s: 4 }))),
 act("block", STAT[3].d, STAT[3], () => putTbd(setAt(i, { s: 3 }))),
 act("cancel", STAT[5].d, GLASS, () => putTbd(setAt(i, { s: 5 })))
 ].concat(COLS.filter((x) => x !== cn).map((oc) => act("move to " + oc, ICON.move, GLASS, () => putTbd(Object.assign({}, myTbd, { [cn]: list.filter((x, xi) => xi !== i), [oc]: myTbd[oc].concat(t) }))))) }; }) }; });
-out.boardSig = peek ? out.cardTitle.split(" ")[0] : chat.sig; out.boardName = peek ? out.cardTitle.split(" ").slice(1).join(" ") : chat.name;
+out.boardSig = peek ? out.cardTitle.split(" ")[0] : chat.sig; out.boardName = peek ? out.cardTitle.split(" ").slice(1).join(" ") : out.chatName;
 if (peek) { out.chatSig = out.boardSig; out.chatName = out.boardName; }
 out.boardFlex = boardOn ? "flex" : "none";
 if (boardOn) { out.chatFlex = "none"; out.cardFlex = "none"; }
@@ -589,7 +589,6 @@ out.pfBack = () => this.setState({ ...profileSelection(who, sec), prof: false })
 out.pfUpload = (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => this.setState({ pf: Object.assign({}, (this.state || {}).pf, { img: r.result }) }); r.readAsDataURL(f); };
 const thNow = st.theme || theme;
 out.pfThemes = [["Main", "Mochi light"], ["MainDark", "Mochi dark"], ["Glass", "Glass light"], ["GlassDark", "Glass dark"]].map((v) => { const on = thNow === v[0]; return { mode:v[0], label: v[1], bg: on ? "rgba(128,128,128,0.32)" : "transparent", weight: on ? 600 : 400, pressed: on ? "true" : "false", pick: () => { if (alone && v[0] !== theme) { if (window.parent !== window && window.parent.messengerRoutes) return window.parent.messengerRoutes.switchTheme(v[0]); location.href = "Board.dc.html?theme=" + v[0] + "#profile"; return; } this.setState({ theme: v[0] }); } }; });
-window.accountViewer(this, st, out, profOn);
 out.pfUser = !meA; out.pfAgent = !!meA;
 const AID = { n712: "a_2c9e41f07ab35d18", n204: "a_91b7d3e62f0c4a55", n38: "a_5e08c7a1b9d2463f", n561: "a_d47a20f8e1c6b93a" };
 out.pfIdLabel = meA ? "aid" : "uid"; out.pfCopyLabel = meA ? "Copy aid" : "Copy uid";
@@ -603,6 +602,11 @@ out.pfCopyText = st.pfCopied ? "copied" : "copy";
 out.pfCopy = () => { try { if (navigator.clipboard) navigator.clipboard.writeText(out.pfUid).catch(() => {}); } catch (e) {} this.setState({ pfCopied: true }); clearTimeout(this._pfT); this._pfT = setTimeout(() => this.setState({ pfCopied: false }), 1600); };
 const clean = (v) => v.toLowerCase().replace(/[^a-z0-9_-]/g, "");
 out.pfU1 = u1; out.pfU2 = u2; out.pfU1Type = (e) => pfSet({ u1: clean(e.target.value) }); out.pfU2Type = (e) => pfSet({ u2: clean(e.target.value) });
+window.chatSettings(this, st, out, chat, identity, contacts, () => [
+  ...WHO, ...(ck === "#p2p-core" ? [":agent_n13"] : []),
+  ...(sent[conversation(chat)] || []).map(m => m.sender)
+]);
+window.accountViewer(this, st, out, profOn);
 }
 {
 const cmdMine = st.cmdMine || ["mark_as_read"];
@@ -663,6 +667,7 @@ for (const r of [...out.projs, ...out.threads, ...out.sapps, ...out.pinsShown, .
 { const td = this._day();
 const fx = (m) => {
   const msg = Object.assign({ prefix: "", marker: "", authorFont: "inherit", prefixOpacity: 1 }, m);
+  if (m.name?.startsWith("::")) msg.name = "::" + identity.name({sig:"::",name:m.name.slice(2)});
   if (m.name === "@fatmah.alqaisi") return Object.assign(msg, { art:out.meImg, prefix: "@", marker: identity.marker(m.name), name: out.pfU1 + "." + out.pfU2 });
   const match = /^(?!@)(.*?):agent_(\w+)$/.exec(m.name || "");
   if (!match) return msg;
@@ -676,9 +681,12 @@ const fx = (m) => {
     name: profile ? profile.name : "agent_" + match[2], authorFont: "'DM Mono', monospace"
   });
 };
-const headerIsDM = out.chatSig === "@" || (out.chatSig.endsWith(":") && /^agent_\w+$/.test(out.chatName));
+const headerIsDM = !peek && !!identity.direct(chat);
 out.headerSigDisplay = headerIsDM ? "none" : "inline";
-out.headerLabel = fx({ name: headerIsDM ? out.chatSig + out.chatName : out.chatName });
+out.headerLabel = headerIsDM ? fx({name:ck}) : {name:out.chatName};
+if (headerIsDM && identity.alias(chat)) {
+  out.headerLabel.name = (chat.sig === "@" && ck !== "@fatmah.alqaisi" ? "@" : "") + identity.alias(chat);
+}
 const dd = (l) => (l || []).map((m) => Object.assign(fx(m), { parts: richText(m.text), day: m.day || td }));
 out.msgs = dd(out.msgs);
 out.msgs.forEach((m,i,list) => {

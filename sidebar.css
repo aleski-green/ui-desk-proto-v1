@@ -197,3 +197,38 @@
 .ping-action:has(.ping-tip):is(:hover,:focus-visible){background:rgba(135,138,149,.38)!important}
 .ping-action .ping-tip{display:none;position:absolute;right:0;bottom:calc(100% + 6px);width:max-content;padding:5px 9px;font-size:12px;pointer-events:none}
 .ping-action:is(:hover,:focus-visible) .ping-tip{display:block}
+
+.chat-settings-trigger {
+  width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:50%;
+  background:var(--control);box-shadow:var(--control-shadow);color:var(--ink);cursor:pointer
+}
+.chat-settings-trigger:is(:hover,:focus-visible) {background:var(--button-hover)}
+main>header>div:first-child {min-width:0}
+main>header>div:last-child {flex:none}
+.chat-heading,aside[aria-label=Conversations] button[aria-current],.member-name {
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.desk>section[aria-label="Chat settings"]>header>span:first-child {max-width:48%;overflow:hidden;white-space:nowrap}
+.chat-settings form {display:grid;gap:8px}
+.chat-name-editor,.chat-name-meta,.chat-settings li,.chat-settings h3 {
+  display:flex;align-items:center;gap:12px
+}
+.chat-name-editor input {min-width:0;flex:1}
+.chat-name-editor button {
+  border:0;height:40px;padding:0 20px;border-radius:10px;background:#f8c0d6;color:#24141b;
+  font:600 14px 'DM Sans',system-ui,sans-serif
+}
+.chat-name-meta {justify-content:space-between;flex-wrap:wrap;font-size:12px;color:#66636c}
+.chat-name-meta>span:first-child {font:13px 'DM Mono',monospace;overflow-wrap:anywhere}
+.chat-settings h3 {margin:18px 0 0;font-size:16px;gap:8px}
+.chat-settings .member-count {font:500 12px 'DM Mono',monospace;background:#f1f0f3;border-radius:6px;padding:2px 6px}
+.chat-settings ul {margin:0;padding:0}
+.chat-settings li {padding:11px 0;border-top:1px solid #ecebef}
+.chat-settings img,.member-face {width:36px;height:36px;object-fit:cover;border-radius:12px;flex:none}
+.member-face {display:grid;place-items:center;background:#f4f3f6;white-space:nowrap;
+  font:500 10px 'Zen Maru Gothic',sans-serif;letter-spacing:-.5px}
+.member-name {flex:1;font-size:14px;font-weight:500}
+.member-name>span:first-child {color:#75717a}
+.member-role {border-radius:8px;padding:4px 9px;font-size:12px;font-weight:500;color:#65616a}
+.member-role[data-role=Owner] {color:#832c52;background:#ffe4ef}
+.member-role[data-role=Admin] {color:#3c4f7a;background:#e8efff}
