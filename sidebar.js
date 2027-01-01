@@ -266,13 +266,15 @@ window.workspacePicker = function (component, state, out) {
     const initial = id === "my" ? {
       chat:{sig:"@",name:"fatmah.alqaisi"}, nav:"inbox"
     } : {};
-    return {...reset, ...(saved.get(id) || initial), workspace:id};
+    return {...reset, ...(saved.get(id) || initial), workspace:id, mySeen:true};
   }
   out.peopleTitle = personal ? "Contacts" : "Members";
   out.workspaceOpen = !!state.workspaceOpen;
   out.workspaceToggle = () => component.setState({workspaceOpen:!state.workspaceOpen, lb:null, headerPinned:false});
+  // Personal Corpora starts with one update until it is opened.
+  out.workspaceUnread = !personal && !state.mySeen;
   out.workspaces = workspaces.map(w => ({
-    ...w, active:w.id === current ? "true" : "false",
+    ...w, active:w.id === current ? "true" : "false", unread:w.id === "my" && out.workspaceUnread,
     pick:() => component.setState({...workspacePatch(w.id), workspaceOpen:false})
   }));
   const active = workspaces.find(w => w.id === current);

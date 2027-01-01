@@ -159,6 +159,13 @@ body{margin:0}
 .nl.off{display:none!important}
 .pn,.ps{background:var(--rail-button);color:var(--muted);transition:background-color .15s ease,color .15s ease}
 .pn{background:#ffffff}
+.desk{--unread-pink:#f08fb0}
+.unread-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--unread-pink);pointer-events:none}
+.workspace .lg,.workspace-code{position:relative}
+.workspace-code .unread-dot{position:absolute;left:-4px;top:calc(50% - 4px);background:#ff525e}
+.unread-frame{position:absolute;inset:0;border:2px solid var(--unread-pink);border-radius:inherit;pointer-events:none}
+.rail-dot{position:absolute;left:1px;top:1px}
+.dialog-count{flex:none;min-width:16px;height:16px;box-sizing:border-box;padding:0 4px;border-radius:5px;display:flex;align-items:center;justify-content:center;background:rgba(128,128,128,.25);font:500 10px/1 'DM Mono',monospace}
 .ps:hover,.ps:focus-visible,.ps.on{background:#f9bdd0;color:#111111}
 .nb .section-tip{display:none;position:absolute;left:calc(100% + 12px);top:50%;transform:translateY(-50%);z-index:2;pointer-events:none;padding:6px 12px;border-radius:12px;font:500 13px/18px 'DM Sans',system-ui,sans-serif}
 .nb:hover .section-tip,.nb:focus-visible .section-tip{display:block}

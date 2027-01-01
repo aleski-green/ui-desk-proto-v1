@@ -46,6 +46,7 @@
     path[1] = groupLabel(path[1]);
     if (path.length === 4) path[2] = groupLabel(path[2]);
     if (s.workspace === "my") q.set("workspace","my");
+    else if (s.mySeen) q.set("seenWorkspace","my");
     if (s.workspaceOpen) q.set("switcher","open");
     if (s.collapsed) q.set("sidebar","compact");
     addList(q,"hidden",Object.keys(s.sec || {}).filter(k => s.sec[k]));
@@ -113,6 +114,7 @@
     if (chat && category === "agents" && sec === "dms") sec = "agents";
     const state = {
       ...savedState, workspace, workspaceOpen:q.get("switcher")==="open",
+      mySeen:workspace==="my" || q.get("seenWorkspace")==="my",
       mobileList:["list","search"].includes(q.get("pane")) || (!chat && nav==="inbox" && !parts[0] && !!window.matchMedia?.("(max-width:959px)").matches),
       mobileSearch:q.get("pane")==="search", mobileQuery:"",
       nav:nav === "board" ? "boards" : nav, navOpen:q.get("sections")==="open", navShut:false,
@@ -252,7 +254,7 @@
     if (id !== active) {
       component = null;
       active = id;
-      board.contentWindow.location.replace("Board.dc.html?theme="+id+"&v=main-agents" + (refreshId ? "&_refresh="+encodeURIComponent(refreshId) : ""));
+      board.contentWindow.location.replace("Board.dc.html?theme="+id+"&v=account-frame" + (refreshId ? "&_refresh="+encodeURIComponent(refreshId) : ""));
     } else if (component) {
       ui.close();
       replacing = true;
