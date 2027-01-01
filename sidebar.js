@@ -7,7 +7,9 @@ window.chatIdentity = function (state, agents, component) {
   const marker = key => {
     if (key === owner) return current ? "(my)" : "(me)";
     const a = agent(key);
-    return !a ? "" : !current ? "(my)" : a === current ? "(me)" : "(peer)";
+    if (!a) return "";
+    if (current) return a === current ? "(me)" : "(peer)";
+    return "(my)";
   };
   const isSelf = key => marker(key) === "(me)";
   // Display names never replace the stable IDs used for routes, history or mentions.
@@ -28,12 +30,24 @@ window.chatIdentity = function (state, agents, component) {
     titles.set(key,value);
     try { localStorage.setItem(key,value); return true; } catch { return false; }
   }
+  const sign = chat => chat.sig.endsWith("):") ? "@" : chat.sig;
+  const profileName = a => window.agentHandle(a, state.an?.[a.n]?.name || a.name);
+  const peer = chat => window.peerAgents.find(a => chat.name === "agent_" + a.n && chat.sig.endsWith("):"));
   function handle(chat) {
-    const a = agent(chat.sig + chat.name);
-    return a ? state.an?.[a.n]?.name || a.name : chat.name;
+    const a = agent(chat.sig + chat.name) || peer(chat);
+    return a ? profileName(a) : chat.name;
+  }
+  function suffix(chat) {
+    if (chat.sig === "::") {
+      const a = agents.find(a => a.n === window.botOwners[chat.name]);
+      return a ? ":" + profileName(a) : "";
+    }
+    const external = peer(chat);
+    return external ? ":" + external.owner : "";
   }
   const name = chat => alias(chat) || handle(chat);
-  const label = chat => (chat.sig.endsWith("):") ? "@>" : chat.sig) + marker(chat.sig + chat.name) + name(chat);
+  const token = chat => sign(chat) + handle(chat) + suffix(chat);
+  const label = chat => sign(chat) + marker(chat.sig + chat.name) + name(chat) + suffix(chat);
   function direct(chat) {
     const target = chat.sig + chat.name;
     if (chat.sig !== "@" && !chat.sig.endsWith("):")) return null;
@@ -41,7 +55,7 @@ window.chatIdentity = function (state, agents, component) {
     const pair = [sender,peer].sort();
     return { self: peer === sender, pair, id: pair.join("|"), draft: sender+"|"+peer };
   }
-  return {sender,marker,isSelf,label,direct,name,handle,alias,rename,agent};
+  return {sender,marker,isSelf,label,direct,name,handle,alias,rename,agent,sign,suffix,token,profileName};
 };
 
 // Keep conversation identities independent of their sidebar labels and location.
@@ -74,7 +88,8 @@ window.chatSidebar = function (component, state, defaults, dark, identity, nav) 
       const chat = getChat(row), key = id(chat);
       const mutedHere = muted.includes(key);
       if (mutedHere) { row.unread = 0; row.dot = false; }
-      return Object.assign(row, {chat, key, display:identity.name(chat), muted: mutedHere, menuLabel: "Actions for " + label(chat)});
+      return Object.assign(row, {chat, key, display:identity.name(chat), suffix:identity.suffix(chat),
+        marker:identity.marker(key), token:identity.token(chat), muted:mutedHere, menuLabel:"Actions for " + label(chat)});
     }).filter(row => fixed(row.key) || !archived.includes(row.key)).sort((a,b) => rank(a) - rank(b));
     visible.forEach((row,i) => {
       if (section !== "favs") originals.set(row.key, row);
@@ -286,22 +301,23 @@ window.chatSettings = function (component, state, out, chat, identity, contacts,
   });
   if (state.settings !== "chat") return;
   const dm = identity.direct(chat);
-  const owner = "@fatmah.alqaisi", admin = "@yuki.amane";
+  const botOwner = chat.sig === "::" && window.botOwners[chat.name];
+  const owner = botOwner ? ":agent_" + botOwner : "@fatmah.alqaisi", admin = "@yuki.amane";
   const ids = new Set(dm ? dm.pair : [owner, admin, ...speakers(), identity.sender]);
   const directory = new Map(contacts.map(c => [
-    (c.prefix === "@>" ? ":" : "@") + (c.id || c.name), c
+    (c.kao ? ":" : "@") + (c.id || c.name), c
   ]));
   out.chatMembers = Array.from(ids, id => {
     const person = directory.get(id);
     if (!person) return null;
     const role = dm ? (id === identity.sender ? "You" : person.kao ? "Agent" : "Member")
       : id === owner ? "Owner" : id === admin ? "Admin" : "Member";
-    return {...person, role, name:id === owner ? out.pfU1 + "." + out.pfU2 : person.name};
+    return {...person, role, name:id === "@fatmah.alqaisi" ? out.pfU1 + "." + out.pfU2 : person.name};
   }).filter(Boolean);
   out.memberHeading = dm ? "Participants" : "Members";
   out.memberCount = out.chatMembers.length;
-  out.chatPrefix = chat.sig.endsWith("):") ? "@>" : chat.sig;
-  out.chatHandle = out.chatPrefix + identity.handle(chat);
+  out.chatPrefix = identity.sign(chat);
+  out.chatHandle = identity.token(chat);
   const current = identity.name(chat);
   out.chatNameValue = state.chatNameDraft ?? current;
   out.chatSaveStatus = state.chatSaveStatus || "";
@@ -330,7 +346,7 @@ window.accountViewer = function (component, state, out, profile) {
   Object.assign(out, {
     ovOn:true, ovClose:chatSettings ? out.toggleChatSettings : settings ? out.toggleSettings : out.pfBack, ovChatFlex:"none",
     ovSig:chatSettings ? out.chatPrefix : out.workspaceCode,
-    ovCtx:chatSettings ? out.chatName : out.workspaceName, ovName:out.viewerLabel, ovMeta:"",
+    ovCtx:chatSettings ? out.chatName : out.workspaceName, ovSuffix:chatSettings ? out.chatSuffix : "", ovName:out.viewerLabel, ovMeta:"",
     ovIco:settings || chatSettings ? "M2 4h3m3 0h6M2 12h6m3 0h3M5 2v4h3V2zM8 10v4h3v-4z"
       : "M5 5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M2 14a6 5 0 0 1 12 0z",
     ovPages:[{settings, chatSettings, profile:!settings && !chatSettings, title:out.viewerLabel, minH:"0", paras:[], foot:""}]
@@ -358,7 +374,7 @@ window.pingPicker = function(component, state, out, agents, identity) {
     if (out.pingChat) return component.setState({
       chat, nav:"inbox", view:null, peek:false, lb:null, pingOpen:false,
       mobileList:false, mobileSearch:false, mobileQuery:"", prof:false, settings:false, ov:null,
-      sec:{...state.sec,dms:false}, fold:{...state.fold,"fatmah.alqaisi":false}
+      sec:{...state.sec,agents:false}
     });
     const target = identity.direct(chat).id;
     const sent = state.sent || {};

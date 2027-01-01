@@ -3,7 +3,7 @@
   const board = document.getElementById("board");
   const themes = ["GlassDark", "Glass", "MainDark", "Main"];
   const sections = ["inbox", "calendar", "board", "apps", "files"];
-  const groups = {favs:"pins", projs:"projects", threads:"threads", dms:"dms", sapps:"sapps"};
+  const groups = {favs:"pins", projs:"projects", threads:"threads", agents:"agents", dms:"dms", sapps:"sapps"};
   const panels = {q:"notes", c:"comments", m:"account"};
   const kinds = {"#":"threads", "$":"projects", "@":"dms", "::":"sapps"};
   const kind = chat => kinds[chat.sig] || "agents";
@@ -39,7 +39,7 @@
     const q = new URLSearchParams();
     if (!group || s.peek === false) {
       if (kind(r.chat) !== group) path.push(kind(r.chat));
-      const agent = kind(r.chat) === "agents" && r.agents.find(a => "agent_"+a.n === r.chat.name);
+      const agent = kind(r.chat) === "agents" && r.agentProfiles.find(a => "agent_"+a.n === r.chat.name);
       path.push(agent?.name || r.chat.name);
     }
     const groupLabel = name => name === "dms" ? (s.workspace === "my" ? "contacts" : "members") : name === "sapps" ? "bots" : name;
@@ -49,8 +49,9 @@
     if (s.workspaceOpen) q.set("switcher","open");
     if (s.collapsed) q.set("sidebar","compact");
     addList(q,"hidden",Object.keys(s.sec || {}).filter(k => s.sec[k]));
+    addList(q,"full",s.fullGroups || []);
     for (const [name,closed] of Object.entries(r.fold)) {
-      const normal = name === "fatmah.alqaisi" ? false : !group;
+      const normal = !group;
       if (closed !== normal) q.append(closed ? "fold" : "expand",name);
     }
     if (nav === "calendar") {
@@ -100,14 +101,16 @@
     const previous = {...c.state,...savedState};
     const groupKey = name => name === "members" || name === "contacts" ? "dms" : name === "bots" ? "sapps" : name;
     parts[0] = groupKey(parts[0]);
-    const sec = lookup(groups,parts[0]);
+    let sec = lookup(groups,parts[0]);
     if (sec || parts[0] === "all") parts.shift();
     parts[0] = groupKey(parts[0]);
     const category = [...Object.values(kinds),"agents"].includes(parts[0]) ? parts.shift() : groups[sec];
-    const agent = category === "agents" && r.agents.find(a => a.name === parts[0]);
+    // Old agent links can use agent_<name>, agent_<id> or anon_<id>.
+    const agent = category === "agents" && r.agentProfiles.find(a => a.name === parts[0]?.replace(/^(agent_|ag\*)/,"ag_"));
     const chatName = agent ? "agent_"+agent.n : parts[0];
     const chat = Array.from(ui.catalog.values()).find(x => kind(x) === category && x.name === chatName);
     if (chat) parts.shift();
+    if (chat && category === "agents" && sec === "dms") sec = "agents";
     const state = {
       ...savedState, workspace, workspaceOpen:q.get("switcher")==="open",
       mobileList:["list","search"].includes(q.get("pane")) || (!chat && nav==="inbox" && !parts[0] && !!window.matchMedia?.("(max-width:959px)").matches),
@@ -120,6 +123,7 @@
       calNew:null, calSel:null, tbdMenu:null, tbdEdit:null, tbdText:""
     };
     for (const k of csv(q,"hidden")) if (Object.hasOwn(groups,k)) state.sec[k]=true;
+    state.fullGroups = [...new Set(csv(q,"full"))].filter(k => Object.hasOwn(groups,k) && !state.sec[k]);
     for (const name of Object.keys(r.fold)) {
       if (q.getAll("fold").includes(name)) state.fold[name]=true;
       if (q.getAll("expand").includes(name)) state.fold[name]=false;
@@ -248,7 +252,7 @@
     if (id !== active) {
       component = null;
       active = id;
-      board.contentWindow.location.replace("Board.dc.html?theme="+id+"&v=agents" + (refreshId ? "&_refresh="+encodeURIComponent(refreshId) : ""));
+      board.contentWindow.location.replace("Board.dc.html?theme="+id+"&v=main-agents" + (refreshId ? "&_refresh="+encodeURIComponent(refreshId) : ""));
     } else if (component) {
       ui.close();
       replacing = true;

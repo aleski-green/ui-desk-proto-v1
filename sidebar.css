@@ -232,3 +232,7 @@ main>header>div:last-child {flex:none}
 .member-role {border-radius:8px;padding:4px 9px;font-size:12px;font-weight:500;color:#65616a}
 .member-role[data-role=Owner] {color:#832c52;background:#ffe4ef}
 .member-role[data-role=Admin] {color:#3c4f7a;background:#e8efff}
+
+.owner-suffix {opacity:.55;font-weight:500}
+.mention .owner-suffix {color:var(--muted);opacity:1}
+.mention.light .owner-suffix {color:#74717a}

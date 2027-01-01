@@ -102,7 +102,7 @@ function createUIState(board, component) {
     for (const [name,val] of q) {
       if (!name.startsWith("order.")) continue;
       const group = name.slice(6);
-      if (["projs","threads","sapps","dms"].includes(group) || catalog.has(group)) side.order[group]=ids(val);
+      if (["projs","threads","agents","sapps","dms"].includes(group) || catalog.has(group)) side.order[group]=ids(val);
     }
     s.sidebar = side;
     s.who = agents.includes(q.get("identity")) ? q.get("identity") : null;

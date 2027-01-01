@@ -90,7 +90,7 @@ window.phoneLayout = (component, state, out, self, allRows) => {
   if (list && query) {
     let count = 0;
     for (const [group,rows] of Object.entries(allRows)) {
-      const matches = rows.filter(row => [row.key,row.display,row.show,row.nick,row.name].some(v=>v?.toLowerCase().includes(query)));
+      const matches = rows.filter(row => [row.key, row.display + row.suffix, row.token, row.name].some(v=>v?.toLowerCase().includes(query)));
       out[group === "favs" ? "pinsShown" : group] = matches;
       out.vis[group] = !!matches.length;
       out.ex[group] = true;

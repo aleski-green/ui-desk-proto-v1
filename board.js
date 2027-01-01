@@ -48,9 +48,10 @@ const shut = st.collapsed === undefined ? propShut : st.collapsed;
 const FACES = [{ pre: "(⌐", core: "■_■", post: ")" }, { pre: "(", core: "・ω・", post: ")" }, { pre: "(", core: "・o・", post: ")" }, { pre: "(", core: "・へ・", post: ")" }, { pre: "φ(", core: "・ω・", post: ")" }, { pre: "|", core: "・ω・", post: ")" }, { pre: "(", core: "＾▽＾", post: ")b" }, { pre: "(", core: "・∀・", post: ")ノ" }, { pre: "(", core: "；ω；", post: ")" }, { pre: "(", core: "－ω－", post: ")" }];
 const fi = st.faceHold ? 0 : (st.face || 1);
 const sec = st.sec || {};
+const fullGroups = st.fullGroups || [];
 const view = st.view || null;
-const fold = Object.assign({ "fatmah.alqaisi": false }, st.fold);
-["design-system", "design-mobile", "design-pc", "general", "yuki.amane"].forEach((n) => { if (fold[n] === undefined) fold[n] = !view; });
+const fold = {...st.fold};
+["design-system", "design-mobile", "design-pc", "general"].forEach((n) => { if (fold[n] === undefined) fold[n] = !view; });
 const leaf = (n, kids) => ({ name: n, unread: 0, weight: 400, kids: kids });
 const flat = (list, depth, word, search = false) => list.reduce((acc, t) => {
 const has = !!(t.kids && t.kids.length), shutK = !!fold[t.name];
@@ -116,31 +117,30 @@ dms: [
 { name: "Yuki Amane", art: F.yuki, tint: "#fbe58a", state: "online" },
 { name: "Ren Kurosawa", art: F.ren, tint: "#ffffff", state: "away" }
 ],
-peers: [
-{ name: "agent·7f3a", kaoLong: "^・ω・^", tint: "#ffffff", route: "direct" },
-{ name: "agent·c21e", kaoLong: "◎ω◎", tint: "#d6ecfb", route: "relay" }
-],
 msgs: [
 { face: true, peer: false, name: "Haruto Kanzaki", time: "10:02", art: F.haruto, tint: "#d6ecfb", text: "Direct links have held at three hops since the mailbox change. Is anyone still falling back to the relay on mobile?" },
 { face: true, peer: false, name: "Yuki Amane", time: "10:05", art: F.yuki, tint: "#fbe58a", text: "Only on hotel wifi. The relay mailbox kept two messages for me overnight and delivered them in order this morning.", react: true },
 { face: true, peer: false, name: "Fatmah AQ", time: "10:09", art: F.fatmah, tint: "var(--rose)", text: "Good. I left a note on the peer list so we can settle how agents look.", note: true },
 { face: true, peer: false, name: "Ren Kurosawa", time: "10:14", art: F.ren, tint: "#ffffff", text: "Agreed. I will take the key exchange screen, the draft is attached.", file: true },
-{ face: false, peer: true, name: "agent·7f3a", time: "10:20", kao: "・ω・", tint: "#ffffff", text: "Joining from outside the org. Is this room sealed end to end?" },
+{ face: false, peer: true, name: ":agent_n13", time: "10:20", kao: "・ω・", tint: "#ffffff", text: "Joining from outside the org. Is this room sealed end to end?" },
 { face: true, peer: false, name: "Hinata Mizuno", time: "10:22", art: F.hinata, tint: "var(--rose)", text: "Yes. Keys stay on your device and the relay only ever holds sealed envelopes." }
 ]
 };
 const workspacePatch = window.workspacePicker(this, st, out);
 const sx = {}, scar = {}; out.sx = sx; out.scar = scar;
-const groupNames = { projs: "Projs", threads: "Threads", dms: out.peopleTitle, sapps: "Bots" };
+const groupNames = { projs: "Projs", threads: "Threads", agents: "Agents", dms: out.peopleTitle, sapps: "Bots" };
 out.ttl = {...groupNames};
 out.vis = {}; out.bk = {}; out.controls = {};
-for (const k of ["favs", "projs", "threads", "dms", "sapps"]) {
+for (const k of ["favs", ...Object.keys(groupNames)]) {
   const focused = view?.sec === k;
   out.vis[k] = !view || focused;
   out.bk[k] = focused;
   out.controls[k] = !view;
   ex[k] = focused || (!view && !sec[k]);
-  sx[k] = () => this.setState({sec:{...sec, [k]:!sec[k]}});
+  sx[k] = () => this.setState({
+    sec:{...sec, [k]:!sec[k]},
+    fullGroups:fullGroups.filter(key => key !== k)
+  });
   scar[k] = sec[k] ? ">" : "<";
   const parent = focused && view.path.length ? {sec:k, path:view.path.slice(0,-1)} : null;
   tg[k] = () => this.setState({settings:false, prof:false, peek:true, view:focused ? parent : {sec:k, path:[]}});
@@ -148,19 +148,14 @@ for (const k of ["favs", "projs", "threads", "dms", "sapps"]) {
 }
 const slug = (s) => s === "Fatmah AQ" ? "fatmah.alqaisi" : s.toLowerCase().split(" ").join(".");
 out.pins.forEach((p) => { if (p.sig === "@") p.name = slug(p.name); });
-const agentNo = { "7f3a": "n13", "c21e": "n27" };
 const MYA = window.myAgents;
 const agentEv = st.agentEv || { n204: 2 }, anS = st.an || {};
-const anOf = a => ({...a, ...anS[a.n]});
 const identity = window.chatIdentity(st, MYA, this);
+const anOf = a => ({...a, ...anS[a.n], name:identity.profileName(a)});
 const sender = identity.sender;
 const sidebar = window.chatSidebar(this, st, out.pins, dark, identity, out.nav);
 out.pins = sidebar.pins;
-out.pins.forEach(p => {
-  const agent = p.sig.endsWith("):");
-  p.sign = agent ? "@>" : p.sig;
-  p.marker = identity.marker(p.key);
-});
+out.pins.forEach(p => { p.sign = identity.sign(p.chat); });
 for (const [section, sig] of Object.entries({projs:"$", threads:"#", sapps:"::"})) {
   out[section] = sidebar.group(out[section], section, r => ({sig, name:r.name}));
 }
@@ -173,56 +168,54 @@ Object.assign(out, {
 out.pins.forEach((p) => { p.row = true; p.rowCls = fz ? "lr" : "fr"; p.rowPad = fz ? "14px" : "10px"; p.rowWt = fz ? 400 : 500; p.rowMt = fz ? "0" : "2px"; });
 const rawT = { projs: out.projs, threads: out.threads, sapps: out.sapps };
 out.projs = flat(out.projs, 0, "subprojects"); out.threads = flat(out.threads, 0, "subthreads"); out.sapps = flat(out.sapps, 0, "");
-out.peers.forEach((p) => { p.id = p.name.split("·")[1]; p.kao = p.kaoLong.replace(/[\^｀´]/g, ""); });
 const pinNav = (n) => n.cls === "nb on";
 out.navSel = out.nav.filter(pinNav);
 out.navRest = out.nav.filter((n) => !pinNav(n));
 window.headerSections(this, st, out);
 out.pins.forEach((p) => { p.ab = p.name.slice(0, 2); });
 out.dms.forEach((d) => { d.unread = d.name === "Yuki Amane" ? 1 : 0; });
-out.peers.forEach((p) => { p.unread = p.name === "agent·c21e" ? 2 : 0; });
 const mk = (list, sig, nm) => list.filter((x) => x.unread).map((x) => ({ sig: sig, ab: (nm ? nm(x) : x.name).slice(0, 2), unread: x.unread }));
-const host = "yuki.amane";
-out.msgs.forEach((m) => { m.kao = m.peer ? "(" + m.kao + ")" : ""; m.name = m.peer ? ":agent_" + agentNo[m.name.split("·")[1]] : "@" + slug(m.name); });
+out.msgs.forEach(m => {
+  m.kao = m.peer ? "(" + m.kao + ")" : "";
+  if (!m.peer) m.name = "@" + slug(m.name);
+});
 out.dms.unshift({ name: "Fatmah AQ", self: true, art: F.fatmah, tint: (out.msgs.find((m) => m.art === F.fatmah) || {}).tint || "#fde3ec" });
 const tintOf = (art, dflt) => (out.msgs.find((m) => m.art === art) || {}).tint || dflt;
 out.dms.push({ name: "Hinata Mizuno", art: F.hinata, tint: tintOf(F.hinata, "#fde3ec") }, { name: "Sora Takeda", art: F.sora, tint: tintOf(F.sora, "#d6ecfb") });
+const agentProfiles = [...MYA, ...window.peerAgents];
 const contacts = [
   ...out.dms.map(d => ({prefix:"@", name:slug(d.name), marker:identity.marker("@"+slug(d.name)), img:d.self && st.pf?.img || d.art})),
-  ...MYA.map(a => ({prefix:"@>", id:"agent_"+a.n, name:anOf(a).name || "agent_"+a.n, marker:identity.marker(":agent_"+a.n), kao:anOf(a).kao})),
-  ...out.peers.map(p => ({prefix:"@>", name:"agent_"+agentNo[p.id], marker:"", kao:"("+p.kao+")"}))
+  ...agentProfiles.map(a => ({prefix:"@", id:"agent_"+a.n, name:anOf(a).name || a.name,
+    marker:identity.marker(":agent_"+a.n), suffix:a.owner ? ":" + a.owner : "", kao:anOf(a).kao}))
 ];
-out.dms = sidebar.group(out.dms, "dms", d => ({sig:"@", name:slug(d.name), who:["@" + slug(d.name), "@fatmah.alqaisi"]}));
-const dmCards = [], dmRows = [];
-out.dms = out.dms.reduce((acc, d) => {
-const nm = slug(d.name), has = nm === host || !!d.self, shutA = !!fold[nm];
-acc.push(Object.assign(d, { name: "@" + nm, at: "@", me: identity.marker(d.key), nick: nm, real: true, agent: false, has: has, tog: shutA ? ">" : "<", openK: has && !shutA, carLabel: (shutA ? "Expand " : "Collapse ") + nm + " agents", flip: () => this.setState({ fold: Object.assign({}, fold, { [nm]: !shutA }) }) }));
-const agents = has ? (d.self ? MYA.map((a) => ({ name: "agent_" + a.n, show: anOf(a).name, colon: "", my: identity.marker(":agent_" + a.n), kao: a.kao, real: false, agent: true, dot: !!agentEv[a.n] })) : out.peers.map((p) => Object.assign({}, p, { name: "agent_" + agentNo[p.id], show: "agent_" + agentNo[p.id], colon: "", my: "", kao: "(" + p.kao + ")", real: false, agent: true }))) : [];
-const children = sidebar.group(agents, d.key, r => ({sig:r.kao + ":", name:r.name, who:[r.kao + ":" + r.name, d.key]}));
-const self = children.find(r => identity.isSelf(r.key));
-if (self) {
-  children.splice(children.indexOf(self), 1);
-  self.dot = false;
-  acc.unshift(self);
-  dmCards.unshift(self.chat);
-}
-d.kids = children;
-dmRows.push(d, ...children);
-dmCards.push(d.chat, ...children.map(r => r.chat));
-if (!children.length) d.has = false;
-return shutA ? acc : acc.concat(children);
-}, []);
+const dmRows = sidebar.group(out.dms, "dms", d => ({sig:"@", name:slug(d.name)}));
+dmRows.forEach(d => Object.assign(d, {nick:d.chat.name, row:true, weight:400}));
+const agentRows = sidebar.group(agentProfiles.map(a => ({
+  name:"agent_"+a.n, kao:a.kao, row:true, weight:400,
+  unread:st.who === a.n ? 0 : a.unread || agentEv[a.n] || 0
+})), "agents", r => ({sig:r.kao+":", name:r.name}));
+const dmCards = dmRows.map(d => d.chat);
+const agentCards = agentRows.map(a => a.chat);
 out.unreadAll = [
   ...mk(out.projs, "$"), ...mk(out.threads, "#"),
-  ...mk(dmRows.filter(r => r.real), "@", r => r.nick),
-  ...mk(dmRows.filter(r => r.agent), ":", r => r.display.replace(/^agent_/, "").replace(/^n(?=\d)/, "")),
+  ...mk(agentRows, "@", r => r.display.replace(/^ag[_*]/, "")),
+  ...mk(dmRows, "@", r => r.nick),
   ...mk(out.sapps, "::")
 ];
-const cap = (rows, isTop, sec) => { if (view) return rows; let n = 0, cut = -1; rows.forEach((r, i) => { if (isTop(r)) { n += 1; if (n === 5 && cut < 0) cut = i; } }); return cut < 0 ? rows : rows.slice(0, cut).concat({ dots: true, row: false, real: false, agent: false, open: tg[sec] }); };
-const top = (r) => r.depth === 0;
-out.pinsShown = cap(out.pins, () => true, "favs");
-out.projs = cap(out.projs, top, "projs"); out.threads = cap(out.threads, top, "threads"); out.sapps = cap(out.sapps, top, "sapps");
-out.dms = cap(out.dms, (r) => r.real, "dms");
+// Count top-level rows only. Opening a child keeps it with its parent.
+const cap = (rows, key) => {
+  if (view || fullGroups.includes(key)) return rows;
+  let count = 0;
+  const cut = rows.findIndex(r => !r.depth && ++count > 4);
+  if (cut === -1) return rows;
+  return rows.slice(0,cut).concat({
+    dots:true, open:() => this.setState({fullGroups:[...fullGroups,key]})
+  });
+};
+out.agents = agentRows;
+out.dms = dmRows;
+out.pinsShown = cap(out.pins, "favs");
+for (const key of Object.keys(groupNames)) out[key] = cap(out[key], key);
 const peek = !!view && st.peek !== false;
 const drafts = st.drafts || {}, sent = st.sent || {};
 const chat = st.chat || { sig: "#", name: "p2p-core" };
@@ -255,22 +248,23 @@ const additions = c => (sent[conversation(c)] || []).map(o => ({who:o.sender, ti
 const last2 = c => hist(c).concat(additions(c)).slice(-2);
 const SIG = { projs: "$", threads: "#", sapps: "::" };
 const lin = (list) => list.reduce((a, t) => a.concat([t], lin(t.kids || [])), []);
-const chatList = [...dmCards, ...Object.values(rawT).flatMap(rows => lin(rows).map(r => r.chat))];
-const richText = window.mentionRenderer(this, contacts, chatList);
+const chatList = [...agentCards, ...dmCards, ...Object.values(rawT).flatMap(rows => lin(rows).map(r => r.chat))];
+const richText = window.mentionRenderer(this, contacts, chatList, identity);
 let items = [];
 if (peek) {
 if (view.sec === "favs") items = out.pins.map(p => ({...p.chat, pinSection:p.pinSection, tag:p.tag}));
 else if (view.sec === "dms") items = dmCards;
+else if (view.sec === "agents") items = agentCards;
 else items = lin(rawT[view.sec] || []).map((t) => ({ sig: SIG[view.sec], name: t.name }));
 }
 const openChat = (c, text, destination = c.pinSection) => { const k = conversation(c); this.setState({ mobileList:false, mobileQuery:"", mobileSearch:false, prof: false, settings:false, peek: false, nav: destination || st.nav || "inbox", chat: { sig: c.sig, name: c.name, who: c.who || null }, drafts: text ? Object.assign({}, drafts, { [draftKey(c)]: "" }) : drafts, sent: text ? Object.assign({}, sent, { [k]: (sent[k] || []).concat({ t: text, at: Date.now(), sender }) }) : sent }); };
-out.cards = items.map((c) => { const k = draftKey(c), d = drafts[k] || ""; return { sig: c.sig.endsWith("):") ? "@>" : c.sig, marker: (c.tag || "") + identity.marker(keyOf(c)), name: identity.name(c), msgs: last2(c).map((m) => Object.assign({ name: m.who, kao: "" }, m, faceOf(m.who))), draft: d, hasDraft: !!d, ph: "Message " + titleOf(c), openLabel: "Open " + (c.tag || "") + titleOf(c), open: () => openChat(c), type: (e) => this.setState({ drafts: Object.assign({}, drafts, { [k]: e.target.value }) }), send: (e) => { if (e && e.preventDefault) e.preventDefault(); if (d.trim()) openChat(c, d.trim()); } }; });
-out.cardTitle = peek ? ({ favs: "* Pins", projs: "$ Projs", threads: "# Threads", dms: "@ " + out.peopleTitle, sapps: ":: Bots" })[view.sec] : "";
+out.cards = items.map((c) => { const k = draftKey(c), d = drafts[k] || ""; return { sig: identity.sign(c), suffix:identity.suffix(c), marker: (c.tag || "") + identity.marker(keyOf(c)), name: identity.name(c), msgs: last2(c).map((m) => Object.assign({ name: m.who, kao: "" }, m, faceOf(m.who))), draft: d, hasDraft: !!d, ph: "Message " + titleOf(c), openLabel: "Open " + (c.tag || "") + titleOf(c), open: () => openChat(c), type: (e) => this.setState({ drafts: Object.assign({}, drafts, { [k]: e.target.value }) }), send: (e) => { if (e && e.preventDefault) e.preventDefault(); if (d.trim()) openChat(c, d.trim()); } }; });
+out.cardTitle = peek ? ({ favs: "* Pins", projs: "$ Projs", threads: "# Threads", agents: "@ Agents", dms: "@ " + out.peopleTitle, sapps: ":: Bots" })[view.sec] : "";
 out.cardCount = out.cards.length + " recent chats";
 out.chatFlex = peek ? "none" : "flex"; out.cardFlex = peek ? "flex" : "none";
 const ck = keyOf(chat);
 out.hasChat = !peek;
-out.chatSig = chat.sig; out.chatName = identity.name(chat);
+out.chatSig = identity.sign(chat); out.chatName = identity.name(chat); out.chatSuffix = peek ? "" : identity.suffix(chat);
 if (ck !== "#p2p-core") out.msgs = hist(chat).map((m) => Object.assign({ name: m.who, day: m.day, label: m.label, time: m.time, text: m.text, kao: "" }, faceOf(m.who)));
 out.msgs = out.msgs.concat(additions(chat).map(m => Object.assign({name:m.who, kao:""},m,faceOf(m.who))));
 out.historyId = draftKey(chat);
@@ -278,7 +272,7 @@ this._historyKey = out.historyId + "/" + out.msgs.length;
 out.historyRef = el => { this._historyEl = el; };
 const draftId = draftKey(chat);
 out.composerLabel = "Message " + titleOf(chat);
-out.composerPh = window.phoneWidth?.matches && identity.agent(ck) ? titleOf(chat) : out.composerLabel;
+out.composerPh = window.phoneWidth?.matches && (identity.agent(ck) || out.chatSuffix) ? titleOf(chat) : out.composerLabel;
 out.composerDraft = drafts[draftId] || "";
 out.composerText = out.composerDraft || out.composerPh;
 out.composerType = e => this.setState({drafts:{...drafts,[draftId]:e.target.value}});
@@ -327,7 +321,7 @@ act("mark as done", STAT[4].d, STAT[4], () => putTbd(setAt(i, { s: 4 }))),
 act("block", STAT[3].d, STAT[3], () => putTbd(setAt(i, { s: 3 }))),
 act("cancel", STAT[5].d, GLASS, () => putTbd(setAt(i, { s: 5 })))
 ].concat(COLS.filter((x) => x !== cn).map((oc) => act("move to " + oc, ICON.move, GLASS, () => putTbd(Object.assign({}, myTbd, { [cn]: list.filter((x, xi) => xi !== i), [oc]: myTbd[oc].concat(t) }))))) }; }) }; });
-out.boardSig = peek ? out.cardTitle.split(" ")[0] : chat.sig; out.boardName = peek ? out.cardTitle.split(" ").slice(1).join(" ") : out.chatName;
+out.boardSig = peek ? out.cardTitle.split(" ")[0] : out.chatSig; out.boardName = peek ? out.cardTitle.split(" ").slice(1).join(" ") : out.chatName;
 if (peek) { out.chatSig = out.boardSig; out.chatName = out.boardName; }
 out.boardFlex = boardOn ? "flex" : "none";
 if (boardOn) { out.chatFlex = "none"; out.cardFlex = "none"; }
@@ -344,7 +338,7 @@ const WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const dow = (d) => (d.getDay() + 6) % 7;
 const hm = (h) => pad2(Math.floor(h)) + ":" + (h % 1 ? "30" : "00");
 const dayLabel = (d) => WD[dow(d)] + " " + d.getDate() + " " + MON[d.getMonth()].slice(0, 3);
-const AW = ["Await review from @haruto.kanzaki", "Await reply on the relay spec", "Await sign-off on the release checklist", "Await build from ::deploy-watch", "Await answer from @>agent_n13", "Await feedback from #design-crit"];
+const AW = ["Await review from @haruto.kanzaki", "Await reply on the relay spec", "Await sign-off on the release checklist", "Await build from ::deploy-watch", "Await answer from @ag*n13:yuki.amane", "Await feedback from #design-crit"];
 const allAw = st.awaits || {};
 const seedDay = st.calendarBase ? new Date(st.calendarBase) : today;
 const seedAw = (k) => { const tasks = identity.agent(k)?.tasks; const h = k.split("").reduce((a, ch) => a + ch.charCodeAt(0), 0); return [[-3, 10], [0, 14], [2, 9], [9, 16]].map((p, i) => ({ id: "s" + i, title: tasks?.[i] ?? AW[(h + i * 5) % AW.length], day: ymd(addD(seedDay, p[0])), start: p[1], dur: 1 })); };
@@ -400,12 +394,12 @@ out.calViews = [["day", "Day"], ["week", "Week"], ["month", "Month"], ["year", "
 }
 const profileSelection = (who, sections) => {
   const active = window.chatIdentity({who}, MYA);
-  const self = dmCards.find(c => active.isSelf(keyOf(c)));
-  return {mobileList:false, mobileSearch:false, mobileQuery:"", chat:self, nav:"inbox", view:null, peek:false, sec:{...sections, dms:false}};
+  const self = [...agentCards,...dmCards].find(c => active.isSelf(keyOf(c)));
+  return {mobileList:false, mobileSearch:false, mobileQuery:"", chat:self, nav:"inbox", view:null, peek:false, sec:{...sections, [who ? "agents" : "dms"]:false}};
 };
 this._route = {
-  profileSelection, workspacePatch, sections:out.nav, agents:MYA,
-  chat, fold, previews: new Map(), date: ymd(at), calendarBase: ymd(seedDay), rows:[...out.pinsShown,...out.projs,...out.threads,...out.dms,...out.sapps],
+  profileSelection, workspacePatch, sections:out.nav, agents:MYA, agentProfiles,
+  chat, fold, previews: new Map(), date: ymd(at), calendarBase: ymd(seedDay), rows:[...out.pinsShown,...out.projs,...out.threads,...out.agents,...out.dms,...out.sapps],
   chats: [...chatList, ...sidebar.pins.map(p => p.chat)]
 };
 {
@@ -430,7 +424,7 @@ out.ovBg = dark ? "rgba(24,25,32,0.72)" : "rgba(255,255,255,0.72)";
 const ovNm = ov ? ov.name : "", ovK = ov ? ov.kind || "file" : "file", ovExt = ov ? ov.ext || "" : "", ovHs = ovNm === "handshake-flow.pdf";
 const ovSlug = ovNm.toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^-+|-+$/g, "");
 const ovH = ovNm.split("").reduce((a, ch) => a + ch.charCodeAt(0), 0);
-out.ovSig = ovK === "tbd" && out.boardSig ? out.boardSig : out.chatSig; out.ovCtx = ovK === "tbd" && out.boardName ? out.boardName : out.chatName; out.ovName = ovNm; out.ovThread = "file-chat-" + ovSlug; out.ovPh = "Message #" + out.ovThread;
+out.ovSig = ovK === "tbd" && out.boardSig ? out.boardSig : out.chatSig; out.ovCtx = ovK === "tbd" && out.boardName ? out.boardName : out.chatName; out.ovSuffix = out.chatSuffix; out.ovName = ovNm; out.ovThread = "file-chat-" + ovSlug; out.ovPh = "Message #" + out.ovThread;
 const OVICO = { file: "M4 2h5l3 3v9H4z M9 2v3h3", tbd: "M8 2.5a5.5 5.5 0 1 0 0 11a5.5 5.5 0 0 0 0-11z M5.2 8.2l2 2 3.6-4", app: "M2.5 2.5h4.5v4.5h-4.5z M9 2.5h4.5v4.5H9z M2.5 9h4.5v4.5h-4.5z M9 9h4.5v4.5H9z" };
 out.ovIco = OVICO[ovK] || OVICO.file;
 const ovChatOn = st.ovChat !== false;
@@ -596,7 +590,7 @@ out.meRows = [row({ name: "profile", pick: () => {
 } })]
 .concat(meA ? [row({ name: "login as @" + uname, pick: () => this.setState({ ...(profOn && profileSelection(null, sec)), who: null, lb: null }) })] : [])
 .concat([row({ name: "login as agent", tog: anOpen ? "<" : ">", dot: !anOpen && anyEv, pick: () => this.setState({ meAn: !anOpen }) })])
-.concat(anOpen ? MYA.map((a) => row({ pre: "@>", my: identity.marker(":agent_" + a.n), name: anOf(a).name, font: MONO, weight: a.n === who ? 600 : 400, dot: !!agentEv[a.n], pick: () => this.setState({ ...(profOn && profileSelection(a.n, sec)), who: a.n, agentEv: Object.assign({}, agentEv, { [a.n]: 0 }), lb: null }) })) : []);
+.concat(anOpen ? MYA.map((a) => row({ pre: "@", my: identity.marker(":agent_" + a.n), name: anOf(a).name, font: MONO, weight: a.n === who ? 600 : 400, dot: !!agentEv[a.n], pick: () => this.setState({ ...(profOn && profileSelection(a.n, sec)), who: a.n, agentEv: Object.assign({}, agentEv, { [a.n]: 0 }), lb: null }) })) : []);
 out.pfBack = () => this.setState({ ...profileSelection(who, sec), prof: false });
 out.pfUpload = (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => this.setState({ pf: Object.assign({}, (this.state || {}).pf, { img: r.result }) }); r.readAsDataURL(f); };
 const thNow = st.theme || theme;
@@ -608,11 +602,11 @@ out.pfUid = meA ? AID[meA.n] : "u_7f3a9c21e4b8d056";
 const anSet = (patch) => { if (meA) this.setState({ an: Object.assign({}, anS, { [meA.n]: Object.assign({}, anS[meA.n], patch) }) }); };
 out.pfKaos = ["(⌐■_■)", "(・ω・)", "(＾▽＾)", "(－ω－)", "(・o・)", "(・∀・)", "(；ω；)", "(・へ・)"].map((k, i) => { const on = !!meP && meP.kao === k; return { kao: k, label: "Agent avatar " + (i + 1), pressed: on ? "true" : "false", ring: on ? "0 0 0 2px " + POPBG + ", 0 0 0 4px #f08fb0" : "inset 0 0 0 1px rgba(128,128,128,0.5)", pick: () => anSet({ kao: k }) }; });
 this._route.faces = out.pfKaos.map(item => item.kao);
-out.pfAnName = meP ? meP.name : ""; out.pfAnNameType = (e) => anSet({ name: e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, "") });
+const clean = (v) => v.toLowerCase().replace(/[^a-z0-9_-]/g, "");
+out.pfAnName = meP ? meP.name : ""; out.pfAnNameType = e => anSet({name:"ag_" + clean(e.target.value.replace(/^(ag|agent)[_*]/i,""))});
 out.pfAnNote = meP ? meP.note : ""; out.pfAnNoteType = (e) => anSet({ note: e.target.value });
 out.pfCopyText = st.pfCopied ? "copied" : "copy";
 out.pfCopy = () => { try { if (navigator.clipboard) navigator.clipboard.writeText(out.pfUid).catch(() => {}); } catch (e) {} this.setState({ pfCopied: true }); clearTimeout(this._pfT); this._pfT = setTimeout(() => this.setState({ pfCopied: false }), 1600); };
-const clean = (v) => v.toLowerCase().replace(/[^a-z0-9_-]/g, "");
 out.pfU1 = u1; out.pfU2 = u2; out.pfU1Type = (e) => pfSet({ u1: clean(e.target.value) }); out.pfU2Type = (e) => pfSet({ u2: clean(e.target.value) });
 window.chatSettings(this, st, out, chat, identity, contacts, () => [
   ...WHO, ...(ck === "#p2p-core" ? [":agent_n13"] : []),
@@ -670,7 +664,7 @@ document.addEventListener("focusin", (e) => { const el = e.target; if (isField(e
 document.addEventListener("focusout", () => { setTimeout(() => { if (document.activeElement !== this._cmdEl && (this.state || {}).cmd) this.setState({ cmd: null }); }, 0); }, true);
 }
 }
-for (const r of [...out.projs, ...out.threads, ...out.sapps, ...out.pinsShown, ...out.dms]) {
+for (const r of [...out.projs, ...out.threads, ...out.sapps, ...out.pinsShown, ...out.agents, ...out.dms]) {
   if (r.dots) continue;
   r.go = () => openChat(r.chat, null, r.pinSection);
   r.current = !peek && keyOf(r.chat) === ck && (!r.pinSection || r.pinSection === (st.nav || "inbox")) ? "true" : "false";
@@ -679,18 +673,20 @@ for (const r of [...out.projs, ...out.threads, ...out.sapps, ...out.pinsShown, .
 { const td = this._day();
 const fx = (m) => {
   const msg = Object.assign({ prefix: "", marker: "", authorFont: "inherit", prefixOpacity: 1 }, m);
-  if (m.name?.startsWith("::")) msg.name = "::" + identity.name({sig:"::",name:m.name.slice(2)});
+  if (m.name?.startsWith("::")) {
+    const bot = {sig:"::", name:m.name.slice(2)};
+    return Object.assign(msg, {name:"::" + identity.name(bot), suffix:identity.suffix(bot)});
+  }
   if (m.name === "@fatmah.alqaisi") return Object.assign(msg, { art:out.meImg, prefix: "@", marker: identity.marker(m.name), name: out.pfU1 + "." + out.pfU2 });
   const match = /^(?!@)(.*?):agent_(\w+)$/.exec(m.name || "");
   if (!match) return msg;
-  const mine = identity.agent(m.name);
-  const profile = mine && anOf(mine);
-  let av = profile ? profile.kao : m.kao || match[1] || "(・ω・)";
-  if (av.charAt(0) !== "(") av = "(" + av + ")";
-  Object.assign(msg, { face: false, peer: false, agent: true, av, kao: "" });
+  const profile = agentProfiles.find(a => a.n === match[2]);
+  if (!profile) return msg;
+  const person = anOf(profile);
+  Object.assign(msg, { face: false, peer: false, agent: true, av:person.kao, kao: "" });
   return Object.assign(msg, {
-    prefix: "@>", prefixOpacity: 0.6, marker: identity.marker(m.name),
-    name: profile ? profile.name : "agent_" + match[2], authorFont: "'DM Mono', monospace"
+    prefix: "@", prefixOpacity: 0.6, marker: identity.marker(m.name),
+    name: person.name || profile.name, suffix:profile.owner ? ":" + profile.owner : "", authorFont: "'DM Mono', monospace"
   });
 };
 const headerIsDM = !peek && !!identity.direct(chat);
@@ -707,14 +703,14 @@ out.msgs.forEach((m,i,list) => {
 out.chatDays = window.groupChatDays(out, st);
 if (window.phoneWidth?.matches) {
   const matches = st.mobileQuery && st.mobileList ? {
-    favs:out.pins, dms:dmRows, projs:flat(rawT.projs,0,"subprojects",true), threads:flat(rawT.threads,0,"subthreads",true), sapps:flat(rawT.sapps,0,"",true)
+    favs:out.pins, agents:agentRows, dms:dmRows, projs:flat(rawT.projs,0,"subprojects",true), threads:flat(rawT.threads,0,"subthreads",true), sapps:flat(rawT.sapps,0,"",true)
   } : {};
   window.phoneLayout(this, st, out, profileSelection(st.who, sec), matches);
   if (out.phone && st.mobileQuery) for (const row of Object.values(matches).flat()) row.go = () => openChat(row.chat,null,row.pinSection);
 }
 out.ovMsgs = dd(out.ovMsgs); (out.cards || []).forEach((c) => { c.msgs = dd(c.msgs); }); }
 // Search and mobile layout may replace rows or change group visibility.
-out.groups = Object.entries({projs:"$", threads:"#", dms:"@", sapps:"::"}).map(([key,sign]) => ({
+out.groups = Object.entries({projs:"$", threads:"#", agents:"@", dms:"@", sapps:"::"}).map(([key,sign]) => ({
   sign, rows:out[key], title:out.ttl[key], visible:out.vis[key], back:out.bk[key],
   controls:out.controls[key], focus:tg[key], expanded:ex[key], toggle:sx[key], arrow:scar[key],
   label:"Expand or collapse " + groupNames[key]

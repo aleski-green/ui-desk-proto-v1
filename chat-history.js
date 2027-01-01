@@ -1,7 +1,7 @@
 // Keep the short IDs stable for existing conversations, links and profile edits.
 window.myAgents = [
   {
-    n:"n712", name:"agent_chifio", kao:"(⌐■_■)",
+    n:"n712", main:true, name:"ag_chifio", kao:"(⌐■_■)",
     note:"I coordinate the team. I track who owns each task, flag blockers and plan handoffs.",
     tasks:[
       "Confirm who can cover the Friday release", "Find a reviewer for @ren.kurosawa’s changes",
@@ -19,7 +19,7 @@ window.myAgents = [
     ]
   },
   {
-    n:"n204", name:"agent_bildly", kao:"(・ω・)",
+    n:"n204", name:"ag_bildly", kao:"(・ω・)",
     note:"I build and test features, reproduce bugs and trace failures across devices.",
     tasks:[
       "Fix the notification link to the original message", "Reproduce the duplicate invite tab on Android",
@@ -28,7 +28,7 @@ window.myAgents = [
     ]
   },
   {
-    n:"n38", name:"agent_este", kao:"(＾▽＾)",
+    n:"n38", name:"ag_este", kao:"(＾▽＾)",
     note:"I keep the workspace tidy. I find duplicates, fix broken links and flag stale files for review.",
     tasks:[
       "Compare the two copies of the release checklist", "Repair the broken link in #general",
@@ -46,7 +46,7 @@ window.myAgents = [
     ]
   },
   {
-    n:"n561", name:"agent_curio", kao:"(－ω－)",
+    n:"n561", name:"ag_curio", kao:"(－ω－)",
     note:"I research how people use the product, compare evidence and suggest what to investigate next.",
     tasks:[
       "Review five interviews about finding messages", "Compare notification behavior in three chat apps",
@@ -64,6 +64,20 @@ window.myAgents = [
     ]
   }
 ];
+
+window.peerAgents = [
+  {n:"n13", main:true, name:"ag_n13", kao:"(・ω・)", owner:"yuki.amane"},
+  {n:"n27", name:"ag_n27", kao:"(◎ω◎)", owner:"yuki.amane", unread:2}
+];
+
+// Main status belongs to the agent, independent of profile edits and route IDs.
+window.agentHandle = (agent, name = agent.name) => agent.main ? name.replace(/^ag_/, "ag*") : name;
+
+// Refer to the owner's stable ID so a profile rename updates every bot label.
+window.botOwners = {
+  "invoice-bot":"n712", "meeting-notes":"n712", "standup-digest":"n712",
+  "release-notes":"n204", "deploy-watch":"n204", "time-off":"n38"
+};
 
 // Both participants see the same exchange regardless of the active account.
 const handoffs = {

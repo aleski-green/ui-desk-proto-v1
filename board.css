@@ -121,8 +121,6 @@
   --popup: #ffffff;
 }
 body{margin:0}
-.rw{cursor:pointer;transition:background-color .15s ease}
-.rw:hover,.rw:has(> button[aria-current="true"]){background:var(--hover)}
 .lr{cursor:pointer;transition:background-color .15s ease}
 .tm{cursor:default;white-space:nowrap}.tm .dt{display:none}.tm:hover .dt{display:inline}
 .lr:hover,.lr:has(> button[aria-current="true"]){background:var(--hover) !important}
@@ -166,6 +164,5 @@ body{margin:0}
 .nb:hover .section-tip,.nb:focus-visible .section-tip{display:block}
 .chat-sign{display:inline-flex;align-items:center;justify-content:flex-start;box-sizing:border-box;flex:0 0 28px;width:28px;white-space:nowrap;height:24px;padding:0 0 0 6px;margin:0 -6px;border:0;border-radius:7px;background:transparent;color:inherit;opacity:.68;font:500 14px 'DM Mono',monospace;cursor:pointer}
 .chat-sign:hover,.chat-sign:focus-visible,.chat-sign[aria-expanded=true]{background:rgba(128,132,153,.25);opacity:1}
-.rw .chat-sign.agent-sign{margin-right:-4px}
 .chat-sign .depth{letter-spacing:-2px;font-size:12px}
 .chat-muted{flex:none;opacity:.62}

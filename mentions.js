@@ -1,24 +1,35 @@
-const mentionTypes = {"@":"Users", "@>":"Agents", "#":"Threads", "$":"Projects", "::":"Bots"};
+const mentionTypes = {"#":"Threads", "$":"Projects", "::":"Bots"};
 
-// The display name of an agent can change independently of its chat key.
-window.mentionRenderer = function (component, contacts, chats) {
+// Keep old mentions clickable without offering duplicate entries in the picker.
+window.mentionRenderer = function (component, contacts, chats, identity) {
   const directory = new Map();
-  for (const chat of chats) {
-    const prefix = chat.sig.endsWith("):") ? "@>" : chat.sig;
+  component.mentions = chats.map(chat => {
+    const prefix = identity.sign(chat);
     const contact = contacts.find(c => c.prefix === prefix && (c.id || c.name) === chat.name);
-    const item = {prefix, name:chat.name, ...contact, chat};
-    directory.set((prefix + item.name).toLowerCase(), item);
-  }
-  component.mentions = Array.from(directory.values());
+    const name = identity.handle(chat), suffix = identity.suffix(chat);
+    const title = prefix + name, label = title + suffix;
+    const item = {...contact, prefix, name, suffix, title, label, chat};
+    directory.set(label.toLowerCase(), item);
+    if (suffix) directory.set(title.toLowerCase(), item);
+    if (label.includes("ag*")) {
+      directory.set(label.replace("ag*", "ag_"), item);
+      directory.set(title.replace("ag*", "ag_"), item);
+    }
+    if (contact?.kao) {
+      directory.set("@>" + chat.name, item);
+      directory.set("@>" + name.replace(/^ag[_*]/,"agent_"), item);
+    }
+    return item;
+  });
   component.mentionDirectory = directory;
   return (text = "") => {
     const parts = [];
     let offset = 0;
-    for (const match of text.matchAll(/(?:^|[\s([{'"“,:;!?])((?:@>?|#|\$|::)[\w-]+(?:\.[\w-]+)*)/g)) {
-      const label = match[1];
-      if (!directory.has(label.toLowerCase())) continue;
+    for (const match of text.matchAll(/(?:^|[\s([{'"“,:;!?])((?:@>?|#|\$|::)(?:ag\*)?[\w-]+(?:\.[\w-]+)*(?::(?:ag\*)?[\w-]+(?:\.[\w-]+)*)?)/gi)) {
+      const item = directory.get(match[1].toLowerCase());
+      if (!item) continue;
       const end = match.index + match[0].length;
-      parts.push({plain:text.slice(offset,end-label.length),label});
+      parts.push({plain:text.slice(offset,end-match[1].length),label:item.label,title:item.title,suffix:item.suffix});
       offset = end;
     }
     if (offset < text.length) parts.push({plain:text.slice(offset),label:""});
@@ -28,15 +39,28 @@ window.mentionRenderer = function (component, contacts, chats) {
 
 // Match the mention at the caret, without treating email addresses as mentions.
 function mentionAt(value, caret, directory) {
-  const match = /(?:^|[\s([{'"“,:;!?])(@>?|#|\$|::)([\w.-]*)$/.exec(value.slice(0, caret));
+  const match = /(?:^|[\s([{'"“,:;!?])(@|#|\$|::)([\w.*-]*(?::[\w.*-]*)?)$/.exec(value.slice(0, caret));
   if (!match) return null;
   const [, prefix, query] = match;
   const start = caret - prefix.length - query.length;
-  const suffix = /^[\w-]+(?:\.[\w-]+)*|^\.[\w-]+/.exec(value.slice(caret));
-  const end = caret + (suffix?.[0].length || 0);
-  const options = directory.filter(item => item.prefix === prefix &&
-    item.name.toLowerCase().includes(query.toLowerCase()));
+  const suffix = /^[\w*-]*(?:\.[\w-]+)*(?::[\w*-]+(?:\.[\w-]+)*)?/.exec(value.slice(caret));
+  const end = caret + suffix[0].length;
+  const term = query.toLowerCase();
+  const options = directory.filter(item => {
+    if (item.prefix !== prefix) return false;
+    const text = (term.includes(":") ? item.name + item.suffix : item.name).toLowerCase();
+    return text.includes(term) || text.replace("ag*", "ag_").includes(term);
+  });
   return options.length ? { start, end, options } : null;
+}
+
+function appendMentionName(element, item) {
+  element.append(item.name);
+  if (!item.suffix) return;
+  const owner = document.createElement("span");
+  owner.className = "owner-suffix";
+  owner.textContent = item.suffix;
+  element.append(owner);
 }
 
 window.listenForMentions = function (component, dark) {
@@ -55,7 +79,8 @@ window.listenForMentions = function (component, dark) {
     if (item.img) face.src = item.img;
     else face.textContent = item.kao || item.prefix;
     const title = document.createElement("strong");
-    title.textContent = item.prefix + (item.marker || "") + item.name;
+    title.textContent = item.prefix + (item.marker || "");
+    appendMentionName(title,item);
     const type = document.createElement("small");
     type.textContent = "Open chat";
     const copy = document.createElement("div");
@@ -116,7 +141,7 @@ window.listenForMentions = function (component, dark) {
     const item = options[index];
     const space = !input.value[end] || /[\w@]/.test(input.value[end]) ? " " : "";
     close();
-    input.setRangeText(item.prefix + item.name + space, start, end, "end");
+    input.setRangeText(item.label + space, start, end, "end");
     input.dispatchEvent(new Event("input", {bubbles:true}));
   }
   function update(input) {
@@ -129,7 +154,7 @@ window.listenForMentions = function (component, dark) {
     field.setAttribute("aria-controls", menu.id);
     field.setAttribute("aria-autocomplete","list");
     const trigger = match.options[0].prefix;
-    menu.setAttribute("aria-label", trigger === "@" ? (component.state?.workspace === "my" ? "Contacts" : "Members") : mentionTypes[trigger]);
+    menu.setAttribute("aria-label", trigger === "@" ? (component.state?.workspace === "my" ? "Agents and contacts" : "Agents and members") : mentionTypes[trigger]);
     menu.replaceChildren(...match.options.map((item,i) => {
       const row = document.createElement("button");
       row.type = "button";
@@ -148,7 +173,8 @@ window.listenForMentions = function (component, dark) {
       prefix.className = "header-code";
       prefix.textContent = item.marker == null ? "" : item.prefix + item.marker;
       const name = document.createElement("span");
-      name.append(prefix, item.name);
+      name.append(prefix);
+      appendMentionName(name,item);
       row.append(face,name);
       row.onpointerdown = event => event.preventDefault();
       row.onclick = () => insert(i);
