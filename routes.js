@@ -254,7 +254,7 @@
     if (id !== active) {
       component = null;
       active = id;
-      board.contentWindow.location.replace("Board.dc.html?theme="+id+"&v=account-frame" + (refreshId ? "&_refresh="+encodeURIComponent(refreshId) : ""));
+      board.contentWindow.location.replace("Board.dc.html?theme="+id+"&v=rail-frames" + (refreshId ? "&_refresh="+encodeURIComponent(refreshId) : ""));
     } else if (component) {
       ui.close();
       replacing = true;
